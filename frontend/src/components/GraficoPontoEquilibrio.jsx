@@ -4,9 +4,8 @@ const moeda = valor => valor.toLocaleString("pt-BR", { style: "currency", curren
 const compacto = valor => valor === 0 ? "0" : valor >= 1000
   ? `${(valor / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mil`
   : valor.toLocaleString("pt-BR", { maximumFractionDigits: 0 });
-const profissoes = { psicologo: "Psicólogo(a)", arquiteto: "Arquiteto(a)", advogado: "Advogado(a)" };
 
-export default function GraficoPontoEquilibrio({ dados }) {
+export default function GraficoPontoEquilibrio({ dados, nomeProfissao }) {
   const id = useId();
   const container = useRef(null);
   const [largura, setLargura] = useState(640);
@@ -42,7 +41,7 @@ export default function GraficoPontoEquilibrio({ dados }) {
     <section aria-labelledby={`${id}-titulo`} className="min-w-0 text-naf-blue">
       <h2 id={`${id}-titulo`} className="text-xl font-bold mb-2">Ponto de equilíbrio: PF × PJ</h2>
       <p className="text-sm text-gray-700">
-        {profissoes[dados.profissao]} · Custos dedutíveis fixos de {moeda(dados.custosFixos)} por mês.
+        {nomeProfissao ?? dados.profissao} · Custos dedutíveis fixos de {moeda(dados.custosFixos)} por mês.
       </p>
       <p className="mt-4 rounded-xl bg-gray-100 border border-gray-300 p-3 text-sm font-semibold">{resumo}</p>
       {dados.pontosEquilibrio.length > 0 && (

@@ -6,7 +6,7 @@ import { criarPdfComparativo } from './pdfComparativo.js';
 
 const emissao = new Date('2026-11-04T02:59:30Z');
 const exemplo = () => ({
-  simulacao: { profissao: 'psicologo', faturamento: 7500, custos: 300 },
+  simulacao: { profissao: 'psicologo', profissaoNome: 'Psicólogo(a)', faturamento: 7500, custos: 300 },
   pf: { base: 7200, faixa: '27,5%', parcelaDedutivel: 908.73, imposto: 1071.27 },
   pj: { simples: 450, aliquota: '6%', salarioBase: 2100, inss: 231, total: 681 },
   pontoEquilibrio: null,
@@ -63,6 +63,13 @@ test('valores ausentes ou não finitos impedem a emissão de um relatório invá
   resultado.pj.total = NaN;
   assert.throws(() => criarPdfComparativo(resultado, emissao), /Calcule novamente/);
   resultado.pj.total = 681;
-  resultado.simulacao.profissao = 'desconhecida';
+  delete resultado.simulacao.profissaoNome;
   assert.throws(() => criarPdfComparativo(resultado, emissao), /Calcule novamente/);
+});
+
+test('aceita o nome recebido do catálogo sem lista fixa de profissões', () => {
+  const resultado = exemplo();
+  resultado.simulacao.profissao = 'nova-profissao';
+  resultado.simulacao.profissaoNome = 'Profissão adicionada no banco';
+  assert.ok(conteudoExportado(criarPdfComparativo(resultado, emissao)).includes('Profissão adicionada no banco'));
 });

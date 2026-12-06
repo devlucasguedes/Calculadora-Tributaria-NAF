@@ -11,7 +11,7 @@ const exemplo = (alteracoes = {}) => ({
 });
 
 test('exporta CSV com BOM, nove colunas, valores numéricos em pt-BR e horário de Fortaleza', () => {
-  const csv = gerarCsvHistorico([exemplo()]);
+  const csv = gerarCsvHistorico([exemplo()], [{ codigo: 'psicologo', nome: 'Psicólogo(a)' }]);
   assert.ok(csv.startsWith('\uFEFF"Data da simulação";"Hora (Fortaleza UTC-3)";"Profissão";'));
   assert.equal(csv.split('\r\n')[1],
     '"03/11/2026";"23:15:09";"Psicólogo(a)";"7500,00";"300,00";"1071,27";"681,00";"Pessoa Jurídica (PJ)";"390,27"');
@@ -25,7 +25,7 @@ test('preserva todos os registros e sua ordem, sem exportar campos internos ou d
     exemplo({ tipoProfissao: 'arquiteto' }),
   ]);
   assert.equal(csv.split('\r\n').length, 4);
-  assert.ok(csv.indexOf('Advogado(a)') < csv.indexOf('Arquiteto(a)'));
+  assert.ok(csv.indexOf('advogado') < csv.indexOf('arquiteto'));
   for (const privado of ['id-interno', 'conta-interna', 'email-privado', 'senha-privada']) {
     assert.ok(!csv.includes(privado));
   }

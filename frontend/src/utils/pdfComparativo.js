@@ -4,7 +4,6 @@ const CORES = {
   azul: '#132436', vermelho: '#CD371F', texto: '#374151',
   cinza: '#E2E8F0', fundo: '#F1F5F9', verde: '#DCFCE7',
 };
-const PROFISSOES = { psicologo: 'Psicólogo(a)', arquiteto: 'Arquiteto(a)', advogado: 'Advogado(a)' };
 const moeda = valor => valor.toLocaleString('pt-BR', {
   style: 'currency', currency: 'BRL',
 }).replaceAll('\u00a0', ' ');
@@ -17,7 +16,7 @@ const LARGURA = DIREITA - MARGEM;
 // a tributação nem depende do tamanho da tela ou da posição do controle do gráfico.
 export function criarPdfComparativo(resultado, emitidoEm = new Date()) {
   const { simulacao, pf, pj, pontoEquilibrio } = resultado;
-  const profissao = PROFISSOES[simulacao?.profissao];
+  const profissao = simulacao?.profissaoNome;
   if (!profissao || ![simulacao.faturamento, simulacao.custos, pf.base,
     pf.parcelaDedutivel, pf.imposto, pj.simples, pj.salarioBase, pj.inss, pj.total]
     .every(Number.isFinite)) {

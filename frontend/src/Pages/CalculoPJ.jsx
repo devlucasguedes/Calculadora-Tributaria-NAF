@@ -3,19 +3,15 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
+import useProfissoes from "../hooks/useProfissoes";
+import EstadoConsulta from "../components/EstadoConsulta";
 import { calcularFatorR as calcularSimplesFatorR, preverFatorR } from "../utils/fatorR";
 
 const MAX_FATURAMENTO = 15000;
 const SALARIO_MINIMO = 1621;
 const criarHistoricoFatorR = () =>
   Array.from({ length: 12 }, () => ({ receita: "", folha: "" }));
-const PROFISSOES = [
-  { value: "psicologo", label: "Psicólogo(a)" },
-  { value: "arquiteto", label: "Arquiteto(a)" },
-  { value: "advogado", label: "Advogado(a)" },
-  { value: "medico", label: "Médico(a)" },
-  { value: "dentista", label: "Dentista" },
-];
+
 
 function calcularImpostos(faturamento, profissao, impostoPJ) {
   const aliquota = profissao === "advogado" ? "4,5%" : "6%";
@@ -93,7 +89,8 @@ export default function CalculoPJ() {
   const [mostrarEmail, setMostrarEmail] = useState(false);
   const [email, setEmail] = useState("");
   const [mensagemEnvio, setMensagemEnvio] = useState("");
-  const [profissao, setProfissao] = useState("psicologo");
+  const catalogo = useProfissoes(false);
+  const { profissao, setProfissao, profissoes } = catalogo;
   const [showTooltipRenda, setShowTooltipRenda] = useState(false);
 
   const [historicoFatorR, setHistoricoFatorR] = useState(criarHistoricoFatorR);
@@ -102,7 +99,7 @@ export default function CalculoPJ() {
   const [resultadoFatorR, setResultadoFatorR] = useState(null);
   const [erroFatorR, setErroFatorR] = useState("");
 
-  const usaFatorR = profissao === "medico" || profissao === "dentista";
+  const usaFatorR = Boolean(catalogo.profissaoSelecionada?.utilizaFatorR);
   const token = localStorage.getItem("token");
   const navigate = useNavigate();
 
@@ -175,7 +172,7 @@ export default function CalculoPJ() {
   };
 
   const calcularPJ = async () => {
-    if (calculando) return;
+    if (calculando || catalogo.indisponivel) return;
 
     if (usaFatorR) {
       calcularFatorR();
@@ -251,6 +248,7 @@ export default function CalculoPJ() {
           </h2>
 
           <div className="space-y-4">
+            <EstadoConsulta {...catalogo} assunto="profissões" />
             <div
               className={`transition-all duration-700 ease-out delay-500 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
             >
@@ -264,7 +262,7 @@ export default function CalculoPJ() {
               <select
                 id="profissao"
                 value={profissao}
-                disabled={calculando}
+                disabled={calculando || catalogo.indisponivel}
                 onChange={(e) => {
                   setProfissao(e.target.value);
                   setHistoricoFatorR(criarHistoricoFatorR());
@@ -274,8 +272,8 @@ export default function CalculoPJ() {
                 }}
                 className="w-full border border-naf-gray px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-red focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out disabled:opacity-60"
               >
-                {PROFISSOES.map(({ value, label }) => (
-                  <option key={value} value={value}>{label}</option>
+                {profissoes.map(({ codigo, nome }) => (
+                  <option key={codigo} value={codigo}>{nome}</option>
                 ))}
               </select>
             </div>
@@ -365,7 +363,7 @@ export default function CalculoPJ() {
                 step="0.01"
                 inputMode="decimal"
                 value={renda}
-                disabled={calculando}
+                disabled={calculando || catalogo.indisponivel}
                 onChange={handleRendaChange}
                 placeholder="Ex: 3000"
                 className="w-full border border-naf-gray px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-red focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out hover:shadow-sm disabled:opacity-60"
@@ -494,7 +492,7 @@ export default function CalculoPJ() {
               <button
                 type="button"
                 onClick={calcularPJ}
-                disabled={calculando}
+                disabled={calculando || catalogo.indisponivel}
                 className="w-full bg-naf-blue text-white font-bold py-3 rounded-xl hover:bg-[#0c1825] focus:outline-none focus:ring-2 focus:ring-naf-red focus:ring-offset-2 hover:scale-105 transition-all duration-300 ease-out shadow-md disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100 cursor-pointer"
               >
                 {calculando ? "Calculando..." : usaFatorR && modoFatorR === "previsao" ? "Calcular previsão" : "Calcular"}
