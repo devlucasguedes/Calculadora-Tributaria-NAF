@@ -15,6 +15,18 @@ Esta pasta contém o servidor backend (API REST) da Calculadora Tributária, res
   * **Pessoa Jurídica:** Apuração do Simples Nacional considerando Anexo IV (Advocacia) e Anexo III com Fator R ativo (Psicologia/Arquitetura), somado ao recolhimento obrigatório do INSS sobre pró-labore baseado no salário mínimo vigente de 2026 ($R\$\,1.621,00$).
 * **Histórico:** Salvamento automático e consulta de simulações tributárias atreladas de forma relacional ao ID do usuário autenticado.
 
+## Verificação de disponibilidade
+
+`GET /health` é um endpoint público, sem autenticação, que retorna HTTP `200` com o corpo `{"status":"ok"}` quando o servidor Express está disponível. A rota não consulta o banco de dados.
+
+Com o backend em execução, verifique o endpoint durante a apresentação:
+
+```bash
+curl -i http://localhost:3000/health
+```
+
+Substitua `3000` pela porta configurada no seu ambiente, se necessário.
+
 ## Projeção do ponto de equilíbrio
 
 `POST /calculos` mantém a resposta `calculo` e acrescenta `pontoEquilibrio`, com amostras das curvas, raízes estimadas, faixas favoráveis à PJ e parâmetros da simulação. Apenas o cálculo solicitado é persistido; as amostras do gráfico não geram registros no banco.
