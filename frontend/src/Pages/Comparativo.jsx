@@ -5,6 +5,9 @@ import { useNavigate } from "react-router-dom";
 import api from "../services/api";
 import useProfissoes from "../hooks/useProfissoes";
 import EstadoConsulta from "../components/EstadoConsulta";
+import useParametros from "../hooks/useParametros";
+import AnoTributario from "../components/AnoTributario";
+import { formatarMemoria, moeda } from "../utils/memoriaCalculo";
 import GraficoPontoEquilibrio from "../components/GraficoPontoEquilibrio";
 
 export default function Comparativo() {
@@ -16,6 +19,7 @@ export default function Comparativo() {
   const [showTooltipRenda, setShowTooltipRenda] = useState(false);
   const [showTooltipCustos, setShowTooltipCustos] = useState(false);
   const catalogo = useProfissoes(true);
+  const parametros = useParametros();
   const { profissao, setProfissao, profissoes } = catalogo;
   
   const [mostrarEmail, setMostrarEmail] = useState(false);
@@ -24,6 +28,8 @@ export default function Comparativo() {
   const [gerandoPdf, setGerandoPdf] = useState(false);
   const [erroPdf, setErroPdf] = useState("");
   const [calculando, setCalculando] = useState(false);
+
+  useEffect(() => { setResultado(null); }, [parametros.ano]);
 
   const token = localStorage.getItem("token");
   const navigate = useNavigate();
@@ -42,9 +48,9 @@ export default function Comparativo() {
   const handleRendaChange = (e) => {
     setResultado(null);
     const valor = parseFloat(e.target.value);
-    if (valor > 15000) {
-      setErro("O valor máximo permitido é R$ 15.000,00");
-      setRenda(15000);
+    if (parametros.dados && valor > parametros.dados.limiteRendaMensal) {
+      setErro(`O valor máximo permitido é ${moeda(parametros.dados.limiteRendaMensal)}`);
+      setRenda(parametros.dados.limiteRendaMensal);
     } else {
       setErro("");
       setRenda(e.target.value);
@@ -52,12 +58,12 @@ export default function Comparativo() {
   };
 
   const calcularComparativo = async () => {
-    if (calculando || catalogo.indisponivel) return;
+    if (calculando || (catalogo.indisponivel || parametros.indisponivel)) return;
     const rendaNum = parseFloat(renda);
     const custosNum = parseFloat(custos);
 
-    if (!Number.isFinite(rendaNum) || !Number.isFinite(custosNum) || rendaNum < 0 || rendaNum > 15000 || custosNum < 0) {
-      setResultado("Informe renda entre R$ 0 e R$ 15.000,00 e custos não negativos.");
+    if (!Number.isFinite(rendaNum) || !Number.isFinite(custosNum) || rendaNum < 0 || rendaNum > parametros.dados.limiteRendaMensal || custosNum < 0) {
+      setResultado(`Informe renda entre zero e ${moeda(parametros.dados.limiteRendaMensal)} e custos não negativos.`);
       return;
     }
 
@@ -67,35 +73,22 @@ export default function Comparativo() {
     try {
       const response = await api.post("/calculos", {
         tipoProfissao: profissao,
+        ano: Number(parametros.ano),
         faturamento: rendaNum,
         custos: custosNum
       });
 
-      const { impostoPF, impostoPJ, melhorOpcao, economiaMensal } = response.data.calculo;
+      const { melhorOpcao, economiaMensal } = response.data.calculo;
 
-      const basePF = rendaNum - custosNum;
-      let faixaPF = "Isento";
-      let parcelaDedutivel = 0;
-
-      if (basePF <= 2428.8) faixaPF = "Isento";
-      else if (basePF <= 2826.65) { faixaPF = "7,5%"; parcelaDedutivel = 182.16; }
-      else if (basePF <= 3751.05) { faixaPF = "15%"; parcelaDedutivel = 394.16; }
-      else if (basePF <= 4664.68) { faixaPF = "22,5%"; parcelaDedutivel = 675.49; }
-      else { faixaPF = "27,5%"; parcelaDedutivel = 908.73; }
-
-      let aliquotaPJ = profissao === "advogado" ? "4,5%" : "6%";
-      const salario28 = rendaNum * 0.28;
-      const salarioMin = 1621;
-      const salarioBase = salario28 < salarioMin ? salarioMin : salario28;
-      const inss = salarioBase * 0.11;
+      const memoria = formatarMemoria(response.data.memoria);
 
       const siglaVencedora = melhorOpcao.includes("PJ") ? "PJ" : "PF";
 
       setResultado({
-        simulacao: { profissao, profissaoNome: catalogo.profissaoSelecionada.nome, faturamento: rendaNum, custos: custosNum },
+        simulacao: { ano: memoria.ano, profissao, profissaoNome: catalogo.profissaoSelecionada.nome, faturamento: rendaNum, custos: custosNum },
         pontoEquilibrio: response.data.pontoEquilibrio,
-        pf: { base: basePF, faixa: faixaPF, parcelaDedutivel, imposto: impostoPF },
-        pj: { simples: rendaNum * (profissao === "advogado" ? 0.045 : 0.06), aliquota: aliquotaPJ, salarioBase, inss, total: impostoPJ },
+        pf: memoria.pf,
+        pj: memoria.pj,
         maisVantajoso: melhorOpcao,
         siglaVencedora,
         diferenca: economiaMensal
@@ -160,13 +153,17 @@ export default function Comparativo() {
             isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
           }`}
         >
+          <div className="px-6 pt-6 md:px-8 md:pt-8">
+            <EstadoConsulta {...catalogo} assunto="profissões" />
+            <div className="max-w-xs"><AnoTributario consulta={parametros} disabled={calculando} /></div>
+          </div>
           <div className="p-6 md:p-8 grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
             <div className="w-full">
               <label htmlFor="profissao" className="block mb-2 text-sm font-medium text-[#132436]">Sua Profissão</label>
               <select
                 id="profissao"
                 value={profissao}
-                disabled={calculando || catalogo.indisponivel}
+                disabled={calculando || (catalogo.indisponivel || parametros.indisponivel)}
                 onChange={(e) => { setProfissao(e.target.value); setResultado(null); }}
                 className="w-full border border-gray-300 px-4 py-3 rounded-xl focus:ring-2 focus:ring-[#CD371F] focus:border-transparent outline-none transition cursor-pointer"
               >
@@ -196,8 +193,8 @@ export default function Comparativo() {
                 type="number"
                 value={renda}
                 onChange={handleRendaChange}
-                disabled={calculando || catalogo.indisponivel}
-                max="15000"
+                disabled={calculando || (catalogo.indisponivel || parametros.indisponivel)}
+                max={parametros.dados?.limiteRendaMensal}
                 placeholder="Ex: 5000"
                 className="w-full border border-gray-300 px-4 py-3 rounded-xl focus:ring-2 focus:ring-[#CD371F] focus:border-transparent outline-none transition"
               />
@@ -227,7 +224,7 @@ export default function Comparativo() {
                 id="custos"
                 type="number"
                 value={custos}
-                disabled={calculando || catalogo.indisponivel}
+                disabled={calculando || (catalogo.indisponivel || parametros.indisponivel)}
                 onChange={(e) => { setCustos(e.target.value); setResultado(null); }}
                 placeholder="Ex: 800"
                 className="w-full border border-gray-300 px-4 py-3 rounded-xl focus:ring-2 focus:ring-[#CD371F] focus:border-transparent outline-none transition"
@@ -236,7 +233,7 @@ export default function Comparativo() {
           </div>
 
           <div className="px-6 md:px-8 pb-8">
-            <button onClick={calcularComparativo} disabled={calculando || catalogo.indisponivel} className="w-full bg-[#CD371F] text-white font-bold py-4 rounded-xl hover:bg-[#a62b18] focus:outline-none focus:ring-2 focus:ring-[#CD371F] focus:ring-offset-2 hover:scale-[1.01] transition-all duration-300 ease-out shadow-md text-lg cursor-pointer">
+            <button onClick={calcularComparativo} disabled={calculando || (catalogo.indisponivel || parametros.indisponivel)} className="w-full bg-[#CD371F] text-white font-bold py-4 rounded-xl hover:bg-[#a62b18] focus:outline-none focus:ring-2 focus:ring-[#CD371F] focus:ring-offset-2 hover:scale-[1.01] transition-all duration-300 ease-out shadow-md text-lg cursor-pointer">
               {calculando ? "Calculando..." : "Analisar Vantagem Tributária"}
             </button>
           </div>
@@ -254,12 +251,15 @@ export default function Comparativo() {
                     <p className="text-[#374151] font-medium">Atuando como {resultado.siglaVencedora}, você tem uma <span className="font-bold underline decoration-2">economia de R$ {resultado.diferenca.toFixed(2)}</span> todos os meses.</p>
                   </div>
 
+                  <p className="text-center text-sm">Ano de referência: {resultado.simulacao.ano}</p>
                   <h4 className="text-center font-bold text-[#132436] mb-4 uppercase tracking-wider text-sm">Resumo Detalhado dos Cálculos</h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="p-5 rounded-xl border-2 shadow-md" style={{ borderColor: resultado.siglaVencedora === 'PF' ? '#3b82f6' : '#e5e7eb', backgroundColor: resultado.siglaVencedora === 'PF' ? '#ffffff' : '#f3f4f6', opacity: resultado.siglaVencedora === 'PF' ? 1 : 0.7 }}>
                       <h3 className="font-bold text-xl text-[#132436] mb-4 border-b border-[#e5e7eb] pb-2 flex items-center justify-between">Pessoa Física (PF) {resultado.siglaVencedora === 'PF' && <span className="text-xs bg-[#eff6ff] text-[#1d4ed8] px-2 py-1 rounded-full uppercase">Recomendado</span>}</h3>
                       <div className="space-y-3 text-sm text-[#374151]">
                         <div className="flex justify-between"><span>Base de Cálculo:</span> <span className="font-semibold">R$ {resultado.pf.base.toFixed(2)}</span></div>
+                        <div className="flex justify-between"><span>Dedução aplicada:</span><span>{moeda(resultado.pf.deducaoAplicada)}</span></div>
+                        <div className="flex justify-between"><span>Redução mensal:</span><span>{moeda(resultado.pf.reducao)}</span></div>
                         <div className="flex justify-between"><span>Faixa IRPF:</span> <span className="font-semibold">{resultado.pf.faixa}</span></div>
                         <div className="flex justify-between"><span>Dedução Permitida:</span> <span className="font-semibold text-[#16a34a]">- R$ {resultado.pf.parcelaDedutivel.toFixed(2)}</span></div>
                       </div>
@@ -271,7 +271,7 @@ export default function Comparativo() {
                       <div className="space-y-3 text-sm text-[#374151]">
                         <div className="flex justify-between"><span>Simples ({resultado.pj.aliquota}):</span> <span className="font-semibold">R$ {resultado.pj.simples.toFixed(2)}</span></div>
                         <div className="flex justify-between"><span>Pró-labore base:</span> <span className="font-semibold">R$ {resultado.pj.salarioBase.toFixed(2)}</span></div>
-                        <div className="flex justify-between"><span>INSS Mensal (11%):</span> <span className="font-semibold">R$ {resultado.pj.inss.toFixed(2)}</span></div>
+                        <div className="flex justify-between"><span>INSS Mensal ({resultado.pj.aliquotaInss}):</span> <span className="font-semibold">R$ {resultado.pj.inss.toFixed(2)}</span></div>
                       </div>
                       <div className="mt-5 pt-3 border-t border-[#e5e7eb] flex justify-between items-end"><span className="font-bold text-[#132436]">Custo Mensal:</span><span className="text-2xl font-black text-[#CD371F]">R$ {resultado.pj.total.toFixed(2)}</span></div>
                     </div>

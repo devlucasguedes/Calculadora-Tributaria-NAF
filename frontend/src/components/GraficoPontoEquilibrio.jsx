@@ -35,7 +35,8 @@ export default function GraficoPontoEquilibrio({ dados, nomeProfissao }) {
     setIndice(dados.pontos.reduce((melhor, ponto, atual) =>
       Math.abs(ponto.renda - renda) < Math.abs(dados.pontos[melhor].renda - renda) ? atual : melhor, 0));
   };
-  const marcasX = largura < 480 ? [0, 7500, 15000] : [0, 3000, 6000, 9000, 12000, 15000];
+  const divisoes = largura < 480 ? 2 : 5;
+  const marcasX = Array.from({ length: divisoes + 1 }, (_, i) => dados.rendaMaxima * i / divisoes);
 
   return (
     <section aria-labelledby={`${id}-titulo`} className="min-w-0 text-naf-blue">
@@ -91,7 +92,7 @@ export default function GraficoPontoEquilibrio({ dados, nomeProfissao }) {
       </output>
       <p className="text-xs text-gray-700 mt-4 leading-relaxed">
         Projeção das regras usadas neste comparativo, mantendo os custos dedutíveis fixos e variando apenas a renda.
-        A PJ inclui o INSS de 11% sobre o pró-labore estimado em 28% da renda, com piso de R$ 1.621,00.
+        A PJ inclui o INSS sobre o pró-labore estimado, conforme os parâmetros do ano usados na simulação.
         Não inclui honorários contábeis nem outros custos de abertura ou manutenção da empresa.
         Os valores são estimativas; o gráfico não representa lucro nem receita líquida.
       </p>

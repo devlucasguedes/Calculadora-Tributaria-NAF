@@ -1,12 +1,12 @@
-// LC 123/2006, Anexos III e V. Acima de R$ 3,6 milhões, o tratamento
-// do sublimite do ISS exige informações que esta simulação não coleta.
-const FAIXAS = [
-  { limite: 180000, III: [600, 0], V: [1550, 0] },
-  { limite: 360000, III: [1120, 9360], V: [1800, 4500] },
-  { limite: 720000, III: [1350, 17640], V: [1950, 9900] },
-  { limite: 1800000, III: [1600, 35640], V: [2050, 17100] },
-  { limite: 3600000, III: [2100, 125640], V: [2300, 62100] },
-];
+// As faixas e alíquotas são fornecidas por GET /api/parametros?ano=AAAA.
+const ESCALA_ALIQUOTA = 100000000;
+const moeda = valor => valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+function exigirParametros(parametros) {
+  if (!parametros?.pj?.anexos || !parametros?.pf || !Number.isInteger(parametros.ano)) {
+    throw new Error('Carregue os parâmetros tributários do ano antes de calcular.');
+  }
+  return parametros;
+}
 
 function lerCentavos(valor, campo) {
   const texto = String(valor ?? "").trim();
@@ -27,13 +27,14 @@ function lerCentavos(valor, campo) {
  * O mês de apuração não integra o histórico usado no Fator R/RBT12.
  * Não contempla início de atividade, receitas segregadas ou retenções.
  */
-export function calcularFatorR({ faturamentoMensal, historico }) {
+export function calcularFatorR({ faturamentoMensal, historico }, parametros) {
+  const { pj } = exigirParametros(parametros);
   const rendaCentavos = lerCentavos(faturamentoMensal, "Faturamento do mês de apuração");
-  if (rendaCentavos <= 0 || rendaCentavos > 1500000) {
-    throw new Error("O faturamento do mês de apuração deve ser maior que zero e de até R$ 15.000,00.");
+  if (rendaCentavos <= 0 || rendaCentavos > Math.round(parametros.limiteRendaMensal * 100)) {
+    throw new Error(`O faturamento do mês de apuração deve ser maior que zero e de até ${moeda(parametros.limiteRendaMensal)}.`);
   }
-  if (!Array.isArray(historico) || historico.length !== 12) {
-    throw new Error("Informe a receita e a folha de cada um dos 12 meses anteriores ao mês de apuração.");
+  if (!Array.isArray(historico) || historico.length !== pj.mesesHistorico) {
+    throw new Error(`Informe a receita e a folha de cada um dos ${pj.mesesHistorico} meses anteriores ao mês de apuração.`);
   }
 
   let receita12Centavos = 0;
@@ -49,32 +50,36 @@ export function calcularFatorR({ faturamentoMensal, historico }) {
   if (receita12Centavos === 0) {
     throw new Error("Esta simulação exige receita acumulada maior que zero nos 12 meses anteriores. Empresas sem receita nesse período não estão contempladas.");
   }
-  const indiceFaixa = FAIXAS.findIndex(({ limite }) => receita12Centavos <= limite * 100);
-  if (indiceFaixa === -1) {
-    throw new Error("Receita acumulada acima de R$ 3.600.000,00 exige avaliar o sublimite do ISS, não contemplado nesta simulação.");
+  if (receita12Centavos > Math.round(pj.limiteReceita12Meses * 100)) {
+    throw new Error('Receita acumulada acima de ' + moeda(pj.limiteReceita12Meses) + ' exige avaliar o sublimite do ISS, não contemplado nesta simulação.');
   }
-
-  // Resolução CGSN 140/2018, art. 26, § 7º, IV: FS12 = 0 e RBT12 > 0.
   const folhaZerada = folha12Centavos === 0;
-  const fatorR = folhaZerada ? 0.01 : folha12Centavos / receita12Centavos;
-  // A decisão usa centavos inteiros, antes de qualquer arredondamento visual.
-  const anexo = folha12Centavos * 100 >= receita12Centavos * 28 ? "III" : "V";
-  const [aliquotaPontosBase, parcelaDeduzir] = FAIXAS[indiceFaixa][anexo];
+  const fatorR = folhaZerada ? pj.fatorR.folhaZero : folha12Centavos / receita12Centavos;
+  const limiar = BigInt(Math.round(pj.fatorR.limite * ESCALA_ALIQUOTA));
+  const atingeLimite = folhaZerada ? fatorR >= pj.fatorR.limite
+    : BigInt(folha12Centavos) * BigInt(ESCALA_ALIQUOTA) >= BigInt(receita12Centavos) * limiar;
+  const anexo = atingeLimite ? 'III' : 'V';
+  const indiceFaixa = pj.anexos[anexo].findIndex(faixa => receita12Centavos <= Math.round(faixa.ate * 100));
+  if (indiceFaixa === -1) throw new Error('Não há faixa cadastrada para a receita informada.');
+  const { aliquota, parcelaDeduzir } = pj.anexos[anexo][indiceFaixa];
+  const aliquotaEscalada = Math.round(aliquota * ESCALA_ALIQUOTA);
 
   // Alíquota efetiva = (RBT12 × alíquota nominal − dedução) / RBT12.
   // Mantém a fração exata até arredondar o imposto mensal para centavos.
-  const numerador = BigInt(receita12Centavos) * BigInt(aliquotaPontosBase)
-    - BigInt(parcelaDeduzir * 100) * 10000n;
-  const denominador = BigInt(receita12Centavos) * 10000n;
+  const numeradorBruto = BigInt(receita12Centavos) * BigInt(aliquotaEscalada)
+    - BigInt(Math.round(parcelaDeduzir * 100)) * BigInt(ESCALA_ALIQUOTA);
+  const numerador = numeradorBruto > 0n ? numeradorBruto : 0n;
+  const denominador = BigInt(receita12Centavos) * BigInt(ESCALA_ALIQUOTA);
   const impostoCentavos = (BigInt(rendaCentavos) * numerador + denominador / 2n) / denominador;
 
   return {
+    ano: parametros.ano, limiteFatorR: pj.fatorR.limite, mesesHistorico: pj.mesesHistorico,
     receita12Meses: receita12Centavos / 100,
     folha12Meses: folha12Centavos / 100,
     fatorR,
     anexo,
     faixa: indiceFaixa + 1,
-    aliquotaNominal: aliquotaPontosBase / 10000,
+    aliquotaNominal: aliquota,
     aliquotaEfetiva: Number(numerador) / Number(denominador),
     parcelaDeduzir,
     simples: Number(impostoCentavos) / 100,
@@ -86,24 +91,25 @@ export function calcularFatorR({ faturamentoMensal, historico }) {
  * Cenário hipotético: repete receita e folha mensais por 12 meses.
  * Não substitui o histórico real nem as regras de início de atividade.
  */
-export function preverFatorR({ faturamentoMensal, folhaMensal }) {
+export function preverFatorR({ faturamentoMensal, folhaMensal }, parametros) {
+  const { pj } = exigirParametros(parametros);
   const rendaCentavos = lerCentavos(faturamentoMensal, "Faturamento mensal previsto");
-  if (rendaCentavos <= 0 || rendaCentavos > 1500000) {
-    throw new Error("O faturamento mensal previsto deve ser maior que zero e de até R$ 15.000,00.");
+  if (rendaCentavos <= 0 || rendaCentavos > Math.round(parametros.limiteRendaMensal * 100)) {
+    throw new Error(`O faturamento mensal previsto deve ser maior que zero e de até ${moeda(parametros.limiteRendaMensal)}.`);
   }
   const folhaCentavos = lerCentavos(folhaMensal, "Folha / pró-labore mensal previsto");
   const resultado = calcularFatorR({
     faturamentoMensal,
-    historico: Array.from({ length: 12 }, () => ({
+    historico: Array.from({ length: pj.mesesHistorico }, () => ({
       receita: faturamentoMensal, folha: folhaMensal,
     })),
-  });
+  }, parametros);
   return {
     ...resultado,
     modo: "previsao",
     faturamentoMensal: rendaCentavos / 100,
     folhaMensal: folhaCentavos / 100,
-    // Arredonda para cima: um centavo abaixo pode manter o Fator R inferior a 28%.
-    folhaMensalReferencia28: Math.ceil(rendaCentavos * 28 / 100) / 100,
+    // Arredonda para cima: um centavo abaixo pode manter o Fator R inferior ao limite cadastrado.
+    folhaMensalReferencia: Number((BigInt(rendaCentavos) * BigInt(Math.round(pj.fatorR.limite * ESCALA_ALIQUOTA)) + BigInt(ESCALA_ALIQUOTA) - 1n) / BigInt(ESCALA_ALIQUOTA)) / 100,
   };
 }

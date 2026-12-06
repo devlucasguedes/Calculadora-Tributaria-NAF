@@ -1,6 +1,26 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calcularFatorR, preverFatorR } from "./fatorR.js";
+import { calcularFatorR as calcularComParametros, preverFatorR as preverComParametros } from "./fatorR.js";
+import parametros from '../../../backend/src/test/fixtures/parametros2026.json' with { type: 'json' };
+const calcularFatorR = entrada => calcularComParametros(entrada, parametros);
+const preverFatorR = entrada => preverComParametros(entrada, parametros);
+
+test('alíquota e limite de Fator R vêm dos parâmetros recebidos da API', () => {
+  const atualizados = structuredClone(parametros);
+  atualizados.pj.anexos.III[0].aliquota = 0.08;
+  assert.equal(preverComParametros({ faturamentoMensal: '10000', folhaMensal: '2800' }, atualizados).simples, 800);
+  atualizados.pj.fatorR.limite = 0.30;
+  const resultado = preverComParametros({ faturamentoMensal: '10000', folhaMensal: '2800' }, atualizados);
+  assert.equal(resultado.anexo, 'V');
+  assert.equal(resultado.simples, 1550);
+  assert.equal(resultado.folhaMensalReferencia, 3000);
+  atualizados.pj.fatorR.folhaZero = 0.30;
+  assert.equal(preverComParametros({ faturamentoMensal: '10000', folhaMensal: '0' }, atualizados).anexo, 'III');
+});
+
+test('não calcula sem os parâmetros do ano', () => {
+  assert.throws(() => preverComParametros({ faturamentoMensal: '8000', folhaMensal: '2240' }), /parâmetros/);
+});
 
 function historicoConstante(receita = "10000", folha = "2800") {
   return Array.from({ length: 12 }, () => ({ receita, folha }));
@@ -142,7 +162,7 @@ test("previsão de R$ 8 mil com folha de R$ 2.240 projeta 28% e R$ 480 no Anexo 
   assert.equal(resultado.fatorR, 0.28);
   assert.equal(resultado.anexo, "III");
   assert.equal(resultado.simples, 480);
-  assert.equal(resultado.folhaMensalReferencia28, 2240);
+  assert.equal(resultado.folhaMensalReferencia, 2240);
 });
 
 for (const [folhaMensal, anexo, fatorR, simples] of [
@@ -171,11 +191,11 @@ test("previsão não aceita somente renda nem trata folha vazia como zero", () =
 
 test("referência de folha é arredondada para cima para realmente atingir 28%", () => {
   const abaixo = preverFatorR({ faturamentoMensal: "8000.01", folhaMensal: "2240" });
-  assert.equal(abaixo.folhaMensalReferencia28, 2240.01);
+  assert.equal(abaixo.folhaMensalReferencia, 2240.01);
   assert.equal(abaixo.anexo, "V");
   const limite = preverFatorR({ faturamentoMensal: "8000.01", folhaMensal: "2240.01" });
   assert.equal(limite.anexo, "III");
-  assert.equal(preverFatorR({ faturamentoMensal: "0.01", folhaMensal: "0" }).folhaMensalReferencia28, 0.01);
+  assert.equal(preverFatorR({ faturamentoMensal: "0.01", folhaMensal: "0" }).folhaMensalReferencia, 0.01);
 });
 
 test("previsão mantém os limites, o arredondamento e a regra histórica independente", () => {

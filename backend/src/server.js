@@ -4,6 +4,7 @@ const authRoutes = require('./routes/authRoutes');
 const calculoRoutes = require('./routes/calculoRoutes');
 const healthRoutes = require('./routes/healthRoutes');
 const profissaoRoutes = require('./routes/profissaoRoutes');
+const parametroRoutes = require('./routes/parametroRoutes');
 
 const app = express();
 const PORT = process.env.BACKEND_PORT || 3000;
@@ -13,6 +14,7 @@ app.use(express.json());
 
 app.use('/health', healthRoutes);
 app.use('/api/profissoes', profissaoRoutes);
+app.use('/api/parametros', parametroRoutes);
 app.use('/auth', authRoutes);
 app.use('/calculos', calculoRoutes);
 

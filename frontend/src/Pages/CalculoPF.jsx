@@ -5,6 +5,9 @@ import { useNavigate } from "react-router-dom";
 import api from "../services/api";
 import useProfissoes from "../hooks/useProfissoes";
 import EstadoConsulta from "../components/EstadoConsulta";
+import useParametros from "../hooks/useParametros";
+import AnoTributario from "../components/AnoTributario";
+import { formatarMemoria, moeda } from "../utils/memoriaCalculo";
 
 function CalculoPF() {
   const [renda, setRenda] = useState("");
@@ -19,7 +22,10 @@ function CalculoPF() {
   const [showTooltipRenda, setShowTooltipRenda] = useState(false);
   const [showTooltipCustos, setShowTooltipCustos] = useState(false);
   const catalogo = useProfissoes(false);
+  const parametros = useParametros();
   const { profissao, setProfissao, profissoes } = catalogo;
+
+  useEffect(() => { setResultado(null); }, [parametros.ano]);
 
   const token = localStorage.getItem("token");
   const navigate = useNavigate();
@@ -39,9 +45,9 @@ function CalculoPF() {
 
   const handleRendaChange = (e) => {
     const valor = parseFloat(e.target.value);
-    if (valor > 15000) {
-      setErro("O valor máximo permitido é R$ 15.000,00");
-      setRenda(15000);
+    if (parametros.dados && valor > parametros.dados.limiteRendaMensal) {
+      setErro(`O valor máximo permitido é ${moeda(parametros.dados.limiteRendaMensal)}`);
+      setRenda(parametros.dados.limiteRendaMensal);
     } else {
       setErro("");
       setRenda(e.target.value);
@@ -49,7 +55,7 @@ function CalculoPF() {
   };
 
   const calcularIRPF = async () => {
-    if (catalogo.indisponivel) return;
+    if ((catalogo.indisponivel || parametros.indisponivel)) return;
     const rendaNum = parseFloat(renda);
     const custosNum = parseFloat(custos);
     if (isNaN(rendaNum) || isNaN(custosNum)) {
@@ -60,28 +66,13 @@ function CalculoPF() {
     try {
       const response = await api.post("/calculos", {
         tipoProfissao: profissao,
+        ano: Number(parametros.ano),
         faturamento: rendaNum,
         custos: custosNum
       });
 
-      const { impostoPF } = response.data.calculo;
-      const base = rendaNum - custosNum;
-
-      let faixa = "Isento";
-      let parcelaDedutivel = 0;
-
-      if (base <= 2428.8) faixa = "Isento";
-      else if (base <= 2826.65) { faixa = "7,5%"; parcelaDedutivel = 182.16; }
-      else if (base <= 3751.05) { faixa = "15%"; parcelaDedutivel = 394.16; }
-      else if (base <= 4664.68) { faixa = "22,5%"; parcelaDedutivel = 675.49; }
-      else { faixa = "27,5%"; parcelaDedutivel = 908.73; }
-
-      setResultado({
-        base,
-        faixa,
-        imposto: impostoPF,
-        parcelaDedutivel,
-      });
+      const memoria = formatarMemoria(response.data.memoria);
+      setResultado({ ...memoria.pf, ano: memoria.ano });
 
       setMostrarEmail(false);
       setMensagemEnvio("");
@@ -113,9 +104,10 @@ function CalculoPF() {
 
           <div className="space-y-4">
             <EstadoConsulta {...catalogo} assunto="profissões" />
+            <AnoTributario consulta={parametros} />
             <div className={`transition-all duration-700 ease-out delay-500 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}>
               <label htmlFor="profissao" className="block mb-1 text-sm font-medium text-naf-blue">Profissão</label>
-              <select disabled={catalogo.indisponivel} id="profissao" value={profissao} onChange={(e) => setProfissao(e.target.value)} className="w-full border border-naf-gray px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-red focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out">
+              <select disabled={(catalogo.indisponivel || parametros.indisponivel)} id="profissao" value={profissao} onChange={(e) => setProfissao(e.target.value)} className="w-full border border-naf-gray px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-red focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out">
                 {profissoes.map(({ codigo, nome }) => <option key={codigo} value={codigo}>{nome}</option>)}
               </select>
             </div>
@@ -143,7 +135,7 @@ function CalculoPF() {
                   </div>
                 )}
               </div>
-              <input id="renda" type="number" value={renda} onChange={handleRendaChange} max="15000" placeholder="Ex: 3000" className="w-full border border-naf-gray px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-red focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out hover:shadow-sm" />
+              <input id="renda" type="number" value={renda} onChange={handleRendaChange} max={parametros.dados?.limiteRendaMensal} placeholder="Ex: 3000" className="w-full border border-naf-gray px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-red focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out hover:shadow-sm" />
               <div aria-live="polite" className="h-4">
                 {erro && <p className="text-naf-red text-xs mt-1 font-medium">{erro}</p>}
               </div>
@@ -176,7 +168,7 @@ function CalculoPF() {
             </div>
 
             <div className={`transition-all duration-700 ease-out delay-1000 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}>
-              <button disabled={catalogo.indisponivel} onClick={calcularIRPF} className="w-full bg-naf-blue text-white font-bold py-3 rounded-xl hover:bg-[#0c1825] focus:outline-none focus:ring-2 focus:ring-naf-red focus:ring-offset-2 hover:scale-105 transition-all duration-300 ease-out shadow-md cursor-pointer">
+              <button disabled={(catalogo.indisponivel || parametros.indisponivel)} onClick={calcularIRPF} className="w-full bg-naf-blue text-white font-bold py-3 rounded-xl hover:bg-[#0c1825] focus:outline-none focus:ring-2 focus:ring-naf-red focus:ring-offset-2 hover:scale-105 transition-all duration-300 ease-out shadow-md cursor-pointer">
                 Calcular
               </button>
             </div>
@@ -189,6 +181,9 @@ function CalculoPF() {
                   ) : (
                     <>
                       <div className="space-y-2 text-sm text-naf-blue">
+                        <p><strong>Ano de referência:</strong> {resultado.ano}</p>
+                        <p><strong>Dedução aplicada:</strong> {moeda(resultado.deducaoAplicada)}</p>
+                        <p><strong>Redução mensal:</strong> {moeda(resultado.reducao)}</p>
                         <p><strong>Base de cálculo:</strong> R$ {resultado.base.toFixed(2)}</p>
                         <p><strong>Faixa IRPF:</strong> {resultado.faixa}</p>
                         <p><strong>Parcela a deduzir:</strong> R$ {resultado.parcelaDedutivel.toFixed(2)}</p>

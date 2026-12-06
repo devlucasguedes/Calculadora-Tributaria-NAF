@@ -1,7 +1,55 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { calcularTributos, gerarPontoEquilibrio } = require('./tributacao');
+const { calcularTributos: calcularComParametros, gerarPontoEquilibrio: gerarComParametros, memoriaPF } = require('./tributacao');
+const parametros2026 = require('../test/fixtures/parametros2026.json');
+// Verifica também a regressão do modelo anterior como um conjunto explícito de parâmetros.
+const legado = structuredClone(parametros2026);
+legado.pf.descontoSimplificadoMensal = 0;
+legado.pf.reducaoMensal.reducaoMaxima = 0;
+legado.pf.reducaoMensal.parcela = 0;
+legado.pf.reducaoMensal.coeficiente = 0;
+const perfil = codigo => ({ codigo, anexo: codigo === 'advogado' ? 'IV' : 'III', utilizaFatorR: codigo !== 'advogado', permiteComparativo: ['psicologo', 'arquiteto', 'advogado'].includes(codigo) });
+const calcularTributos = (renda, custos, codigo) => calcularComParametros(renda, custos, perfil(codigo), legado);
+const gerarPontoEquilibrio = (renda, custos, codigo) => gerarComParametros(renda, custos, perfil(codigo), legado);
 const perto = (valor, esperado, margem = 1e-7) => assert.ok(Math.abs(valor - esperado) < margem, `${valor} != ${esperado}`);
+
+test('IRPF 2026 aplica desconto simplificado e redução conforme exemplos da Receita Federal', () => {
+  for (const renda of [3036, 4000, 5000]) perto(memoriaPF(renda, 0, parametros2026).imposto, 0);
+  perto(memoriaPF(6000, 649.60, parametros2026).imposto, 382.88);
+  perto(memoriaPF(7607.20, 0, parametros2026).imposto, 1016.27);
+  const livroCaixa = memoriaPF(10000, 1000, parametros2026);
+  perto(livroCaixa.deducaoAplicada, 1000);
+  perto(livroCaixa.imposto, 1566.27);
+});
+
+test('alterações nas alíquotas e no piso do conjunto recebido mudam o cálculo sem constantes de reserva', () => {
+  const alterados = structuredClone(parametros2026);
+  alterados.pf.faixas.at(-1).aliquota = 0.30;
+  alterados.pj.anexos.III[0].aliquota = 0.07;
+  const calculo = calcularComParametros(10000, 1000, perfil('psicologo'), alterados);
+  perto(calculo.impostoPF, 1791.27);
+  perto(calculo.impostoPJ, 1008);
+  alterados.pj.salarioMinimo = 2000;
+  perto(calcularComParametros(1000, 0, perfil('psicologo'), alterados).memoria.pj.inss, 220);
+});
+
+test('projeção usa os mesmos parâmetros de 2026, inclusive redutor e limites alterados', () => {
+  const config = structuredClone(parametros2026);
+  config.limiteRendaMensal = 14000;
+  for (const custos of [0, 800, 3500, 12000]) {
+    const grafico = gerarComParametros(10000, custos, perfil('psicologo'), config);
+    assert.equal(grafico.rendaMaxima, 14000);
+    for (const ponto of grafico.pontos) {
+      const calculo = calcularComParametros(ponto.renda, custos, perfil('psicologo'), config);
+      perto(ponto.impostoPF, calculo.impostoPF);
+      perto(ponto.impostoPJ, calculo.impostoPJ);
+    }
+    for (let renda = 0.37; renda < 14000; renda += 19.13) {
+      const calculo = calcularComParametros(renda, custos, perfil('psicologo'), config);
+      assert.equal(grafico.faixasPJ.some(f => renda > f.de && renda < f.ate), calculo.impostoPJ < calculo.impostoPF);
+    }
+  }
+});
 
 test('preserva os valores do comparativo anterior para as três profissões', () => {
   for (const profissao of ['psicologo', 'arquiteto']) {

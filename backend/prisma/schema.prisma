@@ -19,6 +19,14 @@ model Profissao {
   @@map("profissoes")
 }
 
+model ParametrosTributarios {
+  ano          Int      @id
+  dados        Json
+  atualizadoEm DateTime @default(now()) @updatedAt
+
+  @@map("parametros_tributarios")
+}
+
 model User {
   id        String     @id @default(uuid())
   name      String
@@ -41,6 +49,8 @@ model Calculo {
   impostoPJ      Float
   melhorOpcao    String   // "PF" ou "PJ"
   economiaMensal Float
+  ano            Int?
+  memoria        Json?
   createdAt      DateTime @default(now())
 
   @@map("calculos")

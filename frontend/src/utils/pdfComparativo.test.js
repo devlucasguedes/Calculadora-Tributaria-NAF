@@ -6,9 +6,9 @@ import { criarPdfComparativo } from './pdfComparativo.js';
 
 const emissao = new Date('2026-11-04T02:59:30Z');
 const exemplo = () => ({
-  simulacao: { profissao: 'psicologo', profissaoNome: 'Psicólogo(a)', faturamento: 7500, custos: 300 },
-  pf: { base: 7200, faixa: '27,5%', parcelaDedutivel: 908.73, imposto: 1071.27 },
-  pj: { simples: 450, aliquota: '6%', salarioBase: 2100, inss: 231, total: 681 },
+  simulacao: { ano: 2026, profissao: 'psicologo', profissaoNome: 'Psicólogo(a)', faturamento: 7500, custos: 300 },
+  pf: { reducao: 0, deducaoAplicada: 300, base: 7200, faixa: '27,5%', parcelaDedutivel: 908.73, imposto: 1071.27 },
+  pj: { aliquotaInss: '11%', percentualProLabore: 0.28, salarioMinimo: 1621, simples: 450, aliquota: '6%', salarioBase: 2100, inss: 231, total: 681 },
   pontoEquilibrio: null,
 });
 
