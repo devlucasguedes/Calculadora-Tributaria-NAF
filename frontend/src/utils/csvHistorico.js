@@ -6,10 +6,6 @@ const formatoHora = new Intl.DateTimeFormat('pt-BR', {
 const formatoNumero = new Intl.NumberFormat('pt-BR', {
   useGrouping: false, minimumFractionDigits: 2, maximumFractionDigits: 2,
 });
-const profissoes = new Map([
-  ['psicologo', 'Psicólogo(a)'], ['arquiteto', 'Arquiteto(a)'],
-  ['advogado', 'Advogado(a)'], ['medico', 'Médico(a)'], ['dentista', 'Dentista'],
-]);
 const cabecalhos = [
   'Data da simulação', 'Hora (Fortaleza UTC-3)', 'Profissão', 'Faturamento bruto (R$)',
   'Custos dedutíveis (R$)', 'Imposto PF (R$)', 'Imposto PJ (R$)',
@@ -47,10 +43,11 @@ function celulaNumero(valor, opcional = false) {
   return entreAspas(formatoNumero.format(valor));
 }
 
-export function gerarCsvHistorico(calculos) {
+export function gerarCsvHistorico(calculos, catalogo = []) {
   if (!Array.isArray(calculos) || calculos.length === 0) {
     throw new Error('Não há simulações para exportar.');
   }
+  const profissoes = new Map(catalogo.map(item => [item.codigo, item.nome]));
   const linhas = calculos.map(item => {
     const data = dataValida(item.createdAt);
     return [
@@ -69,8 +66,8 @@ export function gerarCsvHistorico(calculos) {
   return '\uFEFF' + [cabecalhos.map(celulaTexto).join(';'), ...linhas].join('\r\n') + '\r\n';
 }
 
-export function baixarHistoricoCsv(calculos, emitidoEm = new Date()) {
-  const conteudo = gerarCsvHistorico(calculos);
+export function baixarHistoricoCsv(calculos, emitidoEm = new Date(), catalogo = []) {
+  const conteudo = gerarCsvHistorico(calculos, catalogo);
   const data = formatarDataHistorico(emitidoEm).split('/').reverse().join('-');
   const arquivo = new Blob([conteudo], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(arquivo);

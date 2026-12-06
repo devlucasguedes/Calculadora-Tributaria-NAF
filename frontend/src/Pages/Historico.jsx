@@ -3,9 +3,11 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
+import useProfissoes from "../hooks/useProfissoes";
 import { baixarHistoricoCsv, formatarDataHistorico } from "../utils/csvHistorico";
 
 export default function Historico() {
+  const { profissoes } = useProfissoes();
   const [calculos, setCalculos] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
@@ -49,7 +51,7 @@ export default function Historico() {
     setErroExportacao("");
     setMensagemExportacao("");
     try {
-      baixarHistoricoCsv(calculos);
+      baixarHistoricoCsv(calculos, new Date(), profissoes);
       setMensagemExportacao(`Download solicitado com ${calculos.length} ${calculos.length === 1 ? "simulação" : "simulações"}.`);
     } catch (error) {
       console.error("Erro ao exportar histórico:", error);
@@ -126,7 +128,7 @@ export default function Historico() {
                         </span>
                       </div>
                       <div className="space-y-2 text-sm text-gray-700">
-                        <div className="flex justify-between"><span className="font-semibold text-naf-blue">Profissão:</span> <span className="capitalize">{item.tipoProfissao}</span></div>
+                        <div className="flex justify-between"><span className="font-semibold text-naf-blue">Profissão:</span> <span className="capitalize">{profissoes.find(p => p.codigo === item.tipoProfissao)?.nome ?? item.tipoProfissao}</span></div>
                         <div className="flex justify-between"><span className="font-semibold text-naf-blue">Faturamento:</span> <span>R$ {item.faturamento.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}</span></div>
                         <div className="flex justify-between"><span className="font-semibold text-naf-blue">Livro Caixa:</span> <span>{item.custos ? `R$ ${item.custos.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}` : "—"}</span></div>
                         <div className="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-gray-100">

@@ -3,6 +3,8 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
+import useProfissoes from "../hooks/useProfissoes";
+import EstadoConsulta from "../components/EstadoConsulta";
 import GraficoPontoEquilibrio from "../components/GraficoPontoEquilibrio";
 
 export default function Comparativo() {
@@ -13,7 +15,8 @@ export default function Comparativo() {
   const [isVisible, setIsVisible] = useState(false);
   const [showTooltipRenda, setShowTooltipRenda] = useState(false);
   const [showTooltipCustos, setShowTooltipCustos] = useState(false);
-  const [profissao, setProfissao] = useState("psicologo");
+  const catalogo = useProfissoes(true);
+  const { profissao, setProfissao, profissoes } = catalogo;
   
   const [mostrarEmail, setMostrarEmail] = useState(false);
   const [email, setEmail] = useState("");
@@ -49,7 +52,7 @@ export default function Comparativo() {
   };
 
   const calcularComparativo = async () => {
-    if (calculando) return;
+    if (calculando || catalogo.indisponivel) return;
     const rendaNum = parseFloat(renda);
     const custosNum = parseFloat(custos);
 
@@ -89,7 +92,7 @@ export default function Comparativo() {
       const siglaVencedora = melhorOpcao.includes("PJ") ? "PJ" : "PF";
 
       setResultado({
-        simulacao: { profissao, faturamento: rendaNum, custos: custosNum },
+        simulacao: { profissao, profissaoNome: catalogo.profissaoSelecionada.nome, faturamento: rendaNum, custos: custosNum },
         pontoEquilibrio: response.data.pontoEquilibrio,
         pf: { base: basePF, faixa: faixaPF, parcelaDedutivel, imposto: impostoPF },
         pj: { simples: rendaNum * (profissao === "advogado" ? 0.045 : 0.06), aliquota: aliquotaPJ, salarioBase, inss, total: impostoPJ },
@@ -163,13 +166,11 @@ export default function Comparativo() {
               <select
                 id="profissao"
                 value={profissao}
-                disabled={calculando}
+                disabled={calculando || catalogo.indisponivel}
                 onChange={(e) => { setProfissao(e.target.value); setResultado(null); }}
                 className="w-full border border-gray-300 px-4 py-3 rounded-xl focus:ring-2 focus:ring-[#CD371F] focus:border-transparent outline-none transition cursor-pointer"
               >
-                <option value="psicologo">Psicólogo(a)</option>
-                <option value="arquiteto">Arquiteto(a)</option>
-                <option value="advogado">Advogado(a)</option>
+                {profissoes.map(({ codigo, nome }) => <option key={codigo} value={codigo}>{nome}</option>)}
               </select>
             </div>
 
@@ -195,7 +196,7 @@ export default function Comparativo() {
                 type="number"
                 value={renda}
                 onChange={handleRendaChange}
-                disabled={calculando}
+                disabled={calculando || catalogo.indisponivel}
                 max="15000"
                 placeholder="Ex: 5000"
                 className="w-full border border-gray-300 px-4 py-3 rounded-xl focus:ring-2 focus:ring-[#CD371F] focus:border-transparent outline-none transition"
@@ -226,7 +227,7 @@ export default function Comparativo() {
                 id="custos"
                 type="number"
                 value={custos}
-                disabled={calculando}
+                disabled={calculando || catalogo.indisponivel}
                 onChange={(e) => { setCustos(e.target.value); setResultado(null); }}
                 placeholder="Ex: 800"
                 className="w-full border border-gray-300 px-4 py-3 rounded-xl focus:ring-2 focus:ring-[#CD371F] focus:border-transparent outline-none transition"
@@ -235,7 +236,7 @@ export default function Comparativo() {
           </div>
 
           <div className="px-6 md:px-8 pb-8">
-            <button onClick={calcularComparativo} disabled={calculando} className="w-full bg-[#CD371F] text-white font-bold py-4 rounded-xl hover:bg-[#a62b18] focus:outline-none focus:ring-2 focus:ring-[#CD371F] focus:ring-offset-2 hover:scale-[1.01] transition-all duration-300 ease-out shadow-md text-lg cursor-pointer">
+            <button onClick={calcularComparativo} disabled={calculando || catalogo.indisponivel} className="w-full bg-[#CD371F] text-white font-bold py-4 rounded-xl hover:bg-[#a62b18] focus:outline-none focus:ring-2 focus:ring-[#CD371F] focus:ring-offset-2 hover:scale-[1.01] transition-all duration-300 ease-out shadow-md text-lg cursor-pointer">
               {calculando ? "Calculando..." : "Analisar Vantagem Tributária"}
             </button>
           </div>
@@ -279,7 +280,7 @@ export default function Comparativo() {
 
                 <div className="px-4 sm:px-6 md:px-8 py-6 border-t border-gray-200 bg-white">
                   {resultado.pontoEquilibrio ? (
-                    <GraficoPontoEquilibrio dados={resultado.pontoEquilibrio} />
+                    <GraficoPontoEquilibrio nomeProfissao={resultado.simulacao.profissaoNome} dados={resultado.pontoEquilibrio} />
                   ) : (
                     <p className="text-sm text-gray-700">Não foi possível exibir o gráfico desta simulação.</p>
                   )}

@@ -3,6 +3,8 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
+import useProfissoes from "../hooks/useProfissoes";
+import EstadoConsulta from "../components/EstadoConsulta";
 
 function CalculoPF() {
   const [renda, setRenda] = useState("");
@@ -16,7 +18,8 @@ function CalculoPF() {
   const [mensagemEnvio, setMensagemEnvio] = useState("");
   const [showTooltipRenda, setShowTooltipRenda] = useState(false);
   const [showTooltipCustos, setShowTooltipCustos] = useState(false);
-  const [profissao, setProfissao] = useState("psicologo");
+  const catalogo = useProfissoes(false);
+  const { profissao, setProfissao, profissoes } = catalogo;
 
   const token = localStorage.getItem("token");
   const navigate = useNavigate();
@@ -46,6 +49,7 @@ function CalculoPF() {
   };
 
   const calcularIRPF = async () => {
+    if (catalogo.indisponivel) return;
     const rendaNum = parseFloat(renda);
     const custosNum = parseFloat(custos);
     if (isNaN(rendaNum) || isNaN(custosNum)) {
@@ -108,14 +112,11 @@ function CalculoPF() {
           </h2>
 
           <div className="space-y-4">
+            <EstadoConsulta {...catalogo} assunto="profissões" />
             <div className={`transition-all duration-700 ease-out delay-500 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}>
               <label htmlFor="profissao" className="block mb-1 text-sm font-medium text-naf-blue">Profissão</label>
-              <select id="profissao" value={profissao} onChange={(e) => setProfissao(e.target.value)} className="w-full border border-naf-gray px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-red focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out">
-                <option value="psicologo">Psicólogo(a)</option>
-                <option value="arquiteto">Arquiteto(a)</option>
-                <option value="advogado">Advogado(a)</option>
-                <option value="medico">Médico(a)</option>
-                <option value="dentista">Dentista</option>
+              <select disabled={catalogo.indisponivel} id="profissao" value={profissao} onChange={(e) => setProfissao(e.target.value)} className="w-full border border-naf-gray px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-red focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out">
+                {profissoes.map(({ codigo, nome }) => <option key={codigo} value={codigo}>{nome}</option>)}
               </select>
             </div>
 
@@ -175,7 +176,7 @@ function CalculoPF() {
             </div>
 
             <div className={`transition-all duration-700 ease-out delay-1000 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}>
-              <button onClick={calcularIRPF} className="w-full bg-naf-blue text-white font-bold py-3 rounded-xl hover:bg-[#0c1825] focus:outline-none focus:ring-2 focus:ring-naf-red focus:ring-offset-2 hover:scale-105 transition-all duration-300 ease-out shadow-md cursor-pointer">
+              <button disabled={catalogo.indisponivel} onClick={calcularIRPF} className="w-full bg-naf-blue text-white font-bold py-3 rounded-xl hover:bg-[#0c1825] focus:outline-none focus:ring-2 focus:ring-naf-red focus:ring-offset-2 hover:scale-105 transition-all duration-300 ease-out shadow-md cursor-pointer">
                 Calcular
               </button>
             </div>

@@ -17,7 +17,7 @@ export const gruposFaq = [
       {
         id: "dados",
         pergunta: "Quais valores devo informar?",
-        resposta: "Informe a renda ou o faturamento bruto mensal, antes dos descontos, dentro do limite de R$ 15.000,00 da ferramenta. Em Cálculo PF e Comparativo, informe também as despesas dedutíveis do Livro Caixa; use 0 se não houver. Em Cálculo PJ para médico ou dentista, a folha/pró-labore é informada separadamente para calcular o Fator R.",
+        resposta: "Informe a renda ou o faturamento bruto mensal, antes dos descontos, dentro do limite de R$ 15.000,00 da ferramenta. Em Cálculo PF e Comparativo, informe também as despesas dedutíveis do Livro Caixa; use 0 se não houver. Em Cálculo PJ para profissões sujeitas ao Fator R, a folha/pró-labore é informada separadamente para calcular o Fator R.",
       },
       {
         id: "tributos",
@@ -33,7 +33,7 @@ export const gruposFaq = [
   },
   {
     id: "fator-r",
-    titulo: "Fator R de médicos e dentistas",
+    titulo: "Fator R nas atividades sujeitas",
     perguntas: [
       {
         id: "regra-fator-r",
@@ -47,7 +47,7 @@ export const gruposFaq = [
       {
         id: "previsao-mensal",
         pergunta: "Posso fazer uma previsão com apenas um mês?",
-        resposta: "Sim. Em Cálculo PJ, selecione Médico(a) ou Dentista e use Previsão mensal. Informe o faturamento e a folha/pró-labore mensal. A ferramenta repete os dois valores por 12 meses e mostra o Fator R, o anexo previsto, o Simples mensal estimado e a folha necessária para atingir 28% nesse cenário. Somente a renda não determina o Fator R. Essa previsão supõe valores constantes e não substitui o histórico real.",
+        resposta: "Sim. Em Cálculo PJ, selecione Psicólogo(a), Arquiteto(a), Médico(a) ou Dentista e use Previsão mensal. Informe o faturamento e a folha/pró-labore mensal. A ferramenta repete os dois valores por 12 meses e mostra o Fator R, o anexo previsto, o Simples mensal estimado e a folha necessária para atingir 28% nesse cenário. Somente a renda não determina o Fator R. Essa previsão supõe valores constantes e não substitui o histórico real.",
       },
       {
         id: "historico-fator-r",
@@ -73,7 +73,7 @@ export const gruposFaq = [
       {
         id: "dados-salvos",
         pergunta: "Minhas simulações ficam salvas?",
-        resposta: "Sim. As simulações concluídas pelo servidor em Cálculo PF, Comparativo e Cálculo PJ para psicólogo, arquiteto e advogado ficam vinculadas à sua conta e aparecem em Histórico, inclusive após uma nova visita. A exceção é o Fator R de médico e dentista: tanto a previsão mensal quanto o histórico de 12 meses são calculados no navegador e não são salvos na lista de simulações.",
+        resposta: "Sim. As simulações concluídas pelo servidor em Cálculo PF, Comparativo e Cálculo PJ para profissões sem Fator R ficam vinculadas à sua conta e aparecem em Histórico, inclusive após uma nova visita. A exceção é o Fator R das profissões sujeitas ao Fator R: tanto a previsão mensal quanto o histórico de 12 meses são calculados no navegador e não são salvos na lista de simulações.",
       },
       {
         id: "csv",

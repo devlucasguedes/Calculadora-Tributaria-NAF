@@ -7,6 +7,18 @@ generator client {
   provider = "prisma-client-js"
 }
 
+model Profissao {
+  codigo             String  @id
+  nome               String
+  utilizaFatorR      Boolean
+  permiteComparativo Boolean @default(false)
+  anexo              String
+  ativo              Boolean @default(true)
+  ordem              Int     @default(0)
+
+  @@map("profissoes")
+}
+
 model User {
   id        String     @id @default(uuid())
   name      String
