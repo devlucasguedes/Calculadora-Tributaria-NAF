@@ -4,7 +4,7 @@ const api = axios.create({
   baseURL: import.meta.env?.VITE_API_URL || 'http://localhost:3000',
 });
 
-const publicAuthRoutes = new Set(['/auth/login', '/auth/register', '/api/profissoes']);
+const publicAuthRoutes = new Set(['/auth/login', '/auth/register', '/api/profissoes', '/api/parametros']);
 
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('token');

@@ -1,4 +1,5 @@
 import { jsPDF } from 'jspdf';
+import { percentual } from './memoriaCalculo.js';
 
 const CORES = {
   azul: '#132436', vermelho: '#CD371F', texto: '#374151',
@@ -18,7 +19,7 @@ export function criarPdfComparativo(resultado, emitidoEm = new Date()) {
   const { simulacao, pf, pj, pontoEquilibrio } = resultado;
   const profissao = simulacao?.profissaoNome;
   if (!profissao || ![simulacao.faturamento, simulacao.custos, pf.base,
-    pf.parcelaDedutivel, pf.imposto, pj.simples, pj.salarioBase, pj.inss, pj.total]
+    pf.parcelaDedutivel, pf.imposto, pf.reducao, pf.deducaoAplicada, pj.simples, pj.salarioBase, pj.inss, pj.total, pj.percentualProLabore, pj.salarioMinimo]
     .every(Number.isFinite)) {
     throw new Error('Os dados da simulação estão incompletos. Calcule novamente.');
   }
@@ -116,11 +117,11 @@ export function criarPdfComparativo(resultado, emitidoEm = new Date()) {
   const linhas = [
     ['IRPF (PF)', moeda(Math.max(0, pf.base)), pf.faixa === 'Isento' ? '0% (isento)' : pf.faixa,
       moeda(pf.parcelaDedutivel), moeda(pf.imposto),
-      'IRPF = máximo entre zero e (base × alíquota - dedução da faixa).'],
+      'IRPF = imposto da tabela - redução mensal de ' + moeda(pf.reducao) + '.'],
     ['Simples (PJ)', moeda(simulacao.faturamento), pj.aliquota, moeda(0), moeda(pj.simples),
       'Simples Nacional = receita bruta mensal × alíquota aplicada no comparativo.'],
-    ['INSS (PJ)', moeda(pj.salarioBase), '11%', moeda(0), moeda(pj.inss),
-      'INSS = pró-labore estimado × 11%.'],
+    ['INSS (PJ)', moeda(pj.salarioBase), pj.aliquotaInss, moeda(0), moeda(pj.inss),
+      'INSS = pró-labore estimado × ' + pj.aliquotaInss + '.'],
   ];
   linhas.forEach((valores, indice) => {
     const y = 184 + indice * 21;
@@ -133,9 +134,9 @@ export function criarPdfComparativo(resultado, emitidoEm = new Date()) {
   });
   texto(`Total PF: ${moeda(pf.imposto)}`, MARGEM, 256, 11, CORES.azul, true);
   texto(`Total PJ: ${moeda(pj.total)}`, DIREITA, 256, 11, CORES.vermelho, true, { align: 'right' });
-  paragrafo('Base do IRPF = receita bruta - custos dedutíveis, limitada a zero. '
-    + 'Pró-labore estimado = maior valor entre 28% da receita e R$ 1.621,00. '
-    + 'Total PJ = Simples + INSS. Valores exibidos arredondados para centavos.',
+  paragrafo('Ano ' + simulacao.ano + '. Dedução PF aplicada: ' + moeda(pf.deducaoAplicada) + '. '
+    + 'Pró-labore = maior entre ' + percentual(pj.percentualProLabore) + ' da receita e ' + moeda(pj.salarioMinimo) + '. '
+    + 'Total PJ = Simples + INSS. Valores arredondados para centavos.',
   MARGEM, 265, LARGURA, 8);
 
   if (pontoEquilibrio?.pontos?.length > 1) {
@@ -204,7 +205,7 @@ export function criarPdfComparativo(resultado, emitidoEm = new Date()) {
     paragrafo('O gráfico varia apenas a renda e usa as mesmas regras do comparativo. '
       + 'Não inclui honorários contábeis nem outros custos de abertura ou manutenção da empresa. '
       + 'Representa tributos estimados, não lucro ou receita líquida. '
-      + 'Não contempla o simulador separado de Fator R para médicos e dentistas.',
+      + 'Não contempla o histórico real de folha e receita do simulador separado de Fator R.',
     MARGEM, 252, LARGURA, 9);
   }
 

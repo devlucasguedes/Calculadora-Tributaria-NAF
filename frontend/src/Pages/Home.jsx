@@ -2,11 +2,15 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import useParametros from "../hooks/useParametros";
+import AnoTributario from "../components/AnoTributario";
+import { moeda, percentual } from "../utils/memoriaCalculo";
 
 export default function Home() {
   const navigate = useNavigate();
   const [isVisible, setIsVisible] = useState(false);
   const token = localStorage.getItem("token");
+  const parametros = useParametros();
 
   const [formData, setFormData] = useState({
     nome: "",
@@ -134,12 +138,13 @@ return (
         {/* SEÇÃO 2: COMO FUNCIONA */}
         <section className={`w-full max-w-6xl bg-white rounded-3xl shadow-md border border-naf-gray/20 p-8 mb-12 transition-all duration-700 ease-out delay-1000 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
           <h2 className="text-2xl font-bold text-naf-blue mb-6 border-b border-naf-gray/20 pb-4">Entendendo os Cálculos</h2>
+          <div className="max-w-xs mb-6"><AnoTributario consulta={parametros} /></div>
           
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
             <div>
               <h3 className="text-lg font-bold text-naf-red mb-3">Pessoa Física (PF)</h3>
               <p className="text-sm text-gray-700 mb-4">
-                A tributação da PF utiliza a tabela progressiva do IRPF. O sistema abate os seus <strong>custos mensais</strong> (despesas de livro caixa) da sua <strong>renda</strong>. O valor restante é a "Base de Cálculo", que é encaixada na tabela abaixo:
+                A tributação da PF utiliza a tabela progressiva do ano informado. O sistema aplica a dedução mais favorável entre custos mensais e desconto simplificado e considera a redução mensal cadastrada para esse ano.
               </p>
               
               <div className="overflow-x-auto rounded-xl border border-naf-gray/30">
@@ -152,31 +157,13 @@ return (
                     </tr>
                   </thead>
                   <tbody>
-                    <tr className="bg-gray-50 border-b border-naf-gray/20">
-                      <td className="py-2 px-3">Até 2.428,80</td>
-                      <td className="py-2 px-3 font-semibold text-green-600">Isento</td>
-                      <td className="py-2 px-3">—</td>
-                    </tr>
-                    <tr className="border-b border-naf-gray/20">
-                      <td className="py-2 px-3">2.428,81 a 2.826,65</td>
-                      <td className="py-2 px-3">7,5%</td>
-                      <td className="py-2 px-3">182,16</td>
-                    </tr>
-                    <tr className="bg-gray-50 border-b border-naf-gray/20">
-                      <td className="py-2 px-3">2.826,66 a 3.751,05</td>
-                      <td className="py-2 px-3">15%</td>
-                      <td className="py-2 px-3">394,16</td>
-                    </tr>
-                    <tr className="border-b border-naf-gray/20">
-                      <td className="py-2 px-3">3.751,06 a 4.664,68</td>
-                      <td className="py-2 px-3">22,5%</td>
-                      <td className="py-2 px-3">675,49</td>
-                    </tr>
-                    <tr className="bg-gray-50">
-                      <td className="py-2 px-3">Acima de 4.664,68</td>
-                      <td className="py-2 px-3 font-semibold text-naf-red">27,5%</td>
-                      <td className="py-2 px-3">908,73</td>
-                    </tr>
+                    {parametros.dados?.pf.faixas.map((faixa, indice, faixas) => (
+                      <tr key={indice} className="border-b border-naf-gray/20 even:bg-gray-50">
+                        <td className="py-2 px-3">{faixa.ate === null ? 'Acima de ' + moeda(faixas[indice - 1].ate) : (indice ? 'Acima de ' + moeda(faixas[indice - 1].ate) + ' até ' : 'Até ') + moeda(faixa.ate)}</td>
+                        <td className="py-2 px-3">{percentual(faixa.aliquota)}</td>
+                        <td className="py-2 px-3">{moeda(faixa.parcelaDeduzir)}</td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
               </div>
@@ -190,22 +177,22 @@ return (
               <ul className="space-y-3 text-sm text-gray-700 bg-naf-light/50 p-5 rounded-xl border border-naf-gray/20">
                 <li className="flex items-start gap-2">
                   <svg className="w-5 h-5 text-naf-blue mt-0.5 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                  <span><strong>Psicólogos e Arquitetos (Anexo III):</strong> Iniciam com 6% de imposto sobre o faturamento.</span>
+                  <span><strong>Anexo III:</strong> {parametros.dados ? `Alíquota inicial de ${percentual(parametros.dados.pj.anexos.III[0].aliquota)}.` : 'Consulte os parâmetros do ano.'}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <svg className="w-5 h-5 text-naf-blue mt-0.5 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                  <span><strong>Advogados (Anexo IV):</strong> Iniciam com 4,5% de imposto sobre o faturamento.</span>
+                  <span><strong>Anexo IV:</strong> {parametros.dados ? `Alíquota inicial de ${percentual(parametros.dados.pj.anexos.IV[0].aliquota)}.` : 'Consulte os parâmetros do ano.'}</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <svg className="w-5 h-5 text-naf-blue mt-0.5 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                  <span><strong>Médicos e dentistas (Fator R):</strong> O sistema soma a receita bruta e a folha elegível dos 12 meses anteriores. Se a folha representar 28% ou mais da receita, aplica o Anexo III; abaixo de 28%, aplica o Anexo V. A receita acumulada (RBT12) determina a faixa e a alíquota efetiva do Simples, aplicada ao faturamento do mês de apuração.</span>
+                  <span><strong>Atividades sujeitas ao Fator R:</strong> {parametros.dados && `O sistema soma receita e folha dos ${parametros.dados.pj.mesesHistorico} meses anteriores. O limite para o Anexo III é ${percentual(parametros.dados.pj.fatorR.limite)}; abaixo dele, aplica o Anexo V.`} A receita acumulada determina a faixa e a alíquota efetiva.</span>
                 </li>
                 <li className="flex items-start gap-2">
                   <svg className="w-5 h-5 text-naf-blue mt-0.5 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                  <span><strong>INSS e pró-labore:</strong> Nos cálculos de médicos e dentistas com Fator R, o resultado mostra somente o Simples Nacional; não inclui INSS nem eventual IRPF sobre o pró-labore. Para as demais profissões, o simulador estima o INSS do pró-labore em 11% sobre 28% do faturamento, respeitado o mínimo de um salário mínimo.</span>
+                  <span><strong>INSS e pró-labore:</strong> O simulador específico de Fator R mostra somente o Simples. {parametros.dados && `No comparativo e na PJ sem Fator R, o INSS estimado é ${percentual(parametros.dados.pj.aliquotaInss)} sobre pró-labore de ${percentual(parametros.dados.pj.percentualProLabore)} da renda, com piso de ${moeda(parametros.dados.pj.salarioMinimo)}.`}</span>
                 </li>
                 <li className="text-xs text-gray-600 border-t border-naf-gray/20 pt-3">
-                  Você pode fazer uma previsão com um faturamento e uma folha mensal, repetidos por 12 meses, ou informar o histórico real completo. A previsão é hipotética e não determina o enquadramento real. A simulação não contempla início de atividade, retenções ou receitas segregadas e limita a RBT12 a R$ 3.600.000,00.{" "}
+                  Você pode fazer uma previsão com valores mensais constantes ou informar o histórico real completo, respeitando os limites do ano selecionado. A previsão é hipotética e não determina o enquadramento real. A simulação não contempla início de atividade, retenções ou receitas segregadas.{" "}
                   <a
                     href="https://www.contabilizei.com.br/contabilidade-online/fator-r-simples-nacional/"
                     target="_blank"

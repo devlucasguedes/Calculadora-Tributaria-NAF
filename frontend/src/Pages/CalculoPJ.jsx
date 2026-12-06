@@ -1,31 +1,15 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
 import useProfissoes from "../hooks/useProfissoes";
 import EstadoConsulta from "../components/EstadoConsulta";
+import { buscarParametros } from "../services/parametros";
+import useParametros from "../hooks/useParametros";
+import AnoTributario from "../components/AnoTributario";
+import { formatarMemoria, moeda } from "../utils/memoriaCalculo";
 import { calcularFatorR as calcularSimplesFatorR, preverFatorR } from "../utils/fatorR";
-
-const MAX_FATURAMENTO = 15000;
-const SALARIO_MINIMO = 1621;
-const criarHistoricoFatorR = () =>
-  Array.from({ length: 12 }, () => ({ receita: "", folha: "" }));
-
-
-function calcularImpostos(faturamento, profissao, impostoPJ) {
-  const aliquota = profissao === "advogado" ? "4,5%" : "6%";
-  const fatorAliquota = profissao === "advogado" ? 0.045 : 0.06;
-  const salarioBase = Math.max(faturamento * 0.28, SALARIO_MINIMO);
-
-  return {
-    simples: faturamento * fatorAliquota,
-    aliquota,
-    salarioBase,
-    inss: salarioBase * 0.11,
-    total: impostoPJ,
-  };
-}
 
 function ResultadoCalculo({
   resultado,
@@ -46,9 +30,10 @@ function ResultadoCalculo({
       ) : (
         <>
           <div className="space-y-2 text-sm text-naf-blue">
+            <p><strong>Ano de referência:</strong> {resultado.ano}</p>
             <p><strong>Simples Nacional ({resultado.aliquota}):</strong> R$ {resultado.simples.toFixed(2)}</p>
             <p><strong>Pró-labore base:</strong> R$ {resultado.salarioBase.toFixed(2)}</p>
-            <p><strong>INSS (11%):</strong> R$ {resultado.inss.toFixed(2)}</p>
+            <p><strong>INSS ({resultado.aliquotaInss}):</strong> R$ {resultado.inss.toFixed(2)}</p>
           </div>
           <p className="text-lg font-bold text-naf-red mt-3 pt-3 border-t border-naf-gray/30">
             Total a pagar: R$ {resultado.total.toFixed(2)}
@@ -90,10 +75,12 @@ export default function CalculoPJ() {
   const [email, setEmail] = useState("");
   const [mensagemEnvio, setMensagemEnvio] = useState("");
   const catalogo = useProfissoes(false);
+  const parametros = useParametros();
   const { profissao, setProfissao, profissoes } = catalogo;
   const [showTooltipRenda, setShowTooltipRenda] = useState(false);
 
-  const [historicoFatorR, setHistoricoFatorR] = useState(criarHistoricoFatorR);
+  const [historicoPreenchido, setHistoricoFatorR] = useState([]);
+  const historicoFatorR = useMemo(() => Array.from({ length: parametros.dados?.pj.mesesHistorico ?? 0 }, (_, i) => historicoPreenchido[i] ?? { receita: "", folha: "" }), [historicoPreenchido, parametros.dados?.pj.mesesHistorico]);
   const [modoFatorR, setModoFatorR] = useState("previsao");
   const [folhaMensal, setFolhaMensal] = useState("");
   const [resultadoFatorR, setResultadoFatorR] = useState(null);
@@ -120,13 +107,13 @@ export default function CalculoPJ() {
     setErroFatorR("");
     setMostrarEmail(false);
     setMensagemEnvio("");
-  }, [profissao, renda, historicoFatorR, modoFatorR, folhaMensal]);
+  }, [profissao, renda, historicoFatorR, modoFatorR, folhaMensal, parametros.ano]);
 
   const handleRendaChange = (e) => {
     const valor = parseFloat(e.target.value);
-    if (valor > MAX_FATURAMENTO) {
-      setErro("O valor máximo permitido é R$ 15.000,00");
-      setRenda(MAX_FATURAMENTO);
+    if (parametros.dados && valor > parametros.dados.limiteRendaMensal) {
+      setErro(`O valor máximo permitido é ${moeda(parametros.dados.limiteRendaMensal)}`);
+      setRenda(parametros.dados.limiteRendaMensal);
     } else {
       setErro("");
       setRenda(e.target.value);
@@ -145,23 +132,27 @@ export default function CalculoPJ() {
       maximumFractionDigits: 8,
     }) + "%";
 
-  const calcularFatorR = () => {
+  const calcularFatorR = async () => {
+    setCalculando(true);
     setResultadoFatorR(null);
     setErroFatorR("");
     try {
+      const atuais = await buscarParametros(parametros.ano);
       setResultadoFatorR(modoFatorR === "previsao"
-        ? preverFatorR({ faturamentoMensal: renda, folhaMensal })
+        ? preverFatorR({ faturamentoMensal: renda, folhaMensal }, atuais)
         : calcularSimplesFatorR({
           faturamentoMensal: renda,
           historico: historicoFatorR,
-        }));
+        }, atuais));
     } catch (error) {
-      setErroFatorR(error.message);
+      setErroFatorR(error.response?.data?.error || error.message);
+    } finally {
+      setCalculando(false);
     }
   };
 
   const atualizarHistoricoFatorR = (indice, campo, valor) => {
-    setHistoricoFatorR((historico) => historico.map((mes, posicao) =>
+    setHistoricoFatorR(historicoFatorR.map((mes, posicao) =>
       posicao === indice ? { ...mes, [campo]: valor } : mes
     ));
   };
@@ -172,7 +163,7 @@ export default function CalculoPJ() {
   };
 
   const calcularPJ = async () => {
-    if (calculando || catalogo.indisponivel) return;
+    if (calculando || (catalogo.indisponivel || parametros.indisponivel)) return;
 
     if (usaFatorR) {
       calcularFatorR();
@@ -186,10 +177,10 @@ export default function CalculoPJ() {
       !/^\d+(\.\d{1,2})?$/.test(rendaTexto) ||
       !Number.isFinite(rendaNum) ||
       rendaNum <= 0 ||
-      rendaNum > 15000
+      rendaNum > parametros.dados.limiteRendaMensal
     ) {
       setResultado(
-        "Informe um faturamento maior que zero, de até R$ 15.000,00, com até duas casas decimais."
+        `Informe faturamento maior que zero, de até ${moeda(parametros.dados.limiteRendaMensal)}, com até duas casas decimais.`
       );
       return;
     }
@@ -202,6 +193,7 @@ export default function CalculoPJ() {
     try {
       const response = await api.post("/calculos", {
         tipoProfissao: profissao,
+        ano: Number(parametros.ano),
         faturamento: rendaNum,
         custos: 0,
       });
@@ -212,7 +204,7 @@ export default function CalculoPJ() {
         throw new Error("O servidor retornou um resultado inválido.");
       }
 
-      setResultado(calcularImpostos(rendaNum, profissao, impostoPJ));
+      setResultado({ ...formatarMemoria(response.data.memoria).pj, ano: response.data.memoria.ano });
       resetarEnvioEmail();
     } catch (error) {
       console.error("Erro ao salvar cálculo PJ:", error);
@@ -249,6 +241,7 @@ export default function CalculoPJ() {
 
           <div className="space-y-4">
             <EstadoConsulta {...catalogo} assunto="profissões" />
+            <AnoTributario consulta={parametros} disabled={calculando} />
             <div
               className={`transition-all duration-700 ease-out delay-500 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
             >
@@ -262,10 +255,10 @@ export default function CalculoPJ() {
               <select
                 id="profissao"
                 value={profissao}
-                disabled={calculando || catalogo.indisponivel}
+                disabled={calculando || (catalogo.indisponivel || parametros.indisponivel)}
                 onChange={(e) => {
                   setProfissao(e.target.value);
-                  setHistoricoFatorR(criarHistoricoFatorR());
+                  setHistoricoFatorR([]);
                   setModoFatorR("previsao");
                   setFolhaMensal("");
                   setErro("");
@@ -303,7 +296,7 @@ export default function CalculoPJ() {
                     onChange={() => setModoFatorR("historico")}
                     className="mt-1 shrink-0 accent-[#132436] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#CD371F]"
                   />
-                  <span><strong>Histórico real de 12 meses</strong><br />Use a receita e a folha de cada mês anterior.</span>
+                  <span><strong>Histórico real de {parametros.dados?.pj.mesesHistorico} meses</strong><br />Use a receita e a folha de cada mês anterior.</span>
                 </label>
               </fieldset>
             )}
@@ -359,11 +352,11 @@ export default function CalculoPJ() {
                 id="renda"
                 type="number"
                 min="0"
-                max={MAX_FATURAMENTO}
+                max={parametros.dados?.limiteRendaMensal}
                 step="0.01"
                 inputMode="decimal"
                 value={renda}
-                disabled={calculando || catalogo.indisponivel}
+                disabled={calculando || (catalogo.indisponivel || parametros.indisponivel)}
                 onChange={handleRendaChange}
                 placeholder="Ex: 3000"
                 className="w-full border border-naf-gray px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-red focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out hover:shadow-sm disabled:opacity-60"
@@ -381,7 +374,7 @@ export default function CalculoPJ() {
             {usaFatorR && modoFatorR === "previsao" && (
               <div className="space-y-3 text-naf-blue">
                 <p id="ajudaPrevisaoFatorR" className="rounded-xl border border-naf-gray/30 bg-gray-50 p-3 text-sm">
-                  Esta previsão considera o mesmo faturamento e a mesma folha em todos os 12 meses.
+                  Esta previsão considera o mesmo faturamento e a mesma folha em todos os {parametros.dados?.pj.mesesHistorico} meses.
                   O enquadramento real pode ser diferente se os valores variarem.
                 </p>
                 <div>
@@ -414,7 +407,7 @@ export default function CalculoPJ() {
                 className={`transition-all duration-700 ease-out delay-700 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}
               >
                 <h3 className="text-sm font-bold text-naf-blue">
-                  Histórico dos 12 meses anteriores
+                  Histórico dos {parametros.dados?.pj.mesesHistorico} meses anteriores
                 </h3>
                 <p id="ajudaHistoricoFatorR" className="text-xs text-naf-blue mt-2">
                   Informe os valores reais de cada mês anterior ao mês de
@@ -426,11 +419,11 @@ export default function CalculoPJ() {
                   Informe o total elegível da folha, incluindo pró-labore e
                   encargos admitidos, sem distribuição de lucros ou aluguéis.
                   Digite 0 nos meses sem receita ou sem folha. Preencha os
-                  12 meses; esta simulação não contempla início de atividade.
+                  {parametros.dados?.pj.mesesHistorico} meses; esta simulação não contempla início de atividade.
                 </p>
                 <p className="text-xs text-naf-blue mt-2 mb-3">
                   Limite desta simulação: receita acumulada maior que zero e
-                  de até R$ 3.600.000,00 nos 12 meses anteriores.
+                  de até {parametros.dados && moeda(parametros.dados.pj.limiteReceita12Meses)} nos {parametros.dados?.pj.mesesHistorico} meses anteriores.
                 </p>
                 <div className="space-y-3">
                   {historicoFatorR.map((mes, indice) => (
@@ -492,7 +485,7 @@ export default function CalculoPJ() {
               <button
                 type="button"
                 onClick={calcularPJ}
-                disabled={calculando || catalogo.indisponivel}
+                disabled={calculando || (catalogo.indisponivel || parametros.indisponivel)}
                 className="w-full bg-naf-blue text-white font-bold py-3 rounded-xl hover:bg-[#0c1825] focus:outline-none focus:ring-2 focus:ring-naf-red focus:ring-offset-2 hover:scale-105 transition-all duration-300 ease-out shadow-md disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100 cursor-pointer"
               >
                 {calculando ? "Calculando..." : usaFatorR && modoFatorR === "previsao" ? "Calcular previsão" : "Calcular"}
@@ -520,23 +513,24 @@ export default function CalculoPJ() {
                   aria-labelledby="titulo-resultado-fator-r"
                   className={`bg-gray-50 border border-naf-gray/20 rounded-xl shadow-inner mt-4 p-5 transition-all duration-500 ease-out ${isVisible ? "opacity-100" : "opacity-0"}`}
                 >
+                  <p className="text-sm text-naf-blue">Ano de referência: {resultadoFatorR.ano}</p>
                   <h3 id="titulo-resultado-fator-r" className="font-bold text-naf-blue mb-3">
                     {resultadoFatorR.modo === "previsao" ? "Previsão com valores mensais constantes" : "Resultado pelo histórico informado"}
                   </h3>
                   {resultadoFatorR.modo === "previsao" && (
                     <p className="text-sm text-naf-blue mb-3">
                       Cenário hipotético: {formatarMoedaFatorR(resultadoFatorR.faturamentoMensal)} de receita e{" "}
-                      {formatarMoedaFatorR(resultadoFatorR.folhaMensal)} de folha por mês, repetidos por 12 meses.
+                      {formatarMoedaFatorR(resultadoFatorR.folhaMensal)} de folha por mês, repetidos por {parametros.dados?.pj.mesesHistorico} meses.
                       Esta previsão não substitui o cálculo com o histórico real.
                     </p>
                   )}
                   <div className="space-y-2 text-sm text-naf-blue">
                     <p>
-                      <strong>{resultadoFatorR.modo === "previsao" ? "Receita projetada em 12 meses: " : "Receita dos 12 meses anteriores: "}</strong>
+                      <strong>{resultadoFatorR.modo === "previsao" ? `Receita projetada em ${resultadoFatorR.mesesHistorico} meses: ` : `Receita dos ${resultadoFatorR.mesesHistorico} meses anteriores: `}</strong>
                       {formatarMoedaFatorR(resultadoFatorR.receita12Meses)}
                     </p>
                     <p>
-                      <strong>{resultadoFatorR.modo === "previsao" ? "Folha projetada em 12 meses: " : "Folha dos 12 meses anteriores: "}</strong>
+                      <strong>{resultadoFatorR.modo === "previsao" ? `Folha projetada em ${resultadoFatorR.mesesHistorico} meses: ` : `Folha dos ${resultadoFatorR.mesesHistorico} meses anteriores: `}</strong>
                       {formatarMoedaFatorR(resultadoFatorR.folha12Meses)}
                     </p>
                     <p>
@@ -566,14 +560,14 @@ export default function CalculoPJ() {
                     <p>
                       {resultadoFatorR.modo === "previsao" && "Neste cenário: "}
                       {resultadoFatorR.anexo === "III"
-                        ? "Fator R igual ou superior a 28%: aplicação do Anexo III."
-                        : "Fator R inferior a 28%: aplicação do Anexo V."}
+                        ? `Fator R igual ou superior a ${formatarPercentualFatorR(resultadoFatorR.limiteFatorR)}: aplicação do Anexo III.`
+                        : `Fator R inferior a ${formatarPercentualFatorR(resultadoFatorR.limiteFatorR)}: aplicação do Anexo V.`}
                     </p>
 
                     {resultadoFatorR.folhaZerada && (
                       <p className="text-xs">
                         Com folha acumulada zero e receita acumulada positiva, aplica-se o Fator R
-                        de 1% previsto na regulamentação, embora a divisão
+                        de {formatarPercentualFatorR(resultadoFatorR.fatorR)} previsto na regulamentação, embora a divisão
                         direta resulte em zero.
                       </p>
                     )}
@@ -581,8 +575,8 @@ export default function CalculoPJ() {
 
                   {resultadoFatorR.modo === "previsao" && (
                     <p className="text-sm text-naf-blue mt-3">
-                      <strong>Folha mensal para atingir 28% neste cenário: </strong>
-                      {formatarMoedaFatorR(resultadoFatorR.folhaMensalReferencia28)}.
+                      <strong>Folha mensal para atingir {formatarPercentualFatorR(resultadoFatorR.limiteFatorR)} neste cenário: </strong>
+                      {formatarMoedaFatorR(resultadoFatorR.folhaMensalReferencia)}.
                       Essa referência considera valores constantes e não garante o enquadramento de uma empresa com histórico diferente.
                     </p>
                   )}

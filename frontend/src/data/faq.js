@@ -7,7 +7,7 @@ export const gruposFaq = [
       {
         id: "profissoes",
         pergunta: "Quais profissões posso simular?",
-        resposta: "O comparativo entre Pessoa Física (PF) e Pessoa Jurídica (PJ) está disponível para psicólogos, arquitetos e advogados. Médicos e dentistas podem usar Cálculo PF e o simulador de Fator R em Cálculo PJ. O Fator R ainda não faz parte do comparativo entre PF e PJ.",
+        resposta: "O comparativo entre Pessoa Física (PF) e Pessoa Jurídica (PJ) está disponível para psicólogos, arquitetos e advogados. Médicos e dentistas podem usar Cálculo PF e o simulador de Fator R em Cálculo PJ. O comparativo estima o pró-labore e usa receita mensal constante; o histórico real de Fator R fica em Cálculo PJ.",
       },
       {
         id: "acesso",
@@ -17,7 +17,7 @@ export const gruposFaq = [
       {
         id: "dados",
         pergunta: "Quais valores devo informar?",
-        resposta: "Informe a renda ou o faturamento bruto mensal, antes dos descontos, dentro do limite de R$ 15.000,00 da ferramenta. Em Cálculo PF e Comparativo, informe também as despesas dedutíveis do Livro Caixa; use 0 se não houver. Em Cálculo PJ para profissões sujeitas ao Fator R, a folha/pró-labore é informada separadamente para calcular o Fator R.",
+        resposta: "Informe a renda ou o faturamento bruto mensal, antes dos descontos, dentro do limite exibido para o ano selecionado. Em Cálculo PF e Comparativo, informe também as despesas dedutíveis do Livro Caixa; use 0 se não houver. Em Cálculo PJ para profissões sujeitas ao Fator R, a folha/pró-labore é informada separadamente para calcular o Fator R.",
       },
       {
         id: "tributos",
@@ -27,7 +27,7 @@ export const gruposFaq = [
       {
         id: "ponto-equilibrio",
         pergunta: "Como interpretar o gráfico de ponto de equilíbrio?",
-        resposta: "Após calcular em Comparativo, o gráfico mostra como os tributos estimados de PF e PJ variam entre R$ 0 e R$ 15.000 de renda mensal, mantendo os custos dedutíveis fixos. Os cruzamentos das curvas indicam pontos de equilíbrio; a faixa destacada indica onde PJ tem tributos menores. Honorários contábeis e despesas de abertura ou manutenção não entram nessa comparação, por isso o gráfico não garante que abrir uma empresa será mais vantajoso.",
+        resposta: "Após calcular em Comparativo, o gráfico mostra como os tributos estimados de PF e PJ variam entre zero e o limite de renda mensal do ano selecionado, mantendo os custos dedutíveis fixos. Os cruzamentos das curvas indicam pontos de equilíbrio; a faixa destacada indica onde PJ tem tributos menores. Honorários contábeis e despesas de abertura ou manutenção não entram nessa comparação, por isso o gráfico não garante que abrir uma empresa será mais vantajoso.",
       },
     ],
   },
@@ -38,7 +38,7 @@ export const gruposFaq = [
       {
         id: "regra-fator-r",
         pergunta: "O que é o Fator R e como ele define o anexo?",
-        resposta: "Para as atividades sujeitas ao Fator R, ele relaciona a folha elegível, incluindo pró-labore e encargos admitidos, com a receita bruta dos 12 meses anteriores à apuração. Com Fator R igual ou superior a 28%, aplica-se o Anexo III; abaixo de 28%, o Anexo V. A receita acumulada também determina a faixa e a alíquota efetiva do Simples. Com folha acumulada zero e receita positiva, o simulador aplica o Fator R regulamentar de 1%.",
+        resposta: "Para as atividades sujeitas ao Fator R, ele relaciona a folha elegível, incluindo pró-labore e encargos admitidos, com a receita bruta dos 12 meses anteriores à apuração. O limite cadastrado para o ano selecionado determina a escolha entre os Anexos III e V e é mostrado no resultado. A receita acumulada também determina a faixa e a alíquota efetiva do Simples. Com folha acumulada zero e receita positiva, o simulador aplica o percentual cadastrado para essa situação no ano selecionado.",
         fonte: {
           texto: "Consultar a Resolução CGSN 140/2018, arts. 25 e 26",
           url: "https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?idAto=92278",
@@ -47,7 +47,7 @@ export const gruposFaq = [
       {
         id: "previsao-mensal",
         pergunta: "Posso fazer uma previsão com apenas um mês?",
-        resposta: "Sim. Em Cálculo PJ, selecione Psicólogo(a), Arquiteto(a), Médico(a) ou Dentista e use Previsão mensal. Informe o faturamento e a folha/pró-labore mensal. A ferramenta repete os dois valores por 12 meses e mostra o Fator R, o anexo previsto, o Simples mensal estimado e a folha necessária para atingir 28% nesse cenário. Somente a renda não determina o Fator R. Essa previsão supõe valores constantes e não substitui o histórico real.",
+        resposta: "Sim. Em Cálculo PJ, selecione Psicólogo(a), Arquiteto(a), Médico(a) ou Dentista e use Previsão mensal. Informe o faturamento e a folha/pró-labore mensal. A ferramenta repete os dois valores por 12 meses e mostra o Fator R, o anexo previsto, o Simples mensal estimado e a folha necessária para atingir o limite do Anexo III nesse cenário. Somente a renda não determina o Fator R. Essa previsão supõe valores constantes e não substitui o histórico real.",
       },
       {
         id: "historico-fator-r",
@@ -57,7 +57,7 @@ export const gruposFaq = [
       {
         id: "limites-fator-r",
         pergunta: "Quais são os limites da simulação de Fator R?",
-        resposta: "O faturamento mensal deve ser maior que zero e de até R$ 15.000,00. No modo histórico, a receita acumulada deve ser positiva e de até R$ 3.600.000,00. A ferramenta não contempla início de atividade, retenções nem receitas segregadas. O valor exibido é uma estimativa do Simples Nacional; INSS e eventual IRPF do pró-labore não estão incluídos.",
+        resposta: "O faturamento mensal e a receita acumulada devem ser positivos e respeitar os limites mostrados na tela para o ano selecionado. A ferramenta não contempla início de atividade, retenções nem receitas segregadas. O valor exibido é uma estimativa do Simples Nacional; INSS e eventual IRPF do pró-labore não estão incluídos.",
       },
     ],
   },

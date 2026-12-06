@@ -23,3 +23,7 @@ A forma recomendada e homologada de rodar o projeto completo (Frontend, Backend 
 * Banco de Dados: PostgreSQL (Instância interna)
 
 _Nota: Para instruções de desenvolvimento isolado ou scripts específicos de cada serviço, consulte os arquivos README de suas respectivas pastas._
+
+## Catálogo e parâmetros tributários
+
+O frontend consulta `GET /api/profissoes` e `GET /api/parametros?ano=2026`. Profissões e valores tributários são mantidos no PostgreSQL; o cadastro inicial de 2026 é aplicado uma única vez pelas migrações. PF, PJ e Comparativo permitem escolher o ano e bloqueiam cálculos quando não há parâmetros cadastrados. Consulte o [contrato da API, exemplos de atualização e limites do simulador](docs/catalogo-tributario.md).
