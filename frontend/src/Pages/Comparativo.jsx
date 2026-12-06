@@ -7,18 +7,20 @@ import useProfissoes from "../hooks/useProfissoes";
 import EstadoConsulta from "../components/EstadoConsulta";
 import useParametros from "../hooks/useParametros";
 import AnoTributario from "../components/AnoTributario";
-import { formatarMemoria, moeda } from "../utils/memoriaCalculo";
+import { formatarMemoria, moeda, percentual } from "../utils/memoriaCalculo";
 import GraficoPontoEquilibrio from "../components/GraficoPontoEquilibrio";
+import FolhaMensal from "../components/FolhaMensal";
 
 export default function Comparativo() {
   const [renda, setRenda] = useState("");
   const [custos, setCustos] = useState("");
+  const [folhaMensal, setFolhaMensal] = useState('');
   const [erro, setErro] = useState("");
   const [resultado, setResultado] = useState(null);
   const [isVisible, setIsVisible] = useState(false);
   const [showTooltipRenda, setShowTooltipRenda] = useState(false);
   const [showTooltipCustos, setShowTooltipCustos] = useState(false);
-  const catalogo = useProfissoes(true);
+  const catalogo = useProfissoes(false);
   const parametros = useParametros();
   const { profissao, setProfissao, profissoes } = catalogo;
   
@@ -29,7 +31,7 @@ export default function Comparativo() {
   const [erroPdf, setErroPdf] = useState("");
   const [calculando, setCalculando] = useState(false);
 
-  useEffect(() => { setResultado(null); }, [parametros.ano]);
+  useEffect(() => { setResultado(null); }, [parametros.ano, folhaMensal]);
 
   const token = localStorage.getItem("token");
   const navigate = useNavigate();
@@ -71,27 +73,30 @@ export default function Comparativo() {
     setErroPdf("");
     setResultado(null);
     try {
-      const response = await api.post("/calculos", {
-        tipoProfissao: profissao,
+      const response = await api.post("/api/simulacoes", {
+        profissao,
         ano: Number(parametros.ano),
-        faturamento: rendaNum,
-        custos: custosNum
+        rendaMensal: renda,
+        custosMensais: custos,
+        folhaPagamento: folhaMensal === '' ? undefined : folhaMensal,
       });
 
-      const { melhorOpcao, economiaMensal } = response.data.calculo;
+      const { melhorOpcao, economiaMensal } = response.data.simulacao;
 
       const memoria = formatarMemoria(response.data.memoria);
 
-      const siglaVencedora = melhorOpcao.includes("PJ") ? "PJ" : "PF";
+      const { siglaVencedora } = response.data.memoria.comparativo;
 
       setResultado({
-        simulacao: { ano: memoria.ano, profissao, profissaoNome: catalogo.profissaoSelecionada.nome, faturamento: rendaNum, custos: custosNum },
+        simulacao: { ano: memoria.ano, profissao, profissaoNome: response.data.memoria.entrada.profissaoNome, faturamento: rendaNum, custos: custosNum },
         pontoEquilibrio: response.data.pontoEquilibrio,
         pf: memoria.pf,
         pj: memoria.pj,
+        fatorR: response.data.memoria.fatorR,
         maisVantajoso: melhorOpcao,
         siglaVencedora,
-        diferenca: economiaMensal
+        diferenca: economiaMensal,
+        comparativo: response.data.memoria.comparativo
       });
 
       setMostrarEmail(false);
@@ -156,6 +161,7 @@ export default function Comparativo() {
           <div className="px-6 pt-6 md:px-8 md:pt-8">
             <EstadoConsulta {...catalogo} assunto="profissões" />
             <div className="max-w-xs"><AnoTributario consulta={parametros} disabled={calculando} /></div>
+            <div className="max-w-md mt-4"><FolhaMensal value={folhaMensal} onChange={setFolhaMensal} obrigatoria={catalogo.profissaoSelecionada?.utilizaFatorR} disabled={calculando} /></div>
           </div>
           <div className="p-6 md:p-8 grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
             <div className="w-full">
@@ -270,6 +276,8 @@ export default function Comparativo() {
                       <h3 className="font-bold text-xl text-[#132436] mb-4 border-b border-[#e5e7eb] pb-2 flex items-center justify-between">Pessoa Jurídica (PJ) {resultado.siglaVencedora === 'PJ' && <span className="text-xs bg-[#f0fdf4] text-[#15803d] px-2 py-1 rounded-full uppercase">Recomendado</span>}</h3>
                       <div className="space-y-3 text-sm text-[#374151]">
                         <div className="flex justify-between"><span>Simples ({resultado.pj.aliquota}):</span> <span className="font-semibold">R$ {resultado.pj.simples.toFixed(2)}</span></div>
+                        <div className="flex justify-between"><span>Anexo:</span><span>{resultado.pj.anexo}</span></div>
+                        {resultado.fatorR && <div className="flex justify-between"><span>Fator R:</span><span>{percentual(resultado.fatorR.fatorR)}</span></div>}
                         <div className="flex justify-between"><span>Pró-labore base:</span> <span className="font-semibold">R$ {resultado.pj.salarioBase.toFixed(2)}</span></div>
                         <div className="flex justify-between"><span>INSS Mensal ({resultado.pj.aliquotaInss}):</span> <span className="font-semibold">R$ {resultado.pj.inss.toFixed(2)}</span></div>
                       </div>

@@ -1,5 +1,35 @@
 # Histórico de simulações
 
+## POST de simulação — revisão pendente das diretivas
+
+**O POST ainda está em preparação para o requisito completo: CBS e IBS não foram implementados.** O link `https://tinyurl.com/diretivas-calculos-2026-2` retornou HTTP 404 em 06/12/2026. É necessário receber o documento para definir as hipóteses de transição, incidência e eventual dispensa, e conferir o tratamento de pró-labore/INSS exigido pelo trabalho. Não considerar este POST homologado para o enunciado completo enquanto essa pendência existir.
+
+`POST /api/simulacoes` exige JWT e recebe, por exemplo:
+
+```json
+{
+  "profissao": "psicologo",
+  "ano": 2026,
+  "rendaMensal": 10000,
+  "custosMensais": 1000,
+  "folhaPagamento": 2800,
+  "proLabore": 2800,
+  "modoFatorR": "previsao"
+}
+```
+
+Profissão, ano, renda e custos são obrigatórios. Valores podem ser números ou strings decimais, não negativos e com até duas casas decimais. Para profissão sujeita ao Fator R, a folha é obrigatória, inclusive zero. O pró-labore separado é opcional: quando ausente, usa-se a folha informada como cenário de pró-labore; quando presente, não pode exceder a folha total. Sem folha nem pró-labore, profissões sem Fator R mantêm a estimativa já cadastrada no banco. Essa hipótese será revisada com as diretivas.
+
+`modoFatorR` aceita `previsao` (padrão, valores mensais constantes) ou `historico`. O segundo exige `historico: [{"receita": 20000, "folha": 6000}, ...]` com todos os meses anteriores definidos nos parâmetros. O mês de apuração fica fora desse histórico. No modo histórico, a folha/pró-labore do mês atual continua sendo informada separadamente.
+
+Resposta 201 com `Location: /api/simulacoes/{id}` e `{ simulacao, memoria, pontoEquilibrio }`. A memória inclui entradas normalizadas, profissão, ano, revisão dos parâmetros, PF com redutor de 2026, PJ, comparação e Fator R. A conta vem do JWT: resultados, memória e `userId` enviados pelo cliente são ignorados. Falha ao salvar retorna 503, sem anunciar sucesso.
+
+As telas PF, PJ e Comparativo enviam os dados ao POST. O Fator R e seus testes ficam exclusivamente em `backend/src/services/fatorR.*`; não há implementação tributária desse cálculo no frontend. O relatório e o gráfico exibem a decisão e os valores do servidor. O gráfico mantém a folha/pró-labore informada constante ao variar a receita; no histórico real mantém também os totais anteriores fixos.
+
+O endpoint legado `POST /calculos` permanece disponível para clientes antigos, com as hipóteses anteriores. O frontend utiliza somente o novo POST. Não é necessária migração adicional: os novos dados de entrada são registrados em `calculos.memoria`.
+
+## Consultas e exclusão
+
 Todas as rotas exigem `Authorization: Bearer <token>`. O usuário é obtido exclusivamente do JWT validado. IDs ou filtros de usuário enviados no corpo/query não ampliam o acesso.
 
 | Método e rota | Resposta |

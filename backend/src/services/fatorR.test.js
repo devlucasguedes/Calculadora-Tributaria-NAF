@@ -1,7 +1,7 @@
-import test from "node:test";
-import assert from "node:assert/strict";
-import { calcularFatorR as calcularComParametros, preverFatorR as preverComParametros } from "./fatorR.js";
-import parametros from '../../../backend/src/test/fixtures/parametros2026.json' with { type: 'json' };
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { calcularFatorR: calcularComParametros, preverFatorR: preverComParametros } = require('./fatorR');
+const parametros = require('../test/fixtures/parametros2026.json');
 const calcularFatorR = entrada => calcularComParametros(entrada, parametros);
 const preverFatorR = entrada => preverComParametros(entrada, parametros);
 

@@ -10,6 +10,7 @@ const exemplo = () => ({
   pf: { reducao: 0, deducaoAplicada: 300, base: 7200, faixa: '27,5%', parcelaDedutivel: 908.73, imposto: 1071.27 },
   pj: { aliquotaInss: '11%', percentualProLabore: 0.28, salarioMinimo: 1621, simples: 450, aliquota: '6%', salarioBase: 2100, inss: 231, total: 681 },
   pontoEquilibrio: null,
+  comparativo: { equivalente: false, economiaMensal: 390.27, melhorOpcao: 'Pessoa Jurídica (PJ)' },
 });
 
 // Lê os streams comprimidos do arquivo exportado, incluindo os comandos de texto.
@@ -53,6 +54,7 @@ test('a projeção é uma segunda página e informa quando não há vantagem par
 test('um empate em centavos não anuncia uma economia inexistente', () => {
   const resultado = exemplo();
   resultado.pf.imposto = 681.0000000001;
+  resultado.comparativo = { equivalente: true, economiaMensal: 0, melhorOpcao: 'Pessoa Física (PF)' };
   const conteudo = conteudoExportado(criarPdfComparativo(resultado, emissao));
   assert.ok(conteudo.includes('Custos equivalentes nesta simulação'));
   assert.ok(!conteudo.includes('Diferença estimada:'));

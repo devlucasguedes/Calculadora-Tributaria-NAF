@@ -26,8 +26,8 @@ export default function GraficoPontoEquilibrio({ dados, nomeProfissao }) {
   const resumo = faixas.length
     ? `PJ com menor custo nas rendas aproximadamente entre ${faixas.map(faixa => `${moeda(faixa.de)} e ${moeda(faixa.ate)}`).join("; ")} por mês.`
     : `A PJ não apresenta menor custo na faixa de ${moeda(dados.rendaMinima)} a ${moeda(dados.rendaMaxima)} por mês.`;
-  const diferenca = selecionado.impostoPF - selecionado.impostoPJ;
-  const vencedor = Math.abs(diferenca) < 0.005 ? "Custos equivalentes" : diferenca > 0 ? "PJ com menor custo" : "PF com menor custo";
+  const diferenca = selecionado.economiaMensal;
+  const vencedor = selecionado.equivalente ? "Custos equivalentes" : selecionado.melhorOpcao;
   const apontar = event => {
     const rect = event.currentTarget.getBoundingClientRect();
     const renda = Math.max(0, Math.min(dados.rendaMaxima,
@@ -88,10 +88,11 @@ export default function GraficoPontoEquilibrio({ dados, nomeProfissao }) {
       <output htmlFor={`${id}-renda`} aria-live="polite" className="block rounded-xl border border-gray-300 p-3 text-sm leading-relaxed">
         Renda: <strong>{moeda(selecionado.renda)}</strong><br />
         PF: <strong>{moeda(selecionado.impostoPF)}</strong> · PJ: <strong>{moeda(selecionado.impostoPJ)}</strong><br />
-        {vencedor}{Math.abs(diferenca) >= 0.005 && ` — diferença de ${moeda(Math.abs(diferenca))} por mês.`}
+        {vencedor}{!selecionado.equivalente && ` — diferença de ${moeda(diferenca)} por mês.`}
       </output>
       <p className="text-xs text-gray-700 mt-4 leading-relaxed">
         Projeção das regras usadas neste comparativo, mantendo os custos dedutíveis fixos e variando apenas a renda.
+        {dados.folhaFixa != null && ` Folha mensal mantida em ${moeda(dados.folhaFixa)}.`}
         A PJ inclui o INSS sobre o pró-labore estimado, conforme os parâmetros do ano usados na simulação.
         Não inclui honorários contábeis nem outros custos de abertura ou manutenção da empresa.
         Os valores são estimativas; o gráfico não representa lucro nem receita líquida.

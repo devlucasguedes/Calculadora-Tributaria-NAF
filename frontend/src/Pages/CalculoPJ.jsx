@@ -5,11 +5,9 @@ import { useNavigate } from "react-router-dom";
 import api from "../services/api";
 import useProfissoes from "../hooks/useProfissoes";
 import EstadoConsulta from "../components/EstadoConsulta";
-import { buscarParametros } from "../services/parametros";
 import useParametros from "../hooks/useParametros";
 import AnoTributario from "../components/AnoTributario";
 import { formatarMemoria, moeda } from "../utils/memoriaCalculo";
-import { calcularFatorR as calcularSimplesFatorR, preverFatorR } from "../utils/fatorR";
 
 function ResultadoCalculo({
   resultado,
@@ -20,6 +18,7 @@ function ResultadoCalculo({
   mensagemEnvio,
   onEnviarEmail,
   isVisible,
+  calculando,
 }) {
   if (!resultado) return null;
 
@@ -49,7 +48,7 @@ function ResultadoCalculo({
             {mostrarEmail && (
               <div className="mt-4 space-y-3">
                 <label htmlFor="emailResult" className="sr-only">Digite seu e-mail</label>
-                <input id="emailResult" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Digite seu e-mail" className="w-full border border-naf-gray px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-red focus:border-transparent outline-none text-sm" />
+                <input disabled={calculando} id="emailResult" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Digite seu e-mail" className="w-full border border-naf-gray px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-red focus:border-transparent outline-none text-sm" />
                 <button onClick={onEnviarEmail} className="w-full bg-naf-red text-white py-2 rounded-xl hover:bg-[#a62b18] focus:outline-none focus:ring-2 focus:ring-naf-red focus:ring-offset-2 transition text-sm font-bold shadow-sm cursor-pointer">Enviar resultados</button>
               </div>
             )}
@@ -83,6 +82,7 @@ export default function CalculoPJ() {
   const historicoFatorR = useMemo(() => Array.from({ length: parametros.dados?.pj.mesesHistorico ?? 0 }, (_, i) => historicoPreenchido[i] ?? { receita: "", folha: "" }), [historicoPreenchido, parametros.dados?.pj.mesesHistorico]);
   const [modoFatorR, setModoFatorR] = useState("previsao");
   const [folhaMensal, setFolhaMensal] = useState("");
+  const [custosMensais, setCustosMensais] = useState('0');
   const [resultadoFatorR, setResultadoFatorR] = useState(null);
   const [erroFatorR, setErroFatorR] = useState("");
 
@@ -107,7 +107,7 @@ export default function CalculoPJ() {
     setErroFatorR("");
     setMostrarEmail(false);
     setMensagemEnvio("");
-  }, [profissao, renda, historicoFatorR, modoFatorR, folhaMensal, parametros.ano]);
+  }, [profissao, renda, historicoFatorR, modoFatorR, folhaMensal, parametros.ano, custosMensais]);
 
   const handleRendaChange = (e) => {
     const valor = parseFloat(e.target.value);
@@ -137,13 +137,12 @@ export default function CalculoPJ() {
     setResultadoFatorR(null);
     setErroFatorR("");
     try {
-      const atuais = await buscarParametros(parametros.ano);
-      setResultadoFatorR(modoFatorR === "previsao"
-        ? preverFatorR({ faturamentoMensal: renda, folhaMensal }, atuais)
-        : calcularSimplesFatorR({
-          faturamentoMensal: renda,
-          historico: historicoFatorR,
-        }, atuais));
+      const { data } = await api.post('/api/simulacoes', {
+        profissao, ano: parametros.ano, rendaMensal: renda, custosMensais,
+        folhaPagamento: folhaMensal, modoFatorR,
+        ...(modoFatorR === 'historico' ? { historico: historicoFatorR } : {}),
+      });
+      setResultadoFatorR({ ...data.memoria.fatorR, comparativo: data.simulacao });
     } catch (error) {
       setErroFatorR(error.response?.data?.error || error.message);
     } finally {
@@ -191,14 +190,14 @@ export default function CalculoPJ() {
     setMensagemEnvio("");
 
     try {
-      const response = await api.post("/calculos", {
-        tipoProfissao: profissao,
+      const response = await api.post("/api/simulacoes", {
+        profissao,
         ano: Number(parametros.ano),
-        faturamento: rendaNum,
-        custos: 0,
+        rendaMensal: renda,
+        custosMensais,
       });
 
-      const { impostoPJ } = response.data.calculo;
+      const { impostoPJ } = response.data.simulacao;
 
       if (typeof impostoPJ !== "number" || !Number.isFinite(impostoPJ)) {
         throw new Error("O servidor retornou um resultado inválido.");
@@ -242,6 +241,11 @@ export default function CalculoPJ() {
           <div className="space-y-4">
             <EstadoConsulta {...catalogo} assunto="profissões" />
             <AnoTributario consulta={parametros} disabled={calculando} />
+            <div>
+              <label htmlFor="custosMensais" className="block text-sm font-medium mb-1">Custos mensais dedutíveis (R$)</label>
+              <input id="custosMensais" type="number" min="0" step="0.01" value={custosMensais} disabled={calculando}
+                onChange={event => setCustosMensais(event.target.value)} className="w-full border border-naf-gray px-4 py-2 rounded-xl" />
+            </div>
             <div
               className={`transition-all duration-700 ease-out delay-500 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
             >
@@ -275,7 +279,7 @@ export default function CalculoPJ() {
               <fieldset className="rounded-xl border border-naf-gray/30 p-3 space-y-3 text-naf-blue">
                 <legend className="px-1 text-sm font-bold">Como deseja calcular o Fator R?</legend>
                 <label htmlFor="modo-fator-r-previsao" className="flex items-start gap-2 text-sm cursor-pointer">
-                  <input
+                  <input disabled={calculando}
                     id="modo-fator-r-previsao"
                     type="radio"
                     name="modoFatorR"
@@ -287,7 +291,7 @@ export default function CalculoPJ() {
                   <span><strong>Previsão mensal</strong><br />Informe o faturamento e a folha de um mês.</span>
                 </label>
                 <label htmlFor="modo-fator-r-historico" className="flex items-start gap-2 text-sm cursor-pointer">
-                  <input
+                  <input disabled={calculando}
                     id="modo-fator-r-historico"
                     type="radio"
                     name="modoFatorR"
@@ -371,17 +375,17 @@ export default function CalculoPJ() {
               </div>
             </div>
 
-            {usaFatorR && modoFatorR === "previsao" && (
+            {usaFatorR && (
               <div className="space-y-3 text-naf-blue">
-                <p id="ajudaPrevisaoFatorR" className="rounded-xl border border-naf-gray/30 bg-gray-50 p-3 text-sm">
+                {modoFatorR === 'previsao' && <p id="ajudaPrevisaoFatorR" className="rounded-xl border border-naf-gray/30 bg-gray-50 p-3 text-sm">
                   Esta previsão considera o mesmo faturamento e a mesma folha em todos os {parametros.dados?.pj.mesesHistorico} meses.
                   O enquadramento real pode ser diferente se os valores variarem.
-                </p>
+                </p>}
                 <div>
                   <label htmlFor="folhaMensal" className="block mb-1 text-sm font-medium">
-                    Pró-labore / folha mensal prevista (R$)
+                    Pró-labore / folha do mês de apuração (R$)
                   </label>
-                  <input
+                  <input disabled={calculando}
                     id="folhaMensal"
                     type="number"
                     min="0"
@@ -390,7 +394,7 @@ export default function CalculoPJ() {
                     value={folhaMensal}
                     onChange={event => setFolhaMensal(event.target.value)}
                     placeholder="Ex: 2240"
-                    aria-describedby="ajudaFolhaMensal ajudaPrevisaoFatorR"
+                    aria-describedby="ajudaFolhaMensal"
                     className="w-full min-w-0 border border-naf-gray px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-red focus:border-transparent outline-none"
                   />
                   <p id="ajudaFolhaMensal" className="text-xs mt-2">
@@ -440,7 +444,7 @@ export default function CalculoPJ() {
                           <label htmlFor={`receitaHistorico-${indice}`} className="block text-xs text-naf-blue mb-1">
                             Receita bruta (R$)
                           </label>
-                          <input
+                          <input disabled={calculando}
                             id={`receitaHistorico-${indice}`}
                             type="number"
                             min="0"
@@ -455,7 +459,7 @@ export default function CalculoPJ() {
                           <label htmlFor={`folhaHistorico-${indice}`} className="block text-xs text-naf-blue mb-1">
                             Pró-labore / folha (R$)
                           </label>
-                          <input
+                          <input disabled={calculando}
                             id={`folhaHistorico-${indice}`}
                             type="number"
                             min="0"
@@ -502,6 +506,7 @@ export default function CalculoPJ() {
                 mensagemEnvio={mensagemEnvio}
                 onEnviarEmail={enviarEmail}
                 isVisible={isVisible}
+                calculando={calculando}
               />
             )}
             
@@ -593,9 +598,14 @@ export default function CalculoPJ() {
                   </p>
 
                   <p className="text-xs text-naf-blue mt-2">
-                    Cálculo realizado no navegador, sem salvar no histórico
-                    ou enviar por e-mail.
+                    Comparativo calculado no servidor e salvo no seu histórico.
                   </p>
+                  <div className="text-sm mt-3 border-t pt-3">
+                    <p>Total PF: {moeda(resultadoFatorR.comparativo.impostoPF)}</p>
+                    <p>Total PJ com INSS: {moeda(resultadoFatorR.comparativo.impostoPJ)}</p>
+                    <p>Melhor opção: {resultadoFatorR.comparativo.melhorOpcao}</p>
+                    <p>Economia mensal: {moeda(resultadoFatorR.comparativo.economiaMensal)}</p>
+                  </div>
                 </div>
               )}
             </div>

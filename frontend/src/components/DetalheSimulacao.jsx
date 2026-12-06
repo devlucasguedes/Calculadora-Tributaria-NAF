@@ -53,7 +53,7 @@ export default function DetalheSimulacao({ id, profissoes, onFechar, onExcluir }
         <>
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
             {[
-              ['Profissão', profissoes.find(p => p.codigo === registro.tipoProfissao)?.nome ?? registro.tipoProfissao],
+              ['Profissão', memoria?.entrada?.profissaoNome ?? profissoes.find(p => p.codigo === registro.tipoProfissao)?.nome ?? registro.tipoProfissao],
               ['Data', formatarDataHistorico(registro.createdAt)],
               ['Ano de referência', registro.ano ?? 'Não registrado na versão anterior'],
               ['Renda mensal', monetario(registro.faturamento)],
@@ -81,6 +81,14 @@ export default function DetalheSimulacao({ id, profissoes, onFechar, onExcluir }
                 <p>Simples Nacional: {monetario(memoria.pj?.simples)}</p>
                 <p>Pró-labore base: {monetario(memoria.pj?.salarioBase)}</p>
                 <p>INSS: {monetario(memoria.pj?.inss)}</p>
+                {memoria.fatorR && <div className="mt-3">
+                  <h4 className="font-bold">Fator R salvo</h4>
+                  <p>Modo: {memoria.fatorR.modo === 'historico' ? 'Histórico real' : 'Previsão mensal'}</p>
+                  <p>Receita acumulada: {monetario(memoria.fatorR.receita12Meses)}</p>
+                  <p>Folha acumulada: {monetario(memoria.fatorR.folha12Meses)}</p>
+                  <p>Fator R: {percentual(memoria.fatorR.fatorR)}</p>
+                  <p>Folha mensal informada: {monetario(memoria.entrada?.folhaPagamento)}</p>
+                </div>}
               </div>
             </div>
           )}

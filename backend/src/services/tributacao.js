@@ -14,17 +14,19 @@ function memoriaPF(renda, custos, parametros) {
     saldoAntesReducao: impostoTabela - reducaoDisponivel };
 }
 
-function calcularTributos(renda, custos, profissao, parametros) {
+function calcularTributos(renda, custos, profissao, parametros, opcoes = {}) {
   const pf = memoriaPF(renda, custos, parametros);
   const pj = parametros.pj;
-  const salarioBase = Math.max(renda * pj.percentualProLabore, pj.salarioMinimo);
-  const anexo = profissao.utilizaFatorR
-    ? (salarioBase >= renda * pj.fatorR.limite ? 'III' : 'V') : profissao.anexo;
+  const salarioBase = opcoes.proLabore ?? Math.max(renda * pj.percentualProLabore, pj.salarioMinimo);
+  const folhaBase = opcoes.folhaPagamento ?? salarioBase;
+  const atingeFatorR = folhaBase === 0 ? pj.fatorR.folhaZero >= pj.fatorR.limite : folhaBase >= renda * pj.fatorR.limite - 1e-9;
+  const anexo = opcoes.fatorR?.anexo ?? (profissao.utilizaFatorR
+    ? (atingeFatorR ? 'III' : 'V') : profissao.anexo);
   const receita12Meses = renda * pj.mesesHistorico;
   const faixa = pj.anexos[anexo].find(item => receita12Meses <= item.ate);
   const aliquota = receita12Meses > 0
     ? Math.max(0, (receita12Meses * faixa.aliquota - faixa.parcelaDeduzir) / receita12Meses) : faixa.aliquota;
-  const simples = renda * aliquota;
+  const simples = opcoes.fatorR?.simples ?? renda * aliquota;
   const inss = salarioBase * pj.aliquotaInss;
   const impostoPJ = simples + inss;
   return {
@@ -33,10 +35,19 @@ function calcularTributos(renda, custos, profissao, parametros) {
     melhorOpcao: impostoPJ < pf.imposto ? 'Pessoa Jurídica (PJ)' : 'Pessoa Física (PF)',
     memoria: {
       ano: parametros.ano,
+      comparativo: { equivalente: Math.abs(impostoPJ - pf.imposto) < 0.005,
+        economiaMensal: Math.abs(impostoPJ - pf.imposto),
+        siglaVencedora: impostoPJ < pf.imposto ? 'PJ' : 'PF',
+        melhorOpcao: impostoPJ < pf.imposto ? 'Pessoa Jurídica (PJ)' : 'Pessoa Física (PF)' },
       pf,
-      pj: { simples, aliquota, aliquotaNominal: faixa.aliquota, parcelaDeduzir: faixa.parcelaDeduzir,
+      pj: { simples, aliquota: opcoes.fatorR?.aliquotaEfetiva ?? aliquota,
+        aliquotaNominal: opcoes.fatorR?.aliquotaNominal ?? faixa.aliquota,
+        parcelaDeduzir: opcoes.fatorR?.parcelaDeduzir ?? faixa.parcelaDeduzir,
         salarioBase, inss, total: impostoPJ, aliquotaInss: pj.aliquotaInss,
-        percentualProLabore: pj.percentualProLabore, salarioMinimo: pj.salarioMinimo, anexo, receita12Meses }
+        proLaboreInformado: opcoes.proLabore != null,
+        percentualProLabore: pj.percentualProLabore, salarioMinimo: pj.salarioMinimo, anexo,
+        receita12Meses: opcoes.fatorR?.receita12Meses ?? receita12Meses },
+      ...(opcoes.fatorR ? { fatorR: opcoes.fatorR } : {}),
     }
   };
 }
@@ -55,15 +66,23 @@ function raizesLineares(funcao, quebras) {
   return raizes;
 }
 
-function gerarPontoEquilibrio(renda, custos, profissao, parametros) {
+function gerarPontoEquilibrio(renda, custos, profissao, parametros, opcoes = {}) {
   const limite = parametros.limiteRendaMensal;
   if (!profissao.permiteComparativo || !Number.isFinite(renda) || renda < 0 || renda > limite ||
       !Number.isFinite(custos) || custos < 0) return null;
   const pj = parametros.pj;
   const deducao = Math.max(custos, parametros.pf.descontoSimplificadoMensal);
   const reducao = parametros.pf.reducaoMensal;
+  const avaliar = valor => calcularTributos(valor, custos, profissao, parametros, {
+    ...opcoes,
+    // No histórico real, RBT e folha anteriores permanecem fixos. Na previsão,
+    // a receita projetada varia e a folha mensal informada permanece constante.
+    fatorR: opcoes.fatorR?.modo === 'historico'
+      ? { ...opcoes.fatorR, simples: valor * opcoes.fatorR.aliquotaEfetiva } : undefined,
+  });
   const quebrasIniciais = ordenar([0, limite, deducao,
     pj.salarioMinimo / pj.percentualProLabore, pj.salarioMinimo / pj.fatorR.limite,
+    ...(opcoes.folhaPagamento != null ? [opcoes.folhaPagamento / pj.fatorR.limite] : []),
     reducao.isencaoAte, reducao.parcialAte,
     ...parametros.pf.faixas.filter(f => f.ate !== null).map(f => f.ate + deducao),
     ...Object.values(pj.anexos).flatMap(faixas => faixas.flatMap(f => [
@@ -75,7 +94,7 @@ function gerarPontoEquilibrio(renda, custos, profissao, parametros) {
   const quebras = ordenar([...quebrasIniciais,
     ...raizesLineares(valor => memoriaPF(valor, custos, parametros).saldoAntesReducao, quebrasIniciais)]);
   const diferenca = valor => {
-    const { impostoPF, impostoPJ } = calcularTributos(valor, custos, profissao, parametros);
+    const { impostoPF, impostoPJ } = avaliar(valor);
     return impostoPF - impostoPJ;
   };
   const pontosEquilibrio = ordenar([
@@ -97,10 +116,12 @@ function gerarPontoEquilibrio(renda, custos, profissao, parametros) {
   ]);
   return {
     ano: parametros.ano, rendaSimulada: renda, custosFixos: custos, profissao: profissao.codigo,
+    folhaFixa: opcoes.folhaPagamento ?? null,
     rendaMinima: 0, rendaMaxima: limite, pontosEquilibrio, faixasPJ,
     pontos: amostras.map(valor => {
-      const { impostoPF, impostoPJ } = calcularTributos(valor, custos, profissao, parametros);
-      return { renda: valor, impostoPF, impostoPJ };
+      const { impostoPF, impostoPJ, economiaMensal, melhorOpcao } = avaliar(valor);
+      return { renda: valor, impostoPF, impostoPJ, economiaMensal, melhorOpcao,
+        equivalente: Math.abs(impostoPF - impostoPJ) < 0.005 };
     })
   };
 }

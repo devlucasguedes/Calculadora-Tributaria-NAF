@@ -50,7 +50,7 @@ WHERE ano = 2026;
 
 `atualizadoEm` é atualizado também em alterações por SQL. A próxima consulta e o próximo cálculo usam 7% na primeira faixa do Anexo III. Para restaurar o cadastro inicial, troque `0.07` por `0.06`. Para cadastrar outro ano, insira seu conjunto completo e validado em outra linha; não reutilize automaticamente as regras de 2026 como se fossem vigentes em outro ano.
 
-PF, PJ e Comparativo permitem informar o ano. Sem parâmetros válidos, o cálculo fica bloqueado e a tela informa o motivo. Os cálculos persistidos consultam o banco no servidor a cada `POST /calculos` e retornam a memória usada, incluindo o ano. O Fator R consulta novamente o endpoint antes de cada cálculo no navegador. Gráfico, detalhamento e PDF usam os mesmos valores da simulação. Uma atualização posterior não recalcula nem sobrescreve o histórico salvo.
+PF, PJ e Comparativo permitem informar o ano. Sem parâmetros válidos, o cálculo fica bloqueado e a tela informa o motivo. Os cálculos persistidos consultam o banco no servidor a cada `POST /calculos` e retornam a memória usada, incluindo o ano. O novo POST /api/simulacoes consulta os parâmetros e calcula o Fator R no servidor; o navegador apenas envia as entradas e exibe os resultados. Gráfico, detalhamento e PDF usam os mesmos valores da simulação. Uma atualização posterior não recalcula nem sobrescreve o histórico salvo.
 
 Por compatibilidade, clientes antigos que não enviam `ano` no `POST /calculos` usam o ano corrente do servidor. Isso não dispensa o ano no `GET /api/parametros` nem cria parâmetros para anos sem cadastro.
 

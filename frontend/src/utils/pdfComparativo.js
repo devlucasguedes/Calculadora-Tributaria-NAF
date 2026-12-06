@@ -16,9 +16,9 @@ const LARGURA = DIREITA - MARGEM;
 // O relatório recebe uma cópia dos dados da simulação concluída. Não refaz
 // a tributação nem depende do tamanho da tela ou da posição do controle do gráfico.
 export function criarPdfComparativo(resultado, emitidoEm = new Date()) {
-  const { simulacao, pf, pj, pontoEquilibrio } = resultado;
+  const { simulacao, pf, pj, pontoEquilibrio, comparativo } = resultado;
   const profissao = simulacao?.profissaoNome;
-  if (!profissao || ![simulacao.faturamento, simulacao.custos, pf.base,
+  if (!profissao || !comparativo || typeof comparativo.equivalente !== 'boolean' || !Number.isFinite(comparativo.economiaMensal) || ![simulacao.faturamento, simulacao.custos, pf.base,
     pf.parcelaDedutivel, pf.imposto, pf.reducao, pf.deducaoAplicada, pj.simples, pj.salarioBase, pj.inss, pj.total, pj.percentualProLabore, pj.salarioMinimo]
     .every(Number.isFinite)) {
     throw new Error('Os dados da simulação estão incompletos. Calcule novamente.');
@@ -84,10 +84,10 @@ export function criarPdfComparativo(resultado, emitidoEm = new Date()) {
     texto(valor, x + 3, 75, tamanho, CORES.azul, true);
   });
 
-  const diferenca = pf.imposto - pj.total;
-  const equivalente = Math.abs(diferenca) < 0.005;
+  const diferenca = comparativo.economiaMensal;
+  const equivalente = comparativo.equivalente;
   texto(equivalente ? 'Custos equivalentes nesta simulação'
-    : `${diferenca > 0 ? 'Pessoa Jurídica (PJ)' : 'Pessoa Física (PF)'} apresenta menor custo estimado`,
+    : `${comparativo.melhorOpcao} apresenta menor custo estimado`,
   MARGEM, 92, 12, CORES.azul, true);
   texto(equivalente ? 'Não há diferença mensal em centavos.'
     : `Diferença estimada: ${moeda(Math.abs(diferenca))} por mês.`,
@@ -121,7 +121,7 @@ export function criarPdfComparativo(resultado, emitidoEm = new Date()) {
     ['Simples (PJ)', moeda(simulacao.faturamento), pj.aliquota, moeda(0), moeda(pj.simples),
       'Simples Nacional = receita bruta mensal × alíquota aplicada no comparativo.'],
     ['INSS (PJ)', moeda(pj.salarioBase), pj.aliquotaInss, moeda(0), moeda(pj.inss),
-      'INSS = pró-labore estimado × ' + pj.aliquotaInss + '.'],
+      'INSS = pró-labore ' + (pj.proLaboreInformado ? 'informado' : 'estimado') + ' × ' + pj.aliquotaInss + '.'],
   ];
   linhas.forEach((valores, indice) => {
     const y = 184 + indice * 21;
@@ -135,7 +135,9 @@ export function criarPdfComparativo(resultado, emitidoEm = new Date()) {
   texto(`Total PF: ${moeda(pf.imposto)}`, MARGEM, 256, 11, CORES.azul, true);
   texto(`Total PJ: ${moeda(pj.total)}`, DIREITA, 256, 11, CORES.vermelho, true, { align: 'right' });
   paragrafo('Ano ' + simulacao.ano + '. Dedução PF aplicada: ' + moeda(pf.deducaoAplicada) + '. '
-    + 'Pró-labore = maior entre ' + percentual(pj.percentualProLabore) + ' da receita e ' + moeda(pj.salarioMinimo) + '. '
+    + (resultado.fatorR ? 'Fator R: ' + percentual(resultado.fatorR.fatorR) + ', Anexo ' + resultado.fatorR.anexo + '. ' : '')
+    + (pj.proLaboreInformado ? 'Pró-labore informado: ' + moeda(pj.salarioBase) + '. '
+      : 'Pró-labore = maior entre ' + percentual(pj.percentualProLabore) + ' da receita e ' + moeda(pj.salarioMinimo) + '. ')
     + 'Total PJ = Simples + INSS. Valores arredondados para centavos.',
   MARGEM, 265, LARGURA, 8);
 
@@ -205,7 +207,10 @@ export function criarPdfComparativo(resultado, emitidoEm = new Date()) {
     paragrafo('O gráfico varia apenas a renda e usa as mesmas regras do comparativo. '
       + 'Não inclui honorários contábeis nem outros custos de abertura ou manutenção da empresa. '
       + 'Representa tributos estimados, não lucro ou receita líquida. '
-      + 'Não contempla o histórico real de folha e receita do simulador separado de Fator R.',
+      + (pontoEquilibrio.folhaFixa != null ? 'Mantém a folha/pró-labore informada constante. ' : '')
+      + (resultado.fatorR?.modo === 'historico'
+        ? 'Mantém os totais históricos de receita e folha usados no Fator R.'
+        : 'O Fator R, quando aplicável, usa a projeção de valores mensais constantes.'),
     MARGEM, 252, LARGURA, 9);
   }
 

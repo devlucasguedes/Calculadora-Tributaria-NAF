@@ -1,6 +1,6 @@
-# Fator R para médicos e dentistas
+# Fator R no backend
 
-A tela de cálculo PJ oferece dois modos para médicos e dentistas:
+A tela PJ oferece dois modos para as profissões indicadas no catálogo como sujeitas ao Fator R:
 
 - **Previsão mensal** (opção inicial): coleta um faturamento mensal e uma folha/pró-labore mensal. Repete os dois valores por 12 meses em um cenário hipotético, sem exigir o preenchimento individual do histórico.
 - **Histórico real de 12 meses**: usa os valores de cada mês anterior, sem substituir meses vazios por projeções.
@@ -19,7 +19,7 @@ Exemplos com receita mensal de R$ 8.000, constante durante 12 meses:
 | R$ 2.000 | 25% | V | R$ 1.240 |
 | R$ 0 | 1% (regra para folha zero) | V | R$ 1.240 |
 
-Esses valores não incluem INSS nem eventual IRPF sobre pró-labore. Os dois modos são calculados localmente e não são salvos no histórico de simulações.
+Esses valores não incluem INSS nem eventual IRPF sobre pró-labore. Os dois modos são calculados pelo POST /api/simulacoes e salvos com sua memória. O comparativo inclui também o INSS estimado sobre o pró-labore. Consulte as pendências de homologação em simulacoes-api.md.
 
 Ao mudar o modo ou qualquer entrada, o resultado anterior é removido. Alternar entre os modos preserva os campos preenchidos de cada um; mudar a profissão reinicia os dados de folha e histórico.
 
@@ -63,13 +63,13 @@ R$ 1.612,50, respectivamente.
 - Não calcula empresas sem receita nos 12 meses anteriores ou em início de atividade.
 - Valores acima de R$ 3.600.000 são recusados com explicação: o tratamento do
   sublimite do ISS depende de informações não coletadas nesta tela.
-- Não inclui INSS/IRPF do pró-labore, retenções ou receitas segregadas.
-- Mantém o cálculo local no navegador, sem persistência ou envio de e-mail.
+- O componente Simples não inclui INSS/IRPF do pró-labore, retenções ou receitas segregadas. O comparativo adiciona o INSS estimado separadamente.
+- Executa o cálculo exclusivamente no backend e salva o resultado no histórico da conta.
 - O fluxo das profissões anteriores continua usando a integração existente.
 
 ## Validação
 
-Na pasta `frontend`, execute `npm test`, `npm run lint` e `npm run build`.
+Na pasta `backend`, execute `npm test`. No frontend, execute `npm test`, `npm run lint` e `npm run build`.
 Os testes cobrem históricos variáveis, previsões com valores constantes, o limite exato de 28%,
 referência de folha arredondada para cima, folha zero, faixas e alíquotas efetivas,
 arredondamento e entradas inválidas.

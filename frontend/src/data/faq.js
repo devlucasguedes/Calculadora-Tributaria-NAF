@@ -7,7 +7,7 @@ export const gruposFaq = [
       {
         id: "profissoes",
         pergunta: "Quais profissões posso simular?",
-        resposta: "O comparativo entre Pessoa Física (PF) e Pessoa Jurídica (PJ) está disponível para psicólogos, arquitetos e advogados. Médicos e dentistas podem usar Cálculo PF e o simulador de Fator R em Cálculo PJ. O comparativo estima o pró-labore e usa receita mensal constante; o histórico real de Fator R fica em Cálculo PJ.",
+        resposta: "As profissões disponíveis são carregadas do catálogo. PF, PJ e Comparativo usam a profissão escolhida para aplicar as regras no servidor. O comparativo usa receita mensal constante e a folha informada quando há Fator R; o histórico real fica em Cálculo PJ.",
       },
       {
         id: "acesso",
@@ -73,7 +73,7 @@ export const gruposFaq = [
       {
         id: "dados-salvos",
         pergunta: "Minhas simulações ficam salvas?",
-        resposta: "Sim. As simulações concluídas pelo servidor em Cálculo PF, Comparativo e Cálculo PJ para profissões sem Fator R ficam vinculadas à sua conta e aparecem em Histórico, inclusive após uma nova visita. A exceção é o Fator R das profissões sujeitas ao Fator R: tanto a previsão mensal quanto o histórico de 12 meses são calculados no navegador e não são salvos na lista de simulações.",
+        resposta: "Sim. As simulações concluídas em PF, PJ e Comparativo, incluindo os dois modos de Fator R, são calculadas no servidor e salvas na sua conta. Em Histórico, você pode consultar os detalhes e a memória original ou excluir uma simulação após confirmar.",
       },
       {
         id: "csv",
