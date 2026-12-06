@@ -25,6 +25,14 @@ O modelo mantém as alíquotas e hipóteses atuais do projeto, sem representar u
 
 Execute `npm test` nesta pasta para verificar valores de regressão, cruzamentos antes/depois da mudança do pró-labore, ausência de vantagem para PJ, igualdade no teto e consistência das faixas.
 
+## Organização da autenticação
+
+`src/routes/authRoutes.js` associa os caminhos de cadastro, login e perfil aos controladores. `src/controllers/authController.js` recebe as requisições, chama o serviço e define os status e corpos das respostas HTTP. `src/services/authService.js` concentra as validações de cadastro/login, o hash e a verificação de senhas, a emissão de JWT e as consultas ao banco para esses fluxos. Os erros esperados do serviço são traduzidos em respostas HTTP pelo controlador.
+
+`GET /auth/me` passa pelo middleware de autenticação e chama o controlador para consultar o perfil no serviço. O middleware mantém a validação do token e da existência do usuário da sessão.
+
+`npm test` também executa testes HTTP de cadastro, login e perfil com Express, BCrypt e JWT reais e banco simulado, verificando as respostas, a proteção das rotas e o tratamento de falhas sem gravar dados reais.
+
 ## 🚀 Execução Local (Desenvolvimento Isolado)
 
 Se o banco for recriado, o navegador pode manter um token de uma conta que não existe mais. As rotas protegidas verificam a existência do usuário e retornam 401 nesse caso; o frontend limpa a sessão e abre o login com uma mensagem. Cadastre a conta novamente se o banco estiver vazio. Uma falha de conexão com o banco retorna 503 e mantém a sessão para uma nova tentativa.

@@ -11,15 +11,6 @@ router.post('/register', authController.register);
 router.post('/login', authController.login);
 
 // -- Rota protegida --
-router.get('/me', authMiddleware, async (req, res) => {
-  const prisma = require('../config/prisma');
-  
-  const user = await prisma.user.findUnique({
-    where: { id: req.userId },
-    select: { id: true, name: true, email: true }
-  });
-
-  res.json({ message: "Você está autenticado!", user });
-});
+router.get('/me', authMiddleware, authController.me);
 
 module.exports = router;

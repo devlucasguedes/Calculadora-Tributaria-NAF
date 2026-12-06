@@ -1,93 +1,55 @@
-const prisma = require('../config/prisma');
-const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
+const authService = require('../services/authService');
+
+const errorStatus = {
+  MISSING_FIELDS: 400,
+  EMAIL_ALREADY_EXISTS: 400,
+  INVALID_CREDENTIALS: 401
+};
+
+function handleError(res, error, logMessage, fallbackMessage) {
+  if (error instanceof authService.AuthError && errorStatus[error.code]) {
+    return res.status(errorStatus[error.code]).json({ error: error.message });
+  }
+
+  console.error(logMessage, error);
+  return res.status(500).json({ error: fallbackMessage });
+}
 
 const authController = {
   register: async (req, res) => {
     try {
-      const { name, email, password } = req.body;
-
-      if (!name || !email || !password) {
-        return res.status(400).json({ error: "Todos os campos (name, email, password) são obrigatórios." });
-      }
-
-      const userExists = await prisma.user.findUnique({
-        where: { email }
-      });
-
-      if (userExists) {
-        return res.status(400).json({ error: "Este e-mail já está cadastrado." });
-      }
-
-      const salt = await bcrypt.genSalt(10);
-      const hashedPassword = await bcrypt.hash(password, salt);
-
-      const newUser = await prisma.user.create({
-        data: {
-          name,
-          email,
-          password: hashedPassword
-        },
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          createdAt: true
-        }
-      });
+      const user = await authService.register(req.body);
 
       return res.status(201).json({
-        message: "Usuário cadastrado com sucesso!",
-        user: newUser
+        message: 'Usuário cadastrado com sucesso!',
+        user
       });
-
     } catch (error) {
-      console.error("Erro no cadastro:", error);
-      return res.status(500).json({ error: "Erro interno do servidor ao criar usuário." });
+      return handleError(res, error, 'Erro no cadastro:', 'Erro interno do servidor ao criar usuário.');
     }
   },
 
-login: async (req, res) => {
+  login: async (req, res) => {
     try {
-      const { email, password } = req.body;
-
-      if (!email || !password) {
-        return res.status(400).json({ error: "E-mail e senha são obrigatórios." });
-      }
-
-      const user = await prisma.user.findUnique({
-        where: { email }
-      });
-
-      if (!user) {
-        return res.status(401).json({ error: "Credenciais inválidas." });
-      }
-
-      const isPasswordValid = await bcrypt.compare(password, user.password);
-
-      if (!isPasswordValid) {
-        return res.status(401).json({ error: "Credenciais inválidas." });
-      }
-
-      const token = jwt.sign(
-        { id: user.id }, 
-        process.env.JWT_SECRET || 'fallback_secret', 
-        { expiresIn: '1d' }
-      );
+      const { token, user } = await authService.login(req.body);
 
       return res.status(200).json({
-        message: "Login realizado com sucesso!",
+        message: 'Login realizado com sucesso!',
         token,
-        user: {
-          id: user.id,
-          name: user.name,
-          email: user.email
-        }
+        user
       });
-
     } catch (error) {
-      console.error("Erro no login:", error);
-      return res.status(500).json({ error: "Erro interno do servidor ao realizar login." });
+      return handleError(res, error, 'Erro no login:', 'Erro interno do servidor ao realizar login.');
+    }
+  },
+
+  me: async (req, res) => {
+    try {
+      const user = await authService.getProfile(req.userId);
+
+      return res.status(200).json({ message: 'Você está autenticado!', user });
+    } catch (error) {
+      return handleError(res, error, 'Erro ao consultar perfil:', 'Erro interno do servidor ao consultar usuário.');
     }
   }
 };
