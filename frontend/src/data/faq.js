@@ -22,7 +22,7 @@ export const gruposFaq = [
       {
         id: "tributos",
         pergunta: "Quais tributos aparecem no comparativo?",
-        resposta: "O comparativo estima o IRPF a partir da renda e dos custos dedutíveis informados. Para PJ, estima o Simples Nacional e o INSS sobre o pró-labore, conforme as hipóteses do simulador para a profissão escolhida. O resultado de Fator R, na tela separada de Cálculo PJ, mostra somente o Simples Nacional e não inclui INSS nem eventual IRPF do pró-labore.",
+        resposta: "Para PF, o comparativo considera INSS, IRPF com redutor e CBS/IBS conforme a condição de dispensa. Para PJ, considera Simples, INSS e IRPF do pró-labore e CPP do titular no Anexo IV. A memória diferencia valores apurados, dispensados e devidos de CBS/IBS e mostra a renda líquida de cada cenário.",
       },
       {
         id: "ponto-equilibrio",
@@ -57,7 +57,7 @@ export const gruposFaq = [
       {
         id: "limites-fator-r",
         pergunta: "Quais são os limites da simulação de Fator R?",
-        resposta: "O faturamento mensal e a receita acumulada devem ser positivos e respeitar os limites mostrados na tela para o ano selecionado. A ferramenta não contempla início de atividade, retenções nem receitas segregadas. O valor exibido é uma estimativa do Simples Nacional; INSS e eventual IRPF do pró-labore não estão incluídos.",
+        resposta: "O faturamento mensal e a receita acumulada devem ser positivos e respeitar os limites mostrados na tela para o ano selecionado. A ferramenta não contempla início de atividade, retenções nem receitas segregadas. O Simples é apresentado separadamente; a memória completa mostra os demais tributos e encargos considerados no total.",
       },
     ],
   },

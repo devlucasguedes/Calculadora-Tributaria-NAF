@@ -151,12 +151,41 @@
     "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026",
     "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/exemplos-de-aplicacao-da-lei-15-270-2025",
     "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm",
-    "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/D12797.htm"
+    "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/D12797.htm",
+    "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm",
+    "https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal",
+    "https://normas.receita.fazenda.gov.br/sijut2consulta/anexoOutros.action?idArquivoBinario=61499",
+    "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2025/dezembro/comunicado-conjunto/"
   ],
   "observacoes": [
-    "Simulação mensal de rendimentos de trabalho autônomo, com Livro Caixa ou desconto simplificado, sem dependentes ou outras deduções informadas.",
-    "Comparativo estima receita constante e pró-labore pelo percentual cadastrado, respeitando o salário mínimo. Não inclui encargos patronais, retenções ou segregação de receitas.",
-    "Fator R usa os meses anteriores informados ou um cenário mensal constante; não contempla início de atividade nem receita acima do sublimite do ISS."
+    "Cenário de profissional autônomo atendendo pessoas físicas, sem outros vínculos, dependentes ou deduções; custos informados são despesas dedutíveis de Livro Caixa.",
+    "PJ optante pelo Simples Nacional; pró-labore separado da folha do Fator R. No Anexo IV, calcula CPP sobre o pró-labore do titular, sem empregados.",
+    "CBS/IBS de 2026: aplica reduções profissionais e a condição de dispensa informada; Simples Nacional não sofre incidência das alíquotas de teste.",
+    "Projeção de receita constante para enquadramento anual de PF; não calcula ISS municipal de autônomo, créditos de CBS/IBS, retenções de terceiros, início de atividade ou tributação anual de altas rendas."
   ],
-  "ano": 2026
+  "ano": 2026,
+  "previdencia": {
+    "piso": 1621,
+    "teto": 8475.55,
+    "aliquotaAutonomo": 0.2,
+    "aliquotaComplemento": 0.2,
+    "aliquotaPatronalAnexoIV": 0.2
+  },
+  "consumo": {
+    "ano": 2026,
+    "cbs": 0.009,
+    "ibs": 0.001,
+    "naoIncideSimples": true,
+    "dispensaObrigacoesCumpridas": true,
+    "limiteNanoempreendedorAnual": 40500,
+    "mesesAno": 12,
+    "reducaoPadrao": 0,
+    "reducoesPorProfissao": {
+      "psicologo": 0.6,
+      "medico": 0.6,
+      "dentista": 0.6,
+      "arquiteto": 0.3,
+      "advogado": 0.3
+    }
+  }
 }

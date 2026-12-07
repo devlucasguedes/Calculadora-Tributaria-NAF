@@ -41,7 +41,7 @@ test('POST calcula no servidor, ignora resultados/usuário enviados pelo cliente
   const body = await response.json();
   assert.equal(response.headers.get('location'), '/api/simulacoes/' + body.simulacao.id);
   assert.equal(body.simulacao.userId, undefined);
-  assert.ok(Math.abs(body.simulacao.impostoPF - 1566.27) < .000001);
+  assert.ok(Math.abs(body.simulacao.impostoPF - 2795.22) < .000001);
   assert.ok(Math.abs(body.simulacao.impostoPJ - 908) < .000001);
   assert.equal(body.memoria.fatorR.anexo, 'III'); assert.equal(body.memoria.fatorR.fatorR, .28);
   assert.equal(registros[0].userId, userId);
@@ -70,13 +70,13 @@ test('histórico usa os meses reais e pró-labore pode ser separado da folha tot
   assert.equal(body.memoria.fatorR.folha12Meses, 72000);
   assert.equal(body.memoria.pj.simples, 730); assert.equal(body.memoria.pj.inss, 165);
   assert.equal(body.memoria.entrada.historico.length, 12);
-  assert.equal(body.pontoEquilibrio.pontos.find(p => p.renda === 10000).impostoPJ, 895);
+  assert.equal(body.pontoEquilibrio.pontos.find(p => p.renda === 10000).impostoPJ, 919.2);
 });
 
 test('redutor de 2026 usa renda bruta e parâmetros atualizados são lidos a cada POST', async () => {
   const response = await post({ ...entrada(), rendaMensal: 6000, custosMensais: 649.60, folhaPagamento: 1680 });
   const body = await response.json();
-  assert.ok(Math.abs(body.memoria.pf.imposto - 382.88) < .01);
+  assert.ok(Math.abs(body.memoria.pf.imposto - 78.60) < .01);
   assert.ok(Math.abs(body.memoria.pf.reducao - 179.75) < .01);
   dados.pj.anexos.III[0].aliquota = .07;
   const outro = await (await post(entrada())).json();
@@ -97,7 +97,7 @@ test('validação impede persistência de dados incompletos, inválidos ou hist�
     { folhaPagamento: undefined }, { custosMensais: undefined }, { rendaMensal: true }, { rendaMensal: '123abc' },
     { rendaMensal: -1 }, { rendaMensal: 15001 }, { custosMensais: null }, { folhaPagamento: '' },
     { proLabore: 3000 }, { folhaPagamento: 12.345 }, { profissao: 'inexistente' }, { ano: '2026extra' },
-    { modoFatorR: 'outro' }, { historico: [] }, { modoFatorR: 'historico', historico: [] },
+    { cumpreObrigacoesAcessorias: 'sim' }, { modoFatorR: 'outro' }, { historico: [] }, { modoFatorR: 'historico', historico: [] },
   ]) assert.equal((await post({ ...entrada(), ...alteracao })).status, 400, JSON.stringify(alteracao));
   assert.equal((await post({ ...entrada(), ano: 2025 })).status, 404);
   assert.equal((await post(null)).status, 400);
@@ -111,4 +111,16 @@ test('POST exige autenticação e falha de persistência não retorna sucesso', 
   const response = await post(entrada()); assert.equal(response.status, 503);
   assert.doesNotMatch(await response.text(), /falha-interna/);
   assert.equal(registros.length, 0);
+});
+
+ test('CBS/IBS e previdência ausentes impedem a gravação e a condição de dispensa é persistida', async () => {
+  const response = await post({ ...entrada(), cumpreObrigacoesAcessorias: false });
+  const body = await response.json();
+  assert.equal(response.status, 201);
+  assert.equal(body.memoria.pf.consumo.total, 40);
+  assert.equal(body.memoria.pj.consumo.total, 0);
+  assert.equal(body.memoria.entrada.cumpreObrigacoesAcessorias, false);
+  delete dados.consumo;
+  assert.equal((await post(entrada())).status, 503);
+  assert.equal(registros.length, 1);
 });

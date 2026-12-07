@@ -75,3 +75,20 @@ test('aceita o nome recebido do catálogo sem lista fixa de profissões', () => 
   resultado.simulacao.profissaoNome = 'Profissão adicionada no banco';
   assert.ok(conteudoExportado(criarPdfComparativo(resultado, emissao)).includes('Profissão adicionada no banco'));
 });
+
+ test('relatório completo mostra INSS PF, encargos do titular, CBS/IBS e renda líquida recebidos da API', () => {
+  const r = exemplo();
+  const consumo = { motivo: 'Dispensado em 2026.', total: 0,
+    cbs: { base: 10000, aliquotaTransicao: .009, aliquotaAplicada: .0036, valorApurado: 36, valorDispensado: 36, valorDevido: 0 },
+    ibs: { base: 10000, aliquotaTransicao: .001, aliquotaAplicada: .0004, valorApurado: 4, valorDispensado: 4, valorDevido: 0 } };
+  Object.assign(r.pf, { baseInss: 8475.55, aliquotaInss: .2, inss: 1695.11, total: 2795.22, rendaLiquida: 6204.78, consumo: { ...consumo, regime: 'PF' } });
+  Object.assign(r.pj, { baseInss: 2800, complementoInss: 0, baseComplementoInss: 0, aliquotaComplementoInss: .2, irrfProLabore: 0, cpp: 0, aliquotaCpp: 0, rendaLiquida: 8092,
+    irProLabore: { base: 2192.8, aliquota: 0, parcelaDedutivel: 0, reducao: 0 }, consumo: { ...consumo, regime: 'PJ' } });
+  r.memoriaCompleta = { versao: 2, hipoteses: ['Sem outros vínculos.'] };
+  const documento = criarPdfComparativo(r, emissao);
+  const conteudo = conteudoExportado(documento);
+  assert.equal(documento.getNumberOfPages(), 2);
+  for (const trecho of ['INSS (PF)', 'IR pró-labore', 'CPP (PJ)', 'CBS/IBS e renda líquida', '0,9%', '0,1%', 'R$ 2.795,22', 'R$ 6.204,78', 'R$ 8.092,00']) {
+    assert.ok(conteudo.includes(trecho), trecho);
+  }
+});

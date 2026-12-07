@@ -18,6 +18,8 @@ const LARGURA = DIREITA - MARGEM;
 export function criarPdfComparativo(resultado, emitidoEm = new Date()) {
   const { simulacao, pf, pj, pontoEquilibrio, comparativo } = resultado;
   const profissao = simulacao?.profissaoNome;
+  const completo = resultado.memoriaCompleta?.versao === 2;
+  const totalPF = completo ? pf.total : pf.imposto;
   if (!profissao || !comparativo || typeof comparativo.equivalente !== 'boolean' || !Number.isFinite(comparativo.economiaMensal) || ![simulacao.faturamento, simulacao.custos, pf.base,
     pf.parcelaDedutivel, pf.imposto, pf.reducao, pf.deducaoAplicada, pj.simples, pj.salarioBase, pj.inss, pj.total, pj.percentualProLabore, pj.salarioMinimo]
     .every(Number.isFinite)) {
@@ -93,6 +95,7 @@ export function criarPdfComparativo(resultado, emitidoEm = new Date()) {
     : `Diferença estimada: ${moeda(Math.abs(diferenca))} por mês.`,
   MARGEM, 99, 10);
 
+  if (!completo) {
   secao('01  Gráfico comparativo PF × PJ', 112);
   const teto = Math.max(pf.imposto, pj.total, 1);
   [[pf.imposto, 'PF - IRPF', CORES.azul], [pj.total, 'PJ - Simples Nacional + INSS', CORES.vermelho]]
@@ -107,14 +110,25 @@ export function criarPdfComparativo(resultado, emitidoEm = new Date()) {
     });
   texto('Tributos mensais em R$; barras na mesma escala, iniciadas em zero.', MARGEM, 155, 8);
 
-  secao('02  Memória de cálculo', 168);
+  }
+  secao(completo ? 'Memória de cálculo' : '02  Memória de cálculo', completo ? 112 : 168);
   const colunas = [16, 57, 99, 126, 159];
   doc.setFillColor(CORES.azul);
-  doc.rect(MARGEM, 174, LARGURA, 10, 'F');
+  doc.rect(MARGEM, completo ? 118 : 174, LARGURA, 10, 'F');
   ['Tributo', 'Base de cálculo', 'Alíquota', 'Dedução', 'Valor mensal'].forEach((titulo, indice) => {
-    texto(titulo, colunas[indice] + 3, 180.5, 8, '#FFFFFF', true);
+    texto(titulo, colunas[indice] + 3, completo ? 124.5 : 180.5, 8, '#FFFFFF', true);
   });
-  const linhas = [
+  const linhas = completo ? [
+    ['IRPF (PF)', moeda(pf.base), pf.faixa, moeda(pf.parcelaDedutivel), moeda(pf.imposto)],
+    ['INSS (PF)', moeda(pf.baseInss), percentual(pf.aliquotaInss), '-', moeda(pf.inss)],
+    ['CBS/IBS (PF)', moeda(simulacao.faturamento), 'Ver detalhe', '-', moeda(pf.consumo.total)],
+    ['Simples (PJ)', moeda(simulacao.faturamento), pj.aliquota, '-', moeda(pj.simples)],
+    ['INSS (PJ)', moeda(pj.baseInss), pj.aliquotaInss, '-', moeda(pj.inss)],
+    ['Compl. INSS', moeda(pj.baseComplementoInss), percentual(pj.aliquotaComplementoInss), '-', moeda(pj.complementoInss)],
+    ['IR pró-labore', moeda(pj.irProLabore.base), percentual(pj.irProLabore.aliquota), moeda(pj.irProLabore.parcelaDedutivel), moeda(pj.irrfProLabore)],
+    ['CPP (PJ)', moeda(pj.salarioBase), percentual(pj.aliquotaCpp), '-', moeda(pj.cpp)],
+    ['CBS/IBS (PJ)', moeda(simulacao.faturamento), 'Ver detalhe', '-', moeda(pj.consumo.total)],
+  ] : [
     ['IRPF (PF)', moeda(Math.max(0, pf.base)), pf.faixa === 'Isento' ? '0% (isento)' : pf.faixa,
       moeda(pf.parcelaDedutivel), moeda(pf.imposto),
       'IRPF = imposto da tabela - redução mensal de ' + moeda(pf.reducao) + '.'],
@@ -124,21 +138,22 @@ export function criarPdfComparativo(resultado, emitidoEm = new Date()) {
       'INSS = pró-labore ' + (pj.proLaboreInformado ? 'informado' : 'estimado') + ' × ' + pj.aliquotaInss + '.'],
   ];
   linhas.forEach((valores, indice) => {
-    const y = 184 + indice * 21;
+    const altura = completo ? 13 : 21;
+    const y = (completo ? 128 : 184) + indice * altura;
     doc.setFillColor(indice % 2 === 0 ? CORES.fundo : '#FFFFFF');
-    doc.rect(MARGEM, y, LARGURA, 21, 'F');
+    doc.rect(MARGEM, y, LARGURA, altura, 'F');
     valores.slice(0, 5).forEach((valor, coluna) => {
       texto(valor, colunas[coluna] + 3, y + 7, 9, CORES.azul, coluna === 0 || coluna === 4);
     });
-    texto(valores[5], MARGEM + 3, y + 15, 8);
+    if (!completo) texto(valores[5], MARGEM + 3, y + 15, 8);
   });
-  texto(`Total PF: ${moeda(pf.imposto)}`, MARGEM, 256, 11, CORES.azul, true);
+  texto(`Total PF: ${moeda(totalPF)}`, MARGEM, 256, 11, CORES.azul, true);
   texto(`Total PJ: ${moeda(pj.total)}`, DIREITA, 256, 11, CORES.vermelho, true, { align: 'right' });
   paragrafo('Ano ' + simulacao.ano + '. Dedução PF aplicada: ' + moeda(pf.deducaoAplicada) + '. '
     + (resultado.fatorR ? 'Fator R: ' + percentual(resultado.fatorR.fatorR) + ', Anexo ' + resultado.fatorR.anexo + '. ' : '')
     + (pj.proLaboreInformado ? 'Pró-labore informado: ' + moeda(pj.salarioBase) + '. '
       : 'Pró-labore = maior entre ' + percentual(pj.percentualProLabore) + ' da receita e ' + moeda(pj.salarioMinimo) + '. ')
-    + 'Total PJ = Simples + INSS. Valores arredondados para centavos.',
+    + (completo ? 'Totais incluem os tributos e encargos discriminados. ' : 'Total PJ = Simples + INSS. ') + 'Valores arredondados para centavos.',
   MARGEM, 265, LARGURA, 8);
 
   if (pontoEquilibrio?.pontos?.length > 1) {
@@ -155,9 +170,9 @@ export function criarPdfComparativo(resultado, emitidoEm = new Date()) {
     const y = valor => fundo - valor / maximo * (fundo - topo);
 
     doc.setDrawColor(CORES.azul); doc.setLineWidth(0.7); doc.line(16, 67, 24, 67);
-    texto('PF: IRPF', 27, 68, 8);
+    texto(completo ? 'PF: tributos e INSS' : 'PF: IRPF', 27, 68, 8);
     doc.setDrawColor(CORES.vermelho); doc.setLineDashPattern([2, 1], 0); doc.line(61, 67, 69, 67);
-    texto('PJ: Simples + INSS', 72, 68, 8); doc.setLineDashPattern([], 0);
+    texto(completo ? 'PJ: tributos e encargos' : 'PJ: Simples + INSS', 72, 68, 8); doc.setLineDashPattern([], 0);
     doc.setFillColor(CORES.verde); doc.rect(126, 64, 4, 4, 'F');
     texto('Faixa favorável à PJ', 133, 68, 8);
     texto('Tributos mensais (R$)', esquerda, 79, 9);
@@ -200,7 +215,7 @@ export function criarPdfComparativo(resultado, emitidoEm = new Date()) {
       proximaLinha = paragrafo(`Equilíbrio estimado: ${pontosEquilibrio.map(moeda).join('; ')} de renda mensal. Nesse ponto, os custos se igualam.`,
         MARGEM, proximaLinha + 3);
     }
-    paragrafo(`Simulação selecionada: renda de ${moeda(simulacao.faturamento)}; PF de ${moeda(pf.imposto)} e PJ de ${moeda(pj.total)} por mês.`,
+    paragrafo(`Simulação selecionada: renda de ${moeda(simulacao.faturamento)}; PF de ${moeda(totalPF)} e PJ de ${moeda(pj.total)} por mês.`,
       MARGEM, proximaLinha + 4);
     linha(235);
     texto('Hipóteses e limites da estimativa', MARGEM, 244, 11, CORES.azul, true);
@@ -212,6 +227,31 @@ export function criarPdfComparativo(resultado, emitidoEm = new Date()) {
         ? 'Mantém os totais históricos de receita e folha usados no Fator R.'
         : 'O Fator R, quando aplicável, usa a projeção de valores mensais constantes.'),
     MARGEM, 252, LARGURA, 9);
+  }
+
+  if (completo) {
+    doc.addPage(); cabecalho();
+    texto('CBS/IBS e renda líquida', MARGEM, 46, 19, CORES.azul, true);
+    texto('Renda líquida PF: ' + moeda(pf.rendaLiquida) + ' | PJ: ' + moeda(pj.rendaLiquida), MARGEM, 57, 11, CORES.azul, true);
+    texto('Redutor IRPF: ' + moeda(pf.reducao) + ' | Redutor do pró-labore: ' + moeda(pj.irProLabore.reducao), MARGEM, 65, 9);
+    let y = 78;
+    for (const c of [pf.consumo, pj.consumo]) {
+      texto(c.regime + ' — CBS e IBS', MARGEM, y, 12, CORES.azul, true);
+      y = paragrafo(c.motivo, MARGEM, y + 7, LARGURA, 9) + 5;
+      for (const nome of ['cbs', 'ibs']) {
+        const t = c[nome];
+        y = paragrafo(nome.toUpperCase() + ': transição ' + percentual(t.aliquotaTransicao)
+          + '; aplicada ' + percentual(t.aliquotaAplicada) + '; base ' + moeda(t.base)
+          + '; apurado ' + moeda(t.valorApurado) + '; dispensado ' + moeda(t.valorDispensado)
+          + '; devido ' + moeda(t.valorDevido) + '.', MARGEM, y, LARGURA, 9) + 4;
+      }
+      y += 5;
+    }
+    if (pf.consumo.hipoteseReducao) y = paragrafo(pf.consumo.hipoteseReducao, MARGEM, y, LARGURA, 8) + 5;
+    texto('Hipóteses da simulação', MARGEM, y, 11, CORES.azul, true); y += 7;
+    for (const hipotese of resultado.memoriaCompleta.hipoteses) {
+      y = paragrafo(hipotese, MARGEM, y, LARGURA, 8) + 3;
+    }
   }
 
   for (let pagina = 1; pagina <= doc.getNumberOfPages(); pagina++) {

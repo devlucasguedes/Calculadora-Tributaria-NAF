@@ -1,3 +1,5 @@
+import CondicoesSimulacao from '../components/CondicoesSimulacao';
+import MemoriaCompleta from '../components/MemoriaCompleta';
 import { useState, useEffect } from "react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -12,6 +14,8 @@ import FolhaMensal from "../components/FolhaMensal";
 
 function CalculoPF() {
   const [renda, setRenda] = useState("");
+  const [proLabore, setProLabore] = useState('');
+  const [cumpreObrigacoes, setCumpreObrigacoes] = useState(true);
   const [custos, setCustos] = useState("");
   const [folhaMensal, setFolhaMensal] = useState('');
   const [calculando, setCalculando] = useState(false);
@@ -28,7 +32,7 @@ function CalculoPF() {
   const parametros = useParametros();
   const { profissao, setProfissao, profissoes } = catalogo;
 
-  useEffect(() => { setResultado(null); }, [parametros.ano, profissao, renda, custos, folhaMensal]);
+  useEffect(() => { setResultado(null); }, [parametros.ano, profissao, renda, custos, folhaMensal, proLabore, cumpreObrigacoes]);
 
   const token = localStorage.getItem("token");
   const navigate = useNavigate();
@@ -73,11 +77,12 @@ function CalculoPF() {
         ano: Number(parametros.ano),
         rendaMensal: renda,
         custosMensais: custos,
+        proLabore: proLabore === '' ? undefined : proLabore, cumpreObrigacoesAcessorias: cumpreObrigacoes,
         folhaPagamento: folhaMensal === '' ? undefined : folhaMensal,
       });
 
       const memoria = formatarMemoria(response.data.memoria);
-      setResultado({ ...memoria.pf, ano: memoria.ano });
+      setResultado({ ...memoria.pf, ano: memoria.ano, memoriaCompleta: response.data.memoria });
 
       setMostrarEmail(false);
       setMensagemEnvio("");
@@ -112,6 +117,7 @@ function CalculoPF() {
           <div className="space-y-4">
             <EstadoConsulta {...catalogo} assunto="profissões" />
             <AnoTributario consulta={parametros} disabled={calculando} />
+            <CondicoesSimulacao proLabore={proLabore} setProLabore={setProLabore} cumpreObrigacoes={cumpreObrigacoes} setCumpreObrigacoes={setCumpreObrigacoes} disabled={calculando} />
             <FolhaMensal value={folhaMensal} onChange={setFolhaMensal} obrigatoria={catalogo.profissaoSelecionada?.utilizaFatorR} disabled={calculando} />
             <div className={`transition-all duration-700 ease-out delay-500 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}>
               <label htmlFor="profissao" className="block mb-1 text-sm font-medium text-naf-blue">Profissão</label>
@@ -200,6 +206,7 @@ function CalculoPF() {
                         IR a pagar: R$ {resultado.imposto.toFixed(2)}
                       </p>
 
+                      <MemoriaCompleta memoria={resultado.memoriaCompleta} />
                       <div className="mt-5 pt-3 border-t border-naf-gray/30">
                         <p className="text-sm font-medium text-naf-blue mb-3 text-center">Deseja enviar esta simulação por e-mail?</p>
                         <div className="flex gap-3 justify-center">

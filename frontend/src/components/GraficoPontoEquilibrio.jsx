@@ -49,8 +49,8 @@ export default function GraficoPontoEquilibrio({ dados, nomeProfissao }) {
         <p className="mt-2 text-sm">Equilíbrio estimado: {dados.pontosEquilibrio.map(moeda).join("; ")} de renda mensal. Nesse ponto, os custos se igualam.</p>
       )}
       <div className="flex flex-wrap gap-x-5 gap-y-2 mt-5 mb-2 text-sm" aria-label="Legenda do gráfico">
-        <span className="flex items-center gap-2"><span className="w-6 border-t-[3px] border-[#132436]" aria-hidden="true" />PF: IRPF</span>
-        <span className="flex items-center gap-2"><span className="w-6 border-t-[3px] border-dashed border-[#CD371F]" aria-hidden="true" />PJ: Simples + INSS</span>
+        <span className="flex items-center gap-2"><span className="w-6 border-t-[3px] border-[#132436]" aria-hidden="true" />PF: IRPF + INSS + CBS/IBS</span>
+        <span className="flex items-center gap-2"><span className="w-6 border-t-[3px] border-dashed border-[#CD371F]" aria-hidden="true" />PJ: tributos e encargos</span>
         <span className="flex items-center gap-2"><span className="w-4 h-4 bg-green-100 border border-green-700" aria-hidden="true" />Faixa favorável à PJ</span>
       </div>
       <figure ref={container} className="w-full min-w-0">
@@ -93,7 +93,7 @@ export default function GraficoPontoEquilibrio({ dados, nomeProfissao }) {
       <p className="text-xs text-gray-700 mt-4 leading-relaxed">
         Projeção das regras usadas neste comparativo, mantendo os custos dedutíveis fixos e variando apenas a renda.
         {dados.folhaFixa != null && ` Folha mensal mantida em ${moeda(dados.folhaFixa)}.`}
-        A PJ inclui o INSS sobre o pró-labore estimado, conforme os parâmetros do ano usados na simulação.
+        Os totais incluem os tributos e encargos detalhados na memória, usando a folha e o pró-labore do cenário.
         Não inclui honorários contábeis nem outros custos de abertura ou manutenção da empresa.
         Os valores são estimativas; o gráfico não representa lucro nem receita líquida.
       </p>

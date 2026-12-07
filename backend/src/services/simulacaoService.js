@@ -2,6 +2,7 @@ const prisma = require('../config/prisma');
 const { consultar, ConsultaError } = require('./parametroService');
 const { calcularTributos, gerarPontoEquilibrio } = require('./tributacao');
 const { calcularFatorR, preverFatorR } = require('./fatorR');
+const { calcularCompleto, gerarGraficoCompleto, validarParametrosCompletos } = require('./calculoCompleto');
 
 async function simular(entrada = {}) {
   const { tipoProfissao, faturamento, custos = 0, ano = new Date().getUTCFullYear() } = entrada;
@@ -41,6 +42,8 @@ async function criar(userId, entrada) {
     throw new ConsultaError('ENTRADA_INVALIDA', 'Informe profissão, ano, renda e custos mensais.');
   }
   const parametros = await consultar(entrada.ano);
+  try { validarParametrosCompletos(parametros); }
+  catch (error) { throw new ConsultaError('DADOS_INVALIDOS', error.message); }
   const renda = lerDinheiro(entrada.rendaMensal, 'Renda mensal');
   const custos = lerDinheiro(entrada.custosMensais, 'Custos mensais');
   if (renda > parametros.limiteRendaMensal) throw new ConsultaError('ENTRADA_INVALIDA', 'Renda acima do limite da simulação para o ano informado.');
@@ -50,6 +53,11 @@ async function criar(userId, entrada) {
   const folhaPagamento = entrada.folhaPagamento == null ? undefined : lerDinheiro(entrada.folhaPagamento, 'Folha mensal');
   const proLabore = entrada.proLabore == null ? folhaPagamento : lerDinheiro(entrada.proLabore, 'Pró-labore mensal');
   if (folhaPagamento != null && proLabore > folhaPagamento) throw new ConsultaError('ENTRADA_INVALIDA', 'O pró-labore não pode exceder a folha total informada.');
+  if (profissao.anexo === 'IV' && folhaPagamento != null && proLabore !== folhaPagamento) {
+    throw new ConsultaError('ENTRADA_INVALIDA', 'O cenário do Anexo IV contempla somente o titular, sem empregados. Informe a folha igual ao pró-labore.');
+  }
+  const cumpreObrigacoesAcessorias = entrada.cumpreObrigacoesAcessorias ?? true;
+  if (typeof cumpreObrigacoesAcessorias !== 'boolean') throw new ConsultaError('ENTRADA_INVALIDA', 'A condição das obrigações acessórias deve ser verdadeira ou falsa.');
   const modoFatorR = entrada.modoFatorR ?? 'previsao';
   if (!['previsao', 'historico'].includes(modoFatorR)) throw new ConsultaError('ENTRADA_INVALIDA', 'Modo de Fator R inválido.');
   if (modoFatorR === 'previsao' && entrada.historico != null) throw new ConsultaError('ENTRADA_INVALIDA', 'Use o modo histórico para informar os meses anteriores.');
@@ -71,13 +79,13 @@ async function criar(userId, entrada) {
   } else if (modoFatorR === 'historico' || entrada.historico != null) {
     throw new ConsultaError('ENTRADA_INVALIDA', 'Esta profissão não utiliza Fator R.');
   }
-  const opcoes = { proLabore, folhaPagamento, fatorR };
-  const { memoria, ...tributos } = calcularTributos(renda, custos, profissao, parametros, opcoes);
+  const opcoes = { proLabore, folhaPagamento, fatorR, cumpreObrigacoesAcessorias };
+  const { memoria, ...tributos } = calcularCompleto(renda, custos, profissao, parametros, opcoes);
   memoria.entrada = { profissao: profissao.codigo, profissaoNome: profissao.nome, ano: parametros.ano,
     rendaMensal: renda, custosMensais: custos, folhaPagamento: folhaPagamento ?? null,
-    proLabore: proLabore ?? null, modoFatorR: fatorR ? modoFatorR : null, historico: historico ?? null };
+    proLabore: proLabore ?? null, cumpreObrigacoesAcessorias, modoFatorR: fatorR ? modoFatorR : null, historico: historico ?? null };
   memoria.parametrosAtualizadosEm = parametros.atualizadoEm instanceof Date ? parametros.atualizadoEm.toISOString() : parametros.atualizadoEm;
-  const pontoEquilibrio = gerarPontoEquilibrio(renda, custos, { ...profissao, permiteComparativo: true }, parametros, opcoes);
+  const pontoEquilibrio = gerarGraficoCompleto(renda, custos, profissao, parametros, opcoes);
   const salvo = await prisma.calculo.create({ data: {
     userId, tipoProfissao: profissao.codigo, faturamento: renda, custos, ano: parametros.ano, memoria, ...tributos,
   } });

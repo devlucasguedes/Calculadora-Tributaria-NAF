@@ -1,3 +1,5 @@
+import CondicoesSimulacao from '../components/CondicoesSimulacao';
+import MemoriaCompleta from '../components/MemoriaCompleta';
 import { useState, useEffect, useMemo } from "react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -38,6 +40,7 @@ function ResultadoCalculo({
             Total a pagar: R$ {resultado.total.toFixed(2)}
           </p>
 
+          <MemoriaCompleta memoria={resultado.memoriaCompleta} />
           <div className="mt-5 pt-3 border-t border-naf-gray/30">
             <p className="text-sm font-medium text-naf-blue mb-3 text-center">Deseja receber os resultados por e-mail?</p>
             <div className="flex gap-3 justify-center">
@@ -65,6 +68,8 @@ function ResultadoCalculo({
 
 export default function CalculoPJ() {
   const [renda, setRenda] = useState("");
+  const [proLabore, setProLabore] = useState('');
+  const [cumpreObrigacoes, setCumpreObrigacoes] = useState(true);
   const [erro, setErro] = useState("");
   const [resultado, setResultado] = useState(null);
   const [isVisible, setIsVisible] = useState(false);
@@ -107,7 +112,7 @@ export default function CalculoPJ() {
     setErroFatorR("");
     setMostrarEmail(false);
     setMensagemEnvio("");
-  }, [profissao, renda, historicoFatorR, modoFatorR, folhaMensal, parametros.ano, custosMensais]);
+  }, [profissao, renda, historicoFatorR, modoFatorR, folhaMensal, parametros.ano, custosMensais, proLabore, cumpreObrigacoes]);
 
   const handleRendaChange = (e) => {
     const valor = parseFloat(e.target.value);
@@ -139,10 +144,11 @@ export default function CalculoPJ() {
     try {
       const { data } = await api.post('/api/simulacoes', {
         profissao, ano: parametros.ano, rendaMensal: renda, custosMensais,
+        proLabore: proLabore === '' ? undefined : proLabore, cumpreObrigacoesAcessorias: cumpreObrigacoes,
         folhaPagamento: folhaMensal, modoFatorR,
         ...(modoFatorR === 'historico' ? { historico: historicoFatorR } : {}),
       });
-      setResultadoFatorR({ ...data.memoria.fatorR, comparativo: data.simulacao });
+      setResultadoFatorR({ ...data.memoria.fatorR, comparativo: data.simulacao, memoriaCompleta: data.memoria });
     } catch (error) {
       setErroFatorR(error.response?.data?.error || error.message);
     } finally {
@@ -194,7 +200,7 @@ export default function CalculoPJ() {
         profissao,
         ano: Number(parametros.ano),
         rendaMensal: renda,
-        custosMensais,
+        custosMensais, proLabore: proLabore === '' ? undefined : proLabore, cumpreObrigacoesAcessorias: cumpreObrigacoes,
       });
 
       const { impostoPJ } = response.data.simulacao;
@@ -203,7 +209,7 @@ export default function CalculoPJ() {
         throw new Error("O servidor retornou um resultado inválido.");
       }
 
-      setResultado({ ...formatarMemoria(response.data.memoria).pj, ano: response.data.memoria.ano });
+      setResultado({ ...formatarMemoria(response.data.memoria).pj, ano: response.data.memoria.ano, memoriaCompleta: response.data.memoria });
       resetarEnvioEmail();
     } catch (error) {
       console.error("Erro ao salvar cálculo PJ:", error);
@@ -241,6 +247,7 @@ export default function CalculoPJ() {
           <div className="space-y-4">
             <EstadoConsulta {...catalogo} assunto="profissões" />
             <AnoTributario consulta={parametros} disabled={calculando} />
+            <CondicoesSimulacao proLabore={proLabore} setProLabore={setProLabore} cumpreObrigacoes={cumpreObrigacoes} setCumpreObrigacoes={setCumpreObrigacoes} disabled={calculando} />
             <div>
               <label htmlFor="custosMensais" className="block text-sm font-medium mb-1">Custos mensais dedutíveis (R$)</label>
               <input id="custosMensais" type="number" min="0" step="0.01" value={custosMensais} disabled={calculando}
@@ -601,8 +608,9 @@ export default function CalculoPJ() {
                     Comparativo calculado no servidor e salvo no seu histórico.
                   </p>
                   <div className="text-sm mt-3 border-t pt-3">
+                    <MemoriaCompleta memoria={resultadoFatorR.memoriaCompleta} />
                     <p>Total PF: {moeda(resultadoFatorR.comparativo.impostoPF)}</p>
-                    <p>Total PJ com INSS: {moeda(resultadoFatorR.comparativo.impostoPJ)}</p>
+                    <p>Total PJ e do titular: {moeda(resultadoFatorR.comparativo.impostoPJ)}</p>
                     <p>Melhor opção: {resultadoFatorR.comparativo.melhorOpcao}</p>
                     <p>Economia mensal: {moeda(resultadoFatorR.comparativo.economiaMensal)}</p>
                   </div>

@@ -1,3 +1,4 @@
+import MemoriaCompleta from './MemoriaCompleta';
 import { useEffect, useState } from 'react';
 import api from '../services/api';
 import { moeda, percentual } from '../utils/memoriaCalculo';
@@ -92,6 +93,7 @@ export default function DetalheSimulacao({ id, profissoes, onFechar, onExcluir }
               </div>
             </div>
           )}
+          <MemoriaCompleta memoria={memoria} />
           <p className="text-xs mt-3">Valores registrados na data da simulação; nenhuma regra atual é reaplicada ao abrir o histórico.</p>
           <div className="border-t mt-5 pt-4">
             {erroExclusao && <p role="alert" className="text-naf-red mb-2">{erroExclusao}</p>}

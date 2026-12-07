@@ -1,3 +1,5 @@
+import CondicoesSimulacao from '../components/CondicoesSimulacao';
+import MemoriaCompleta from '../components/MemoriaCompleta';
 import { useState, useEffect } from "react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -13,6 +15,8 @@ import FolhaMensal from "../components/FolhaMensal";
 
 export default function Comparativo() {
   const [renda, setRenda] = useState("");
+  const [proLabore, setProLabore] = useState('');
+  const [cumpreObrigacoes, setCumpreObrigacoes] = useState(true);
   const [custos, setCustos] = useState("");
   const [folhaMensal, setFolhaMensal] = useState('');
   const [erro, setErro] = useState("");
@@ -31,7 +35,7 @@ export default function Comparativo() {
   const [erroPdf, setErroPdf] = useState("");
   const [calculando, setCalculando] = useState(false);
 
-  useEffect(() => { setResultado(null); }, [parametros.ano, folhaMensal]);
+  useEffect(() => { setResultado(null); }, [parametros.ano, folhaMensal, proLabore, cumpreObrigacoes]);
 
   const token = localStorage.getItem("token");
   const navigate = useNavigate();
@@ -78,6 +82,7 @@ export default function Comparativo() {
         ano: Number(parametros.ano),
         rendaMensal: renda,
         custosMensais: custos,
+        proLabore: proLabore === '' ? undefined : proLabore, cumpreObrigacoesAcessorias: cumpreObrigacoes,
         folhaPagamento: folhaMensal === '' ? undefined : folhaMensal,
       });
 
@@ -96,6 +101,7 @@ export default function Comparativo() {
         maisVantajoso: melhorOpcao,
         siglaVencedora,
         diferenca: economiaMensal,
+        memoriaCompleta: response.data.memoria,
         comparativo: response.data.memoria.comparativo
       });
 
@@ -160,7 +166,8 @@ export default function Comparativo() {
         >
           <div className="px-6 pt-6 md:px-8 md:pt-8">
             <EstadoConsulta {...catalogo} assunto="profissões" />
-            <div className="max-w-xs"><AnoTributario consulta={parametros} disabled={calculando} /></div>
+            <div className="max-w-xs"><AnoTributario consulta={parametros} disabled={calculando} />
+            <CondicoesSimulacao proLabore={proLabore} setProLabore={setProLabore} cumpreObrigacoes={cumpreObrigacoes} setCumpreObrigacoes={setCumpreObrigacoes} disabled={calculando} /></div>
             <div className="max-w-md mt-4"><FolhaMensal value={folhaMensal} onChange={setFolhaMensal} obrigatoria={catalogo.profissaoSelecionada?.utilizaFatorR} disabled={calculando} /></div>
           </div>
           <div className="p-6 md:p-8 grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
@@ -252,9 +259,9 @@ export default function Comparativo() {
               <div className="border-t border-gray-200 bg-gray-50 rounded-b-3xl">
                 <div id="resultado-comparativo" className="p-6 md:p-8 bg-[#ffffff]">
                   <div className="mb-8 p-6 rounded-2xl border-2 text-center shadow-sm" style={{ borderColor: resultado.siglaVencedora === 'PJ' ? '#22c55e' : '#3b82f6', backgroundColor: resultado.siglaVencedora === 'PJ' ? '#f0fdf4' : '#eff6ff' }}>
-                    <h3 className="text-xl font-bold text-[#1f2937] mb-1">A melhor opção para você é:</h3>
+                    <h3 className="text-xl font-bold text-[#1f2937] mb-1">{resultado.comparativo.equivalente ? 'Os custos são equivalentes:' : 'A melhor opção para você é:'}</h3>
                     <p className="text-3xl font-extrabold mb-2" style={{ color: resultado.siglaVencedora === 'PJ' ? '#16a34a' : '#2563eb' }}>{resultado.maisVantajoso}</p>
-                    <p className="text-[#374151] font-medium">Atuando como {resultado.siglaVencedora}, você tem uma <span className="font-bold underline decoration-2">economia de R$ {resultado.diferenca.toFixed(2)}</span> todos os meses.</p>
+                    <p className="text-[#374151] font-medium">{resultado.comparativo.equivalente ? 'Não há diferença mensal em centavos.' : <>Atuando como {resultado.siglaVencedora}, a diferença estimada é <strong>{moeda(resultado.diferenca)}</strong> por mês.</>}</p>
                   </div>
 
                   <p className="text-center text-sm">Ano de referência: {resultado.simulacao.ano}</p>
@@ -269,7 +276,7 @@ export default function Comparativo() {
                         <div className="flex justify-between"><span>Faixa IRPF:</span> <span className="font-semibold">{resultado.pf.faixa}</span></div>
                         <div className="flex justify-between"><span>Dedução Permitida:</span> <span className="font-semibold text-[#16a34a]">- R$ {resultado.pf.parcelaDedutivel.toFixed(2)}</span></div>
                       </div>
-                      <div className="mt-5 pt-3 border-t border-[#e5e7eb] flex justify-between items-end"><span className="font-bold text-[#132436]">Custo Mensal:</span><span className="text-2xl font-black text-[#CD371F]">R$ {resultado.pf.imposto.toFixed(2)}</span></div>
+                      <div className="mt-5 pt-3 border-t border-[#e5e7eb] flex justify-between items-end"><span className="font-bold text-[#132436]">Custo Mensal:</span><span className="text-2xl font-black text-[#CD371F]">R$ {resultado.pf.total.toFixed(2)}</span></div>
                     </div>
 
                     <div className="p-5 rounded-xl border-2 shadow-md" style={{ borderColor: resultado.siglaVencedora === 'PJ' ? '#22c55e' : '#e5e7eb', backgroundColor: resultado.siglaVencedora === 'PJ' ? '#ffffff' : '#f3f4f6', opacity: resultado.siglaVencedora === 'PJ' ? 1 : 0.7 }}>
@@ -287,6 +294,7 @@ export default function Comparativo() {
                 </div>
 
                 <div className="px-4 sm:px-6 md:px-8 py-6 border-t border-gray-200 bg-white">
+                  <MemoriaCompleta memoria={resultado.memoriaCompleta} />
                   {resultado.pontoEquilibrio ? (
                     <GraficoPontoEquilibrio nomeProfissao={resultado.simulacao.profissaoNome} dados={resultado.pontoEquilibrio} />
                   ) : (
