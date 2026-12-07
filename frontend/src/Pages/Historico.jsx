@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import api from "../services/api";
 import useProfissoes from "../hooks/useProfissoes";
 import { baixarHistoricoCsv, formatarDataHistorico } from "../utils/csvHistorico";
+import DetalheSimulacao from "../components/DetalheSimulacao";
 
 export default function Historico() {
   const { profissoes } = useProfissoes();
@@ -14,6 +15,8 @@ export default function Historico() {
   const [erroExportacao, setErroExportacao] = useState("");
   const [mensagemExportacao, setMensagemExportacao] = useState("");
   const [isVisible, setIsVisible] = useState(false);
+  const [selecionada, setSelecionada] = useState(null);
+  const [aviso, setAviso] = useState('');
   
   const token = localStorage.getItem("token");
   const navigate = useNavigate();
@@ -32,7 +35,7 @@ export default function Historico() {
   useEffect(() => {
     const buscarHistorico = async () => {
       try {
-        const response = await api.get("/calculos/historico");
+        const response = await api.get("/api/simulacoes");
         if (!Array.isArray(response.data)) throw new Error("Histórico inválido.");
         setCalculos(response.data);
       } catch (err) {
@@ -91,6 +94,12 @@ export default function Historico() {
           </div>
           <p role="status" className="text-sm text-gray-700 mb-3">{mensagemExportacao}</p>
           {erroExportacao && <p role="alert" className="text-sm text-naf-red font-semibold mb-3">{erroExportacao}</p>}
+          <p role="status" className="text-sm text-green-700 mb-3">{aviso}</p>
+          {selecionada && <DetalheSimulacao key={selecionada} id={selecionada} profissoes={profissoes}
+            onFechar={() => setSelecionada(null)} onExcluir={id => {
+              setCalculos(itens => itens.filter(item => item.id !== id));
+              setSelecionada(null); setAviso('Simulação excluída.'); setMensagemExportacao('');
+            }} />}
 
           <div aria-live="polite">
             {carregando ? (
@@ -117,6 +126,7 @@ export default function Historico() {
                 <div className="md:hidden space-y-4">
                   {calculos.map((item) => (
                     <div key={item.id} className="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+                      <button type="button" onClick={() => { setSelecionada(item.id); setAviso(''); }} className="mb-3 underline text-naf-blue font-semibold">Ver detalhes</button>
                       <div className="flex justify-between items-center mb-3 border-b border-gray-100 pb-2">
                         <span className="text-sm font-medium text-gray-500">{formatarDataHistorico(item.createdAt)}</span>
                         <span className={`inline-block px-3 py-1 rounded-full text-xs font-bold uppercase ${
@@ -130,7 +140,7 @@ export default function Historico() {
                       <div className="space-y-2 text-sm text-gray-700">
                         <div className="flex justify-between"><span className="font-semibold text-naf-blue">Profissão:</span> <span className="capitalize">{profissoes.find(p => p.codigo === item.tipoProfissao)?.nome ?? item.tipoProfissao}</span></div>
                         <div className="flex justify-between"><span className="font-semibold text-naf-blue">Faturamento:</span> <span>R$ {item.faturamento.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}</span></div>
-                        <div className="flex justify-between"><span className="font-semibold text-naf-blue">Livro Caixa:</span> <span>{item.custos ? `R$ ${item.custos.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}` : "—"}</span></div>
+                        <div className="flex justify-between"><span className="font-semibold text-naf-blue">Livro Caixa:</span> <span>{item.custos != null ? `R$ ${item.custos.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}` : "—"}</span></div>
                         <div className="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-gray-100">
                           <div>
                             <span className="block text-xs font-semibold text-gray-500">Imposto PF</span>
@@ -163,6 +173,7 @@ export default function Historico() {
                         <th className="py-4 px-4 text-left">Imposto PJ</th>
                         <th className="py-4 px-4 text-center">Melhor Opção</th>
                         <th className="py-4 px-4 text-right">Economia</th>
+                        <th className="py-4 px-4 text-left">Ações</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100">
@@ -172,13 +183,13 @@ export default function Historico() {
                             {formatarDataHistorico(item.createdAt)}
                           </td>
                           <td className="py-4 px-4 capitalize font-semibold text-naf-blue">
-                            {item.tipoProfissao}
+                            {profissoes.find(p => p.codigo === item.tipoProfissao)?.nome ?? item.tipoProfissao}
                           </td>
                           <td className="py-4 px-4 font-medium">
                             R$ {item.faturamento.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
                           </td>
                           <td className="py-4 px-4 text-gray-500">
-                            {item.custos ? `R$ ${item.custos.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}` : "—"}
+                            {item.custos != null ? `R$ ${item.custos.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}` : "—"}
                           </td>
                           <td className="py-4 px-4 text-[#CD371F] font-medium">
                             R$ {item.impostoPF.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
@@ -198,6 +209,7 @@ export default function Historico() {
                           <td className="py-4 px-4 text-right font-bold text-green-600">
                             R$ {item.economiaMensal.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
                           </td>
+                          <td className="py-4 px-4"><button type="button" onClick={() => { setSelecionada(item.id); setAviso(''); }} className="underline text-naf-blue font-semibold">Ver detalhes</button></td>
                         </tr>
                       ))}
                     </tbody>
