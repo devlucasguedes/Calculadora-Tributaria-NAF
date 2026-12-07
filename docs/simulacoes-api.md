@@ -2,7 +2,19 @@
 
 ## POST de simulação — revisão pendente das diretivas
 
-**O POST ainda está em preparação para o requisito completo: CBS e IBS não foram implementados.** O link `https://tinyurl.com/diretivas-calculos-2026-2` retornou HTTP 404 em 06/12/2026. É necessário receber o documento para definir as hipóteses de transição, incidência e eventual dispensa, e conferir o tratamento de pró-labore/INSS exigido pelo trabalho. Não considerar este POST homologado para o enunciado completo enquanto essa pendência existir.
+**O POST ainda está em preparação para o requisito completo: CBS e IBS não foram implementados.** As [diretivas do trabalho](https://docs.google.com/document/d/15VuqLbwecbfF_Ud1A0-eMwAtbrLNkL7snQZ3iOMTIh4/edit) foram recebidas e lidas em 07/12/2026. O documento adota simplificações diferentes do enunciado que pede o redutor legal do IRPF, Fator R e transição CBS/IBS. A escolha de qual regra prevalece está pendente; não considerar o POST homologado enquanto isso não for definido.
+
+Diferenças a resolver antes da conclusão:
+
+| Tema | Diretivas fornecidas | Implementação atual do PR |
+| --- | --- | --- |
+| PF | INSS de 20% da receita; IR sobre receita menos INSS e custos, com taxas de 0%, 15% ou 27,5% | IRPF pela tabela progressiva e redutor mensal; ainda sem INSS de PF |
+| Psicólogos e arquitetos | Anexo III presumido, taxa de 6% | Anexo III ou V conforme Fator R, com faixa conforme receita acumulada |
+| Advogados | Anexo IV com taxa simplificada de 15% | Tabela do Anexo IV cadastrada no banco |
+| PJ | Renda líquida após Simples, custos e, quando previsto no documento, imposto sobre dividendos | Simples e INSS sobre pró-labore; sem cálculo de dividendos |
+| CBS/IBS | Não abordados | Pendentes |
+
+Essas fórmulas didáticas não devem ser misturadas silenciosamente com o modelo do enunciado. As divergências foram encaminhadas para definição; o PR permanece em rascunho.
 
 `POST /api/simulacoes` exige JWT e recebe, por exemplo:
 
