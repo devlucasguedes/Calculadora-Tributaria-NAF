@@ -29,15 +29,18 @@ Substitua `3000` pela porta configurada no seu ambiente, se necessário.
 
 ## Testes automatizados com Jest e Supertest
 
-A suíte `tests/endpoints.test.js` contém **31 testes HTTP com Jest e Supertest**, cobrindo:
+A suíte `tests/endpoints.test.js` contém **8 testes HTTP com Jest e Supertest**:
 
-| Grupo | Cenários |
+| Endpoint | Cenário |
 | --- | --- |
-| Saúde e CORS | `GET /health` e preflight do frontend com JSON e autenticação. |
-| Catálogo | Profissões e Fator R, parâmetros por ano, ano inválido/inexistente e indisponibilidade do banco. |
-| Autenticação | Cadastro com hash BCrypt, login, perfil, senha incorreta, rotas protegidas e conta removida. |
-| Simulação | Cálculo e memória reais, resultados forjados pelo cliente, campos inválidos, JSON malformado, corpo excessivo e falha de persistência. |
-| Histórico | Listagem, detalhe e exclusão; isolamento entre usuários; ID inválido; preservação da memória original. |
+| `GET /health` | Disponibilidade sem depender do banco ou de autenticação. |
+| `GET /api/profissoes` | Catálogo e indicação de uso do Fator R. |
+| `GET /api/parametros` | Parâmetros do ano consultado. |
+| `POST /api/simulacoes` | Rejeição de requisição sem autenticação. |
+| `POST /api/simulacoes` | Cálculo do comparativo e persistência da memória, ignorando resultados forjados. |
+| `GET /api/simulacoes` | Listagem limitada ao usuário autenticado. |
+| `GET /api/simulacoes/:id` | Consulta da memória original, sem recálculo. |
+| `DELETE /api/simulacoes/:id` | Exclusão da simulação própria com resposta 204. |
 
 Na raiz do repositório:
 
@@ -47,7 +50,7 @@ npm ci
 npm run test:api
 ```
 
-Não é necessário iniciar o backend, Docker ou PostgreSQL, nem configurar `.env`. O Supertest usa a aplicação Express exportada por `src/app.js` e abre portas temporárias durante os testes. Rotas, controladores, serviços, BCrypt e JWT são reais; somente o módulo Prisma é substituído por mocks, reiniciados antes de cada teste. Assim, a suíte valida o contrato HTTP e a integração das camadas da aplicação, mas não verifica migrações nem persistência em um PostgreSQL real.
+Não é necessário iniciar o backend, Docker ou PostgreSQL, nem configurar `.env`. O Supertest usa a aplicação Express exportada por `src/app.js` e abre portas temporárias durante os testes. Rotas, controladores, serviços e autenticação JWT são reais; somente o módulo Prisma é substituído por mocks, reiniciados antes de cada teste. Assim, a suíte valida o contrato HTTP e a integração das camadas da aplicação, mas não verifica migrações nem persistência em um PostgreSQL real.
 
 `src/server.js` continua responsável por iniciar o servidor na porta `BACKEND_PORT` (ou `3000`). Os testes importam `src/app.js` sem iniciar esse servidor fixo.
 
