@@ -1,4 +1,4 @@
-// As faixas e alíquotas são fornecidas por GET /api/parametros?ano=AAAA.
+// Regras exclusivas do servidor; os parâmetros são consultados no banco.
 const ESCALA_ALIQUOTA = 100000000;
 const moeda = valor => valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 function exigirParametros(parametros) {
@@ -27,7 +27,7 @@ function lerCentavos(valor, campo) {
  * O mês de apuração não integra o histórico usado no Fator R/RBT12.
  * Não contempla início de atividade, receitas segregadas ou retenções.
  */
-export function calcularFatorR({ faturamentoMensal, historico }, parametros) {
+function calcularFatorR({ faturamentoMensal, historico }, parametros) {
   const { pj } = exigirParametros(parametros);
   const rendaCentavos = lerCentavos(faturamentoMensal, "Faturamento do mês de apuração");
   if (rendaCentavos <= 0 || rendaCentavos > Math.round(parametros.limiteRendaMensal * 100)) {
@@ -91,7 +91,7 @@ export function calcularFatorR({ faturamentoMensal, historico }, parametros) {
  * Cenário hipotético: repete receita e folha mensais por 12 meses.
  * Não substitui o histórico real nem as regras de início de atividade.
  */
-export function preverFatorR({ faturamentoMensal, folhaMensal }, parametros) {
+function preverFatorR({ faturamentoMensal, folhaMensal }, parametros) {
   const { pj } = exigirParametros(parametros);
   const rendaCentavos = lerCentavos(faturamentoMensal, "Faturamento mensal previsto");
   if (rendaCentavos <= 0 || rendaCentavos > Math.round(parametros.limiteRendaMensal * 100)) {
@@ -113,3 +113,5 @@ export function preverFatorR({ faturamentoMensal, folhaMensal }, parametros) {
     folhaMensalReferencia: Number((BigInt(rendaCentavos) * BigInt(Math.round(pj.fatorR.limite * ESCALA_ALIQUOTA)) + BigInt(ESCALA_ALIQUOTA) - 1n) / BigInt(ESCALA_ALIQUOTA)) / 100,
   };
 }
+
+module.exports = { calcularFatorR, preverFatorR };

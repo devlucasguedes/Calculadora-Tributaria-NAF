@@ -1,3 +1,5 @@
+import CondicoesSimulacao from '../components/CondicoesSimulacao';
+import MemoriaCompleta from '../components/MemoriaCompleta';
 import { useState, useEffect } from "react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -8,10 +10,15 @@ import EstadoConsulta from "../components/EstadoConsulta";
 import useParametros from "../hooks/useParametros";
 import AnoTributario from "../components/AnoTributario";
 import { formatarMemoria, moeda } from "../utils/memoriaCalculo";
+import FolhaMensal from "../components/FolhaMensal";
 
 function CalculoPF() {
   const [renda, setRenda] = useState("");
+  const [proLabore, setProLabore] = useState('');
+  const [cumpreObrigacoes, setCumpreObrigacoes] = useState(true);
   const [custos, setCustos] = useState("");
+  const [folhaMensal, setFolhaMensal] = useState('');
+  const [calculando, setCalculando] = useState(false);
   const [resultado, setResultado] = useState(null);
   const [erro, setErro] = useState("");
   const [isVisible, setIsVisible] = useState(false);
@@ -25,7 +32,7 @@ function CalculoPF() {
   const parametros = useParametros();
   const { profissao, setProfissao, profissoes } = catalogo;
 
-  useEffect(() => { setResultado(null); }, [parametros.ano]);
+  useEffect(() => { setResultado(null); }, [parametros.ano, profissao, renda, custos, folhaMensal, proLabore, cumpreObrigacoes]);
 
   const token = localStorage.getItem("token");
   const navigate = useNavigate();
@@ -55,7 +62,7 @@ function CalculoPF() {
   };
 
   const calcularIRPF = async () => {
-    if ((catalogo.indisponivel || parametros.indisponivel)) return;
+    if (calculando || catalogo.indisponivel || parametros.indisponivel) return;
     const rendaNum = parseFloat(renda);
     const custosNum = parseFloat(custos);
     if (isNaN(rendaNum) || isNaN(custosNum)) {
@@ -63,16 +70,19 @@ function CalculoPF() {
       return;
     }
 
+    setCalculando(true);
     try {
-      const response = await api.post("/calculos", {
-        tipoProfissao: profissao,
+      const response = await api.post("/api/simulacoes", {
+        profissao,
         ano: Number(parametros.ano),
-        faturamento: rendaNum,
-        custos: custosNum
+        rendaMensal: renda,
+        custosMensais: custos,
+        proLabore: proLabore === '' ? undefined : proLabore, cumpreObrigacoesAcessorias: cumpreObrigacoes,
+        folhaPagamento: folhaMensal === '' ? undefined : folhaMensal,
       });
 
       const memoria = formatarMemoria(response.data.memoria);
-      setResultado({ ...memoria.pf, ano: memoria.ano });
+      setResultado({ ...memoria.pf, ano: memoria.ano, memoriaCompleta: response.data.memoria });
 
       setMostrarEmail(false);
       setMensagemEnvio("");
@@ -81,6 +91,8 @@ function CalculoPF() {
       console.error("Erro ao salvar cálculo PF:", error);
       const msg = error.response?.data?.error || "Erro ao processar cálculo no servidor.";
       setResultado(msg);
+    } finally {
+      setCalculando(false);
     }
   };
 
@@ -104,10 +116,12 @@ function CalculoPF() {
 
           <div className="space-y-4">
             <EstadoConsulta {...catalogo} assunto="profissões" />
-            <AnoTributario consulta={parametros} />
+            <AnoTributario consulta={parametros} disabled={calculando} />
+            <CondicoesSimulacao proLabore={proLabore} setProLabore={setProLabore} cumpreObrigacoes={cumpreObrigacoes} setCumpreObrigacoes={setCumpreObrigacoes} disabled={calculando} />
+            <FolhaMensal value={folhaMensal} onChange={setFolhaMensal} obrigatoria={catalogo.profissaoSelecionada?.utilizaFatorR} disabled={calculando} />
             <div className={`transition-all duration-700 ease-out delay-500 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}>
               <label htmlFor="profissao" className="block mb-1 text-sm font-medium text-naf-blue">Profissão</label>
-              <select disabled={(catalogo.indisponivel || parametros.indisponivel)} id="profissao" value={profissao} onChange={(e) => setProfissao(e.target.value)} className="w-full border border-naf-gray px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-red focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out">
+              <select disabled={calculando || catalogo.indisponivel || parametros.indisponivel} id="profissao" value={profissao} onChange={(e) => setProfissao(e.target.value)} className="w-full border border-naf-gray px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-red focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out">
                 {profissoes.map(({ codigo, nome }) => <option key={codigo} value={codigo}>{nome}</option>)}
               </select>
             </div>
@@ -135,7 +149,7 @@ function CalculoPF() {
                   </div>
                 )}
               </div>
-              <input id="renda" type="number" value={renda} onChange={handleRendaChange} max={parametros.dados?.limiteRendaMensal} placeholder="Ex: 3000" className="w-full border border-naf-gray px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-red focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out hover:shadow-sm" />
+              <input disabled={calculando} id="renda" type="number" value={renda} onChange={handleRendaChange} max={parametros.dados?.limiteRendaMensal} placeholder="Ex: 3000" className="w-full border border-naf-gray px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-red focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out hover:shadow-sm" />
               <div aria-live="polite" className="h-4">
                 {erro && <p className="text-naf-red text-xs mt-1 font-medium">{erro}</p>}
               </div>
@@ -164,11 +178,11 @@ function CalculoPF() {
                   </div>
                 )}
               </div>
-              <input id="custos" type="number" value={custos} onChange={(e) => setCustos(e.target.value)} placeholder="Ex: 750" className="w-full border border-naf-gray px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-red focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out hover:shadow-sm" />
+              <input disabled={calculando} id="custos" type="number" value={custos} onChange={(e) => setCustos(e.target.value)} placeholder="Ex: 750" className="w-full border border-naf-gray px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-red focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out hover:shadow-sm" />
             </div>
 
             <div className={`transition-all duration-700 ease-out delay-1000 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}>
-              <button disabled={(catalogo.indisponivel || parametros.indisponivel)} onClick={calcularIRPF} className="w-full bg-naf-blue text-white font-bold py-3 rounded-xl hover:bg-[#0c1825] focus:outline-none focus:ring-2 focus:ring-naf-red focus:ring-offset-2 hover:scale-105 transition-all duration-300 ease-out shadow-md cursor-pointer">
+              <button disabled={calculando || catalogo.indisponivel || parametros.indisponivel} onClick={calcularIRPF} className="w-full bg-naf-blue text-white font-bold py-3 rounded-xl hover:bg-[#0c1825] focus:outline-none focus:ring-2 focus:ring-naf-red focus:ring-offset-2 hover:scale-105 transition-all duration-300 ease-out shadow-md cursor-pointer">
                 Calcular
               </button>
             </div>
@@ -192,6 +206,7 @@ function CalculoPF() {
                         IR a pagar: R$ {resultado.imposto.toFixed(2)}
                       </p>
 
+                      <MemoriaCompleta memoria={resultado.memoriaCompleta} />
                       <div className="mt-5 pt-3 border-t border-naf-gray/30">
                         <p className="text-sm font-medium text-naf-blue mb-3 text-center">Deseja enviar esta simulação por e-mail?</p>
                         <div className="flex gap-3 justify-center">
@@ -202,7 +217,7 @@ function CalculoPF() {
                         {mostrarEmail && (
                           <div className="mt-4 space-y-3">
                             <label htmlFor="email" className="sr-only">Digite o seu e-mail</label>
-                            <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Digite o seu e-mail" className="w-full border border-naf-gray px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-red focus:border-transparent outline-none text-sm" />
+                            <input disabled={calculando} id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Digite o seu e-mail" className="w-full border border-naf-gray px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-red focus:border-transparent outline-none text-sm" />
                             <button onClick={enviarEmail} className="w-full bg-naf-red text-white py-2 rounded-xl hover:bg-[#a62b18] focus:outline-none focus:ring-2 focus:ring-naf-red focus:ring-offset-2 transition text-sm font-bold shadow-sm cursor-pointer">Enviar resultados</button>
                           </div>
                         )}

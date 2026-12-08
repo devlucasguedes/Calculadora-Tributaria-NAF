@@ -144,7 +144,7 @@ return (
             <div>
               <h3 className="text-lg font-bold text-naf-red mb-3">Pessoa Física (PF)</h3>
               <p className="text-sm text-gray-700 mb-4">
-                A tributação da PF utiliza a tabela progressiva do ano informado. O sistema aplica a dedução mais favorável entre custos mensais e desconto simplificado e considera a redução mensal cadastrada para esse ano.
+                A tributação da PF utiliza a tabela progressiva do ano informado. O sistema aplica a dedução mais favorável entre INSS mais custos dedutíveis e desconto simplificado e considera a redução mensal cadastrada para esse ano.
               </p>
               
               <div className="overflow-x-auto rounded-xl border border-naf-gray/30">
@@ -189,7 +189,7 @@ return (
                 </li>
                 <li className="flex items-start gap-2">
                   <svg className="w-5 h-5 text-naf-blue mt-0.5 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                  <span><strong>INSS e pró-labore:</strong> O simulador específico de Fator R mostra somente o Simples. {parametros.dados && `No comparativo e na PJ sem Fator R, o INSS estimado é ${percentual(parametros.dados.pj.aliquotaInss)} sobre pró-labore de ${percentual(parametros.dados.pj.percentualProLabore)} da renda, com piso de ${moeda(parametros.dados.pj.salarioMinimo)}.`}</span>
+                  <span><strong>INSS e pró-labore:</strong> O resultado detalha INSS da PF, INSS e IRPF do pró-labore e, no Anexo IV, CPP fora do DAS. A memória informa os limites previdenciários e o tratamento de CBS/IBS do ano.</span>
                 </li>
                 <li className="text-xs text-gray-600 border-t border-naf-gray/20 pt-3">
                   Você pode fazer uma previsão com valores mensais constantes ou informar o histórico real completo, respeitando os limites do ano selecionado. A previsão é hipotética e não determina o enquadramento real. A simulação não contempla início de atividade, retenções ou receitas segregadas.{" "}

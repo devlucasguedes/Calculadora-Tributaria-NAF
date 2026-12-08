@@ -7,7 +7,7 @@ export const gruposFaq = [
       {
         id: "profissoes",
         pergunta: "Quais profissões posso simular?",
-        resposta: "O comparativo entre Pessoa Física (PF) e Pessoa Jurídica (PJ) está disponível para psicólogos, arquitetos e advogados. Médicos e dentistas podem usar Cálculo PF e o simulador de Fator R em Cálculo PJ. O comparativo estima o pró-labore e usa receita mensal constante; o histórico real de Fator R fica em Cálculo PJ.",
+        resposta: "As profissões disponíveis são carregadas do catálogo. PF, PJ e Comparativo usam a profissão escolhida para aplicar as regras no servidor. O comparativo usa receita mensal constante e a folha informada quando há Fator R; o histórico real fica em Cálculo PJ.",
       },
       {
         id: "acesso",
@@ -22,7 +22,7 @@ export const gruposFaq = [
       {
         id: "tributos",
         pergunta: "Quais tributos aparecem no comparativo?",
-        resposta: "O comparativo estima o IRPF a partir da renda e dos custos dedutíveis informados. Para PJ, estima o Simples Nacional e o INSS sobre o pró-labore, conforme as hipóteses do simulador para a profissão escolhida. O resultado de Fator R, na tela separada de Cálculo PJ, mostra somente o Simples Nacional e não inclui INSS nem eventual IRPF do pró-labore.",
+        resposta: "Para PF, o comparativo considera INSS, IRPF com redutor e CBS/IBS conforme a condição de dispensa. Para PJ, considera Simples, INSS e IRPF do pró-labore e CPP do titular no Anexo IV. A memória diferencia valores apurados, dispensados e devidos de CBS/IBS e mostra a renda líquida de cada cenário.",
       },
       {
         id: "ponto-equilibrio",
@@ -57,7 +57,7 @@ export const gruposFaq = [
       {
         id: "limites-fator-r",
         pergunta: "Quais são os limites da simulação de Fator R?",
-        resposta: "O faturamento mensal e a receita acumulada devem ser positivos e respeitar os limites mostrados na tela para o ano selecionado. A ferramenta não contempla início de atividade, retenções nem receitas segregadas. O valor exibido é uma estimativa do Simples Nacional; INSS e eventual IRPF do pró-labore não estão incluídos.",
+        resposta: "O faturamento mensal e a receita acumulada devem ser positivos e respeitar os limites mostrados na tela para o ano selecionado. A ferramenta não contempla início de atividade, retenções nem receitas segregadas. O Simples é apresentado separadamente; a memória completa mostra os demais tributos e encargos considerados no total.",
       },
     ],
   },
@@ -73,7 +73,7 @@ export const gruposFaq = [
       {
         id: "dados-salvos",
         pergunta: "Minhas simulações ficam salvas?",
-        resposta: "Sim. As simulações concluídas pelo servidor em Cálculo PF, Comparativo e Cálculo PJ para profissões sem Fator R ficam vinculadas à sua conta e aparecem em Histórico, inclusive após uma nova visita. A exceção é o Fator R das profissões sujeitas ao Fator R: tanto a previsão mensal quanto o histórico de 12 meses são calculados no navegador e não são salvos na lista de simulações.",
+        resposta: "Sim. As simulações concluídas em PF, PJ e Comparativo, incluindo os dois modos de Fator R, são calculadas no servidor e salvas na sua conta. Em Histórico, você pode consultar os detalhes e a memória original ou excluir uma simulação após confirmar.",
       },
       {
         id: "csv",
