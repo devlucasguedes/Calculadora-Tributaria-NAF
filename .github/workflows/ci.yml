@@ -36,9 +36,12 @@ jobs:
     - name: Install frontend dependencies
       working-directory: frontend
       run: npm ci
-    - name: Test frontend
+    - name: Test frontend regressions
       working-directory: frontend
-      run: npm test
+      run: npm run test:regression
+    - name: Test UI (React Testing Library)
+      working-directory: frontend
+      run: npm run test:ui
     - name: Lint frontend
       working-directory: frontend
       run: npm run lint

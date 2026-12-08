@@ -9,6 +9,35 @@ Esta pasta contém a interface gráfica de usuário (Single Page Application) da
 * **Comunicação:** Axios configurado com *interceptors* para injeção automática do Bearer Token JWT no cabeçalho das requisições.
 * **Exportação:** jsPDF para relatórios de estimativa com texto selecionável e gráficos vetoriais.
 
+## Testes de interface com React Testing Library
+
+A suíte `tests/interface.test.jsx` contém **8 testes** executados com Vitest, React Testing Library, `user-event` e os matchers de `jest-dom`:
+
+| Teste | Comportamento verificado |
+| --- | --- |
+| Login vazio | Exibe os campos obrigatórios e não envia credenciais. |
+| Login válido | Envia email/senha, salva a sessão e navega para `/Home`. |
+| Cadastro | Recusa senhas diferentes antes de criar a conta. |
+| Comparativo | Envia os dados preenchidos e exibe os valores e a memória recebidos da API. |
+| Falha nos parâmetros | Bloqueia o cálculo, exibe o erro e permite tentar novamente. |
+| Histórico vazio | Desabilita a exportação e oferece acesso ao primeiro cálculo. |
+| Exclusão no histórico | Abre os detalhes, exige confirmação e remove o registro da tela após o sucesso da API. |
+| Saída da conta | Limpa a sessão e navega para a página pública. |
+
+Na raiz do repositório, com Node.js 26 (a versão usada no CI):
+
+```bash
+cd frontend
+npm ci
+npm run test:ui
+```
+
+Os testes renderizam as páginas e componentes reais em um DOM simulado pelo jsdom. Os hooks e o React Router também são reais; somente as respostas do módulo `services/api` são simuladas. Não é necessário iniciar Vite, backend, Docker ou banco de dados. Os testes interagem com os campos e botões pelos seus rótulos e nomes acessíveis.
+
+`tests/fixtures/simulacao.json` contém uma resposta fixa de simulação de 2026 para verificar a apresentação dos dados. Os testes não importam nem executam as regras tributárias do backend. A suíte não verifica o layout em um navegador real nem a comunicação com a API em execução.
+
+`npm test` executa os testes de regressão existentes e os 8 testes de interface. Para rodar apenas as regressões de serviços, CSV e PDF, use `npm run test:regression`. O GitHub Actions executa as duas suítes em etapas separadas, além de lint e build.
+
 ## 📄 Fluxos e Telas Conectadas à API
 * **Acesso e Sessão:** Formulários reais e validados de **Login** e **Cadastro**, armazenando o token no `localStorage`.
 * **Painel Interno:** Home integrada protegendo o acesso às calculadoras.
