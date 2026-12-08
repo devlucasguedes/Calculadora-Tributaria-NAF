@@ -27,6 +27,38 @@ curl -i http://localhost:3000/health
 
 Substitua `3000` pela porta configurada no seu ambiente, se necessário.
 
+## Testes automatizados com Jest e Supertest
+
+A suíte `tests/endpoints.test.js` contém **31 testes HTTP com Jest e Supertest**, cobrindo:
+
+| Grupo | Cenários |
+| --- | --- |
+| Saúde e CORS | `GET /health` e preflight do frontend com JSON e autenticação. |
+| Catálogo | Profissões e Fator R, parâmetros por ano, ano inválido/inexistente e indisponibilidade do banco. |
+| Autenticação | Cadastro com hash BCrypt, login, perfil, senha incorreta, rotas protegidas e conta removida. |
+| Simulação | Cálculo e memória reais, resultados forjados pelo cliente, campos inválidos, JSON malformado, corpo excessivo e falha de persistência. |
+| Histórico | Listagem, detalhe e exclusão; isolamento entre usuários; ID inválido; preservação da memória original. |
+
+Na raiz do repositório:
+
+```bash
+cd backend
+npm ci
+npm run test:api
+```
+
+Não é necessário iniciar o backend, Docker ou PostgreSQL, nem configurar `.env`. O Supertest usa a aplicação Express exportada por `src/app.js` e abre portas temporárias durante os testes. Rotas, controladores, serviços, BCrypt e JWT são reais; somente o módulo Prisma é substituído por mocks, reiniciados antes de cada teste. Assim, a suíte valida o contrato HTTP e a integração das camadas da aplicação, mas não verifica migrações nem persistência em um PostgreSQL real.
+
+`src/server.js` continua responsável por iniciar o servidor na porta `BACKEND_PORT` (ou `3000`). Os testes importam `src/app.js` sem iniciar esse servidor fixo.
+
+Para executar também os 87 testes de regressão já existentes:
+
+```bash
+npm test
+```
+
+`npm run test:regression` executa apenas a suíte anterior, baseada em `node:test`. O GitHub Actions executa as duas suítes em etapas separadas a cada PR para `main` e nos pushes para `main` e `dev`.
+
 ## Projeção do ponto de equilíbrio
 
 `POST /calculos` mantém a resposta `calculo` e acrescenta `pontoEquilibrio`, com amostras das curvas, raízes estimadas, faixas favoráveis à PJ e parâmetros da simulação. Apenas o cálculo solicitado é persistido; as amostras do gráfico não geram registros no banco.

@@ -5,7 +5,9 @@
   "main": "src/server.js",
   "scripts": {
     "start": "nodemon -L src/server.js",
-    "test": "node --test src/services/*.test.js src/middlewares/*.test.js src/routes/*.test.js"
+    "test": "npm run test:regression && npm run test:api",
+    "test:regression": "node --test src/services/*.test.js src/middlewares/*.test.js src/routes/*.test.js",
+    "test:api": "jest --runInBand"
   },
   "dependencies": {
     "@prisma/client": "^5.11.0",
@@ -15,7 +17,9 @@
     "jsonwebtoken": "^9.0.2"
   },
   "devDependencies": {
+    "jest": "^30.5.2",
     "nodemon": "^3.1.0",
-    "prisma": "^5.11.0"
+    "prisma": "^5.11.0",
+    "supertest": "^7.3.2"
   }
 }
