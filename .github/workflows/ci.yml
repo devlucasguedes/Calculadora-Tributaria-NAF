@@ -24,6 +24,9 @@ jobs:
     - name: Test API (Jest + Supertest)
       working-directory: backend
       run: npm run test:api
+    - name: Validate OpenAPI and Swagger UI
+      working-directory: backend
+      run: npm run docs:validate
 
   build-frontend:
     runs-on: ubuntu-latest

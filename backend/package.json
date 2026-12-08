@@ -7,16 +7,19 @@
     "start": "nodemon -L src/server.js",
     "test": "npm run test:regression && npm run test:api",
     "test:regression": "node --test src/services/*.test.js src/middlewares/*.test.js src/routes/*.test.js",
-    "test:api": "jest --runInBand"
+    "test:api": "jest --runInBand",
+    "docs:validate": "node scripts/validate-openapi.js"
   },
   "dependencies": {
     "@prisma/client": "^5.11.0",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "express": "^4.19.2",
-    "jsonwebtoken": "^9.0.2"
+    "jsonwebtoken": "^9.0.2",
+    "swagger-ui-express": "^5.0.1"
   },
   "devDependencies": {
+    "@apidevtools/swagger-parser": "^13.1.0",
     "jest": "^30.5.2",
     "nodemon": "^3.1.0",
     "prisma": "^5.11.0",
