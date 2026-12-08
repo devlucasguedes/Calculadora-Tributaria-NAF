@@ -1,0 +1,192 @@
+{
+  "limiteRendaMensal": 15000,
+  "pf": {
+    "descontoSimplificadoMensal": 607.2,
+    "deducaoDependente": 189.59,
+    "faixas": [
+      {
+        "ate": 2428.8,
+        "aliquota": 0,
+        "parcelaDeduzir": 0
+      },
+      {
+        "ate": 2826.65,
+        "aliquota": 0.075,
+        "parcelaDeduzir": 182.16
+      },
+      {
+        "ate": 3751.05,
+        "aliquota": 0.15,
+        "parcelaDeduzir": 394.16
+      },
+      {
+        "ate": 4664.68,
+        "aliquota": 0.225,
+        "parcelaDeduzir": 675.49
+      },
+      {
+        "ate": null,
+        "aliquota": 0.275,
+        "parcelaDeduzir": 908.73
+      }
+    ],
+    "reducaoMensal": {
+      "isencaoAte": 5000,
+      "reducaoMaxima": 312.89,
+      "parcialAte": 7350,
+      "parcela": 978.62,
+      "coeficiente": 0.133145
+    }
+  },
+  "pj": {
+    "salarioMinimo": 1621,
+    "aliquotaInss": 0.11,
+    "percentualProLabore": 0.28,
+    "mesesHistorico": 12,
+    "limiteReceita12Meses": 3600000,
+    "fatorR": {
+      "limite": 0.28,
+      "folhaZero": 0.01
+    },
+    "anexos": {
+      "III": [
+        {
+          "ate": 180000,
+          "aliquota": 0.06,
+          "parcelaDeduzir": 0
+        },
+        {
+          "ate": 360000,
+          "aliquota": 0.112,
+          "parcelaDeduzir": 9360
+        },
+        {
+          "ate": 720000,
+          "aliquota": 0.135,
+          "parcelaDeduzir": 17640
+        },
+        {
+          "ate": 1800000,
+          "aliquota": 0.16,
+          "parcelaDeduzir": 35640
+        },
+        {
+          "ate": 3600000,
+          "aliquota": 0.21,
+          "parcelaDeduzir": 125640
+        },
+        {
+          "ate": 4800000,
+          "aliquota": 0.33,
+          "parcelaDeduzir": 648000
+        }
+      ],
+      "IV": [
+        {
+          "ate": 180000,
+          "aliquota": 0.045,
+          "parcelaDeduzir": 0
+        },
+        {
+          "ate": 360000,
+          "aliquota": 0.09,
+          "parcelaDeduzir": 8100
+        },
+        {
+          "ate": 720000,
+          "aliquota": 0.102,
+          "parcelaDeduzir": 12420
+        },
+        {
+          "ate": 1800000,
+          "aliquota": 0.14,
+          "parcelaDeduzir": 39780
+        },
+        {
+          "ate": 3600000,
+          "aliquota": 0.22,
+          "parcelaDeduzir": 183780
+        },
+        {
+          "ate": 4800000,
+          "aliquota": 0.33,
+          "parcelaDeduzir": 828000
+        }
+      ],
+      "V": [
+        {
+          "ate": 180000,
+          "aliquota": 0.155,
+          "parcelaDeduzir": 0
+        },
+        {
+          "ate": 360000,
+          "aliquota": 0.18,
+          "parcelaDeduzir": 4500
+        },
+        {
+          "ate": 720000,
+          "aliquota": 0.195,
+          "parcelaDeduzir": 9900
+        },
+        {
+          "ate": 1800000,
+          "aliquota": 0.205,
+          "parcelaDeduzir": 17100
+        },
+        {
+          "ate": 3600000,
+          "aliquota": 0.23,
+          "parcelaDeduzir": 62100
+        },
+        {
+          "ate": 4800000,
+          "aliquota": 0.305,
+          "parcelaDeduzir": 540000
+        }
+      ]
+    }
+  },
+  "fontes": [
+    "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026",
+    "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/exemplos-de-aplicacao-da-lei-15-270-2025",
+    "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm",
+    "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/D12797.htm",
+    "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm",
+    "https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal",
+    "https://normas.receita.fazenda.gov.br/sijut2consulta/anexoOutros.action?idArquivoBinario=61499",
+    "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2025/dezembro/comunicado-conjunto/"
+  ],
+  "observacoes": [
+    "Cenário de profissional autônomo atendendo pessoas físicas, sem outros vínculos, dependentes ou deduções; custos informados são despesas dedutíveis de Livro Caixa.",
+    "PJ optante pelo Simples Nacional; pró-labore separado da folha do Fator R. No Anexo IV, calcula CPP sobre o pró-labore do titular, sem empregados.",
+    "CBS/IBS de 2026: aplica reduções profissionais e a condição de dispensa informada; Simples Nacional não sofre incidência das alíquotas de teste.",
+    "Projeção de receita constante para enquadramento anual de PF; não calcula ISS municipal de autônomo, créditos de CBS/IBS, retenções de terceiros, início de atividade ou tributação anual de altas rendas."
+  ],
+  "ano": 2026,
+  "previdencia": {
+    "piso": 1621,
+    "teto": 8475.55,
+    "aliquotaAutonomo": 0.2,
+    "aliquotaComplemento": 0.2,
+    "aliquotaPatronalAnexoIV": 0.2
+  },
+  "consumo": {
+    "ano": 2026,
+    "cbs": 0.009,
+    "ibs": 0.001,
+    "naoIncideSimples": true,
+    "dispensaObrigacoesCumpridas": true,
+    "limiteNanoempreendedorAnual": 40500,
+    "mesesAno": 12,
+    "reducaoPadrao": 0,
+    "reducoesPorProfissao": {
+      "psicologo": 0.6,
+      "medico": 0.6,
+      "dentista": 0.6,
+      "arquiteto": 0.3,
+      "advogado": 0.3
+    }
+  },
+  "atualizadoEm": "2026-12-07T09:00:00.000Z"
+}

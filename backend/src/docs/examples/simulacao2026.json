@@ -1,0 +1,385 @@
+{
+  "simulacao": {
+    "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    "createdAt": "2026-12-07T12:00:00.000Z",
+    "tipoProfissao": "psicologo",
+    "ano": 2026,
+    "faturamento": 10000,
+    "custos": 1000,
+    "impostoPF": 2795.22,
+    "impostoPJ": 908,
+    "melhorOpcao": "Pessoa Jurídica (PJ)",
+    "economiaMensal": 1887.22,
+    "memoria": {
+      "versao": 2,
+      "ano": 2026,
+      "comparativo": {
+        "equivalente": false,
+        "economiaMensal": 1887.22,
+        "melhorOpcao": "Pessoa Jurídica (PJ)",
+        "rendaLiquidaPF": 6204.78,
+        "rendaLiquidaPJ": 8092,
+        "siglaVencedora": "PJ"
+      },
+      "pf": {
+        "base": 7304.89,
+        "aliquota": 0.275,
+        "parcelaDedutivel": 908.73,
+        "deducaoAplicada": 2695.1099999999997,
+        "impostoTabela": 1100.1147500000002,
+        "reducao": 0,
+        "imposto": 1100.11,
+        "saldoAntesReducao": 1100.1147500000002,
+        "inss": 1695.11,
+        "baseInss": 8475.55,
+        "aliquotaInss": 0.2,
+        "total": 2795.22,
+        "rendaLiquida": 6204.78,
+        "consumo": {
+          "regime": "PF",
+          "receitaAnualProjetada": 120000,
+          "reducaoAliquota": 0.6,
+          "cumpreObrigacoesAcessorias": true,
+          "hipoteseReducao": "As reduções presumem serviço típico da profissão elegível à classificação legal e profissional habilitado. Outros serviços exigem enquadramento próprio.",
+          "situacao": "dispensado",
+          "motivo": "Recolhimento dispensado em 2026, considerando obrigações acessórias cumpridas ou ainda não exigíveis (LC 214/2025, art. 348, § 1º).",
+          "cbs": {
+            "aliquotaTransicao": 0.009,
+            "aliquotaAplicada": 0.0036,
+            "base": 10000,
+            "valorApurado": 36,
+            "valorDispensado": 36,
+            "valorDevido": 0
+          },
+          "ibs": {
+            "aliquotaTransicao": 0.001,
+            "aliquotaAplicada": 0.0004,
+            "base": 10000,
+            "valorApurado": 4,
+            "valorDispensado": 4,
+            "valorDevido": 0
+          },
+          "total": 0
+        }
+      },
+      "pj": {
+        "simples": 600,
+        "aliquota": 0.06,
+        "aliquotaNominal": 0.06,
+        "parcelaDeduzir": 0,
+        "salarioBase": 2800,
+        "baseInss": 2800,
+        "inss": 308,
+        "complementoInss": 0,
+        "baseComplementoInss": 0,
+        "aliquotaComplementoInss": 0.2,
+        "aliquotaInss": 0.11,
+        "irProLabore": {
+          "base": 2192.8,
+          "aliquota": 0,
+          "parcelaDedutivel": 0,
+          "deducaoAplicada": 607.2,
+          "impostoTabela": 0,
+          "reducao": 0,
+          "imposto": 0,
+          "saldoAntesReducao": -312.89
+        },
+        "irrfProLabore": 0,
+        "cpp": 0,
+        "aliquotaCpp": 0,
+        "total": 908,
+        "rendaLiquida": 8092,
+        "consumo": {
+          "regime": "PJ",
+          "receitaAnualProjetada": 120000,
+          "reducaoAliquota": 0.6,
+          "cumpreObrigacoesAcessorias": true,
+          "hipoteseReducao": "As reduções presumem serviço típico da profissão elegível à classificação legal e profissional habilitado. Outros serviços exigem enquadramento próprio.",
+          "situacao": "nao_incidente",
+          "motivo": "Não incidência das alíquotas de teste no Simples Nacional (LC 214/2025, art. 348, III, c).",
+          "cbs": {
+            "aliquotaTransicao": 0.009,
+            "aliquotaAplicada": 0,
+            "base": 10000,
+            "valorApurado": 0,
+            "valorDispensado": 0,
+            "valorDevido": 0
+          },
+          "ibs": {
+            "aliquotaTransicao": 0.001,
+            "aliquotaAplicada": 0,
+            "base": 10000,
+            "valorApurado": 0,
+            "valorDispensado": 0,
+            "valorDevido": 0
+          },
+          "total": 0
+        },
+        "proLaboreInformado": true,
+        "percentualProLabore": 0.28,
+        "salarioMinimo": 1621,
+        "tetoInss": 8475.55,
+        "anexo": "III",
+        "receita12Meses": 120000
+      },
+      "fatorR": {
+        "ano": 2026,
+        "limiteFatorR": 0.28,
+        "mesesHistorico": 12,
+        "receita12Meses": 120000,
+        "folha12Meses": 33600,
+        "fatorR": 0.28,
+        "anexo": "III",
+        "faixa": 1,
+        "aliquotaNominal": 0.06,
+        "aliquotaEfetiva": 0.06,
+        "parcelaDeduzir": 0,
+        "simples": 600,
+        "folhaZerada": false,
+        "modo": "previsao",
+        "faturamentoMensal": 10000,
+        "folhaMensal": 2800,
+        "folhaMensalReferencia": 2800
+      },
+      "hipoteses": [
+        "Cenário de profissional autônomo atendendo pessoas físicas, sem outros vínculos, dependentes ou deduções; custos informados são despesas dedutíveis de Livro Caixa.",
+        "PJ optante pelo Simples Nacional; pró-labore separado da folha do Fator R. No Anexo IV, calcula CPP sobre o pró-labore do titular, sem empregados.",
+        "CBS/IBS de 2026: aplica reduções profissionais e a condição de dispensa informada; Simples Nacional não sofre incidência das alíquotas de teste.",
+        "Projeção de receita constante para enquadramento anual de PF; não calcula ISS municipal de autônomo, créditos de CBS/IBS, retenções de terceiros, início de atividade ou tributação anual de altas rendas."
+      ],
+      "fontes": [
+        "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026",
+        "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/exemplos-de-aplicacao-da-lei-15-270-2025",
+        "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm",
+        "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/D12797.htm",
+        "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm",
+        "https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal",
+        "https://normas.receita.fazenda.gov.br/sijut2consulta/anexoOutros.action?idArquivoBinario=61499",
+        "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2025/dezembro/comunicado-conjunto/"
+      ],
+      "entrada": {
+        "profissao": "psicologo",
+        "profissaoNome": "Psicólogo(a)",
+        "ano": 2026,
+        "rendaMensal": 10000,
+        "custosMensais": 1000,
+        "folhaPagamento": 2800,
+        "proLabore": 2800,
+        "cumpreObrigacoesAcessorias": true,
+        "modoFatorR": "previsao",
+        "historico": null
+      },
+      "parametrosAtualizadosEm": "2026-12-07T09:00:00.000Z"
+    }
+  },
+  "memoria": {
+    "versao": 2,
+    "ano": 2026,
+    "comparativo": {
+      "equivalente": false,
+      "economiaMensal": 1887.22,
+      "melhorOpcao": "Pessoa Jurídica (PJ)",
+      "rendaLiquidaPF": 6204.78,
+      "rendaLiquidaPJ": 8092,
+      "siglaVencedora": "PJ"
+    },
+    "pf": {
+      "base": 7304.89,
+      "aliquota": 0.275,
+      "parcelaDedutivel": 908.73,
+      "deducaoAplicada": 2695.1099999999997,
+      "impostoTabela": 1100.1147500000002,
+      "reducao": 0,
+      "imposto": 1100.11,
+      "saldoAntesReducao": 1100.1147500000002,
+      "inss": 1695.11,
+      "baseInss": 8475.55,
+      "aliquotaInss": 0.2,
+      "total": 2795.22,
+      "rendaLiquida": 6204.78,
+      "consumo": {
+        "regime": "PF",
+        "receitaAnualProjetada": 120000,
+        "reducaoAliquota": 0.6,
+        "cumpreObrigacoesAcessorias": true,
+        "hipoteseReducao": "As reduções presumem serviço típico da profissão elegível à classificação legal e profissional habilitado. Outros serviços exigem enquadramento próprio.",
+        "situacao": "dispensado",
+        "motivo": "Recolhimento dispensado em 2026, considerando obrigações acessórias cumpridas ou ainda não exigíveis (LC 214/2025, art. 348, § 1º).",
+        "cbs": {
+          "aliquotaTransicao": 0.009,
+          "aliquotaAplicada": 0.0036,
+          "base": 10000,
+          "valorApurado": 36,
+          "valorDispensado": 36,
+          "valorDevido": 0
+        },
+        "ibs": {
+          "aliquotaTransicao": 0.001,
+          "aliquotaAplicada": 0.0004,
+          "base": 10000,
+          "valorApurado": 4,
+          "valorDispensado": 4,
+          "valorDevido": 0
+        },
+        "total": 0
+      }
+    },
+    "pj": {
+      "simples": 600,
+      "aliquota": 0.06,
+      "aliquotaNominal": 0.06,
+      "parcelaDeduzir": 0,
+      "salarioBase": 2800,
+      "baseInss": 2800,
+      "inss": 308,
+      "complementoInss": 0,
+      "baseComplementoInss": 0,
+      "aliquotaComplementoInss": 0.2,
+      "aliquotaInss": 0.11,
+      "irProLabore": {
+        "base": 2192.8,
+        "aliquota": 0,
+        "parcelaDedutivel": 0,
+        "deducaoAplicada": 607.2,
+        "impostoTabela": 0,
+        "reducao": 0,
+        "imposto": 0,
+        "saldoAntesReducao": -312.89
+      },
+      "irrfProLabore": 0,
+      "cpp": 0,
+      "aliquotaCpp": 0,
+      "total": 908,
+      "rendaLiquida": 8092,
+      "consumo": {
+        "regime": "PJ",
+        "receitaAnualProjetada": 120000,
+        "reducaoAliquota": 0.6,
+        "cumpreObrigacoesAcessorias": true,
+        "hipoteseReducao": "As reduções presumem serviço típico da profissão elegível à classificação legal e profissional habilitado. Outros serviços exigem enquadramento próprio.",
+        "situacao": "nao_incidente",
+        "motivo": "Não incidência das alíquotas de teste no Simples Nacional (LC 214/2025, art. 348, III, c).",
+        "cbs": {
+          "aliquotaTransicao": 0.009,
+          "aliquotaAplicada": 0,
+          "base": 10000,
+          "valorApurado": 0,
+          "valorDispensado": 0,
+          "valorDevido": 0
+        },
+        "ibs": {
+          "aliquotaTransicao": 0.001,
+          "aliquotaAplicada": 0,
+          "base": 10000,
+          "valorApurado": 0,
+          "valorDispensado": 0,
+          "valorDevido": 0
+        },
+        "total": 0
+      },
+      "proLaboreInformado": true,
+      "percentualProLabore": 0.28,
+      "salarioMinimo": 1621,
+      "tetoInss": 8475.55,
+      "anexo": "III",
+      "receita12Meses": 120000
+    },
+    "fatorR": {
+      "ano": 2026,
+      "limiteFatorR": 0.28,
+      "mesesHistorico": 12,
+      "receita12Meses": 120000,
+      "folha12Meses": 33600,
+      "fatorR": 0.28,
+      "anexo": "III",
+      "faixa": 1,
+      "aliquotaNominal": 0.06,
+      "aliquotaEfetiva": 0.06,
+      "parcelaDeduzir": 0,
+      "simples": 600,
+      "folhaZerada": false,
+      "modo": "previsao",
+      "faturamentoMensal": 10000,
+      "folhaMensal": 2800,
+      "folhaMensalReferencia": 2800
+    },
+    "hipoteses": [
+      "Cenário de profissional autônomo atendendo pessoas físicas, sem outros vínculos, dependentes ou deduções; custos informados são despesas dedutíveis de Livro Caixa.",
+      "PJ optante pelo Simples Nacional; pró-labore separado da folha do Fator R. No Anexo IV, calcula CPP sobre o pró-labore do titular, sem empregados.",
+      "CBS/IBS de 2026: aplica reduções profissionais e a condição de dispensa informada; Simples Nacional não sofre incidência das alíquotas de teste.",
+      "Projeção de receita constante para enquadramento anual de PF; não calcula ISS municipal de autônomo, créditos de CBS/IBS, retenções de terceiros, início de atividade ou tributação anual de altas rendas."
+    ],
+    "fontes": [
+      "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026",
+      "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/exemplos-de-aplicacao-da-lei-15-270-2025",
+      "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp123.htm",
+      "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/D12797.htm",
+      "https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp214.htm",
+      "https://www.gov.br/inss/pt-br/direitos-e-deveres/inscricao-e-contribuicao/tabela-de-contribuicao-mensal",
+      "https://normas.receita.fazenda.gov.br/sijut2consulta/anexoOutros.action?idArquivoBinario=61499",
+      "https://www.gov.br/receitafederal/pt-br/assuntos/noticias/2025/dezembro/comunicado-conjunto/"
+    ],
+    "entrada": {
+      "profissao": "psicologo",
+      "profissaoNome": "Psicólogo(a)",
+      "ano": 2026,
+      "rendaMensal": 10000,
+      "custosMensais": 1000,
+      "folhaPagamento": 2800,
+      "proLabore": 2800,
+      "cumpreObrigacoesAcessorias": true,
+      "modoFatorR": "previsao",
+      "historico": null
+    },
+    "parametrosAtualizadosEm": "2026-12-07T09:00:00.000Z"
+  },
+  "pontoEquilibrio": {
+    "ano": 2026,
+    "rendaSimulada": 10000,
+    "custosFixos": 1000,
+    "profissao": "psicologo",
+    "folhaFixa": 2800,
+    "rendaMinima": 0,
+    "rendaMaxima": 15000,
+    "faixasPJ": [
+      {
+        "de": 0,
+        "ate": 270.00000000000136
+      },
+      {
+        "de": 2199.9999999999995,
+        "ate": 15000
+      }
+    ],
+    "pontosEquilibrio": [
+      270.00000000000136,
+      2199.9999999999995
+    ],
+    "pontos": [
+      {
+        "renda": 0,
+        "impostoPF": 0,
+        "impostoPJ": 308,
+        "economiaMensal": 308,
+        "melhorOpcao": "Pessoa Física (PF)",
+        "equivalente": false
+      },
+      {
+        "renda": 10000,
+        "impostoPF": 2795.22,
+        "impostoPJ": 908,
+        "economiaMensal": 1887.22,
+        "melhorOpcao": "Pessoa Jurídica (PJ)",
+        "equivalente": false
+      },
+      {
+        "renda": 15000,
+        "impostoPF": 4170.22,
+        "impostoPJ": 2633,
+        "economiaMensal": 1537.22,
+        "melhorOpcao": "Pessoa Jurídica (PJ)",
+        "equivalente": false
+      }
+    ]
+  }
+}

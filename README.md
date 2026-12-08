@@ -24,6 +24,12 @@ A forma recomendada e homologada de rodar o projeto completo (Frontend, Backend 
 
 _Nota: Para instruções de desenvolvimento isolado ou scripts específicos de cada serviço, consulte os arquivos README de suas respectivas pastas._
 
+## Documentação interativa da API
+
+Com o backend atualizado em execução, abra [Swagger UI](http://localhost:3000/docs) para consultar e testar os endpoints. O [contrato OpenAPI em JSON](http://localhost:3000/openapi.json) está disponível para importação. Se configurou outra porta para o backend, ajuste os links.
+
+Para usar as rotas protegidas, faça login em `POST /auth/login` e cole o token no botão **Authorize**. Consulte o [roteiro de apresentação e validação da documentação](backend/README.md#documentação-interativa-swaggeropenapi).
+
 ## Catálogo e parâmetros tributários
 
 O frontend consulta `GET /api/profissoes` e `GET /api/parametros?ano=2026`. Profissões e valores tributários são mantidos no PostgreSQL; o cadastro inicial de 2026 é aplicado uma única vez pelas migrações. PF, PJ e Comparativo permitem escolher o ano e bloqueiam cálculos quando não há parâmetros cadastrados. Consulte o [contrato da API, exemplos de atualização e limites do simulador](docs/catalogo-tributario.md).

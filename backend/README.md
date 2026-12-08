@@ -27,6 +27,42 @@ curl -i http://localhost:3000/health
 
 Substitua `3000` pela porta configurada no seu ambiente, se necessário.
 
+## Documentação interativa Swagger/OpenAPI
+
+Com o backend atualizado e em execução:
+
+- **Swagger UI:** [http://localhost:3000/docs](http://localhost:3000/docs).
+- **Contrato OpenAPI 3.0.3 em JSON:** [http://localhost:3000/openapi.json](http://localhost:3000/openapi.json), também importável em ferramentas compatíveis com OpenAPI.
+
+Substitua `3000` pela porta do backend. A interface e o contrato são públicos e não consultam o banco. Os assets do Swagger são servidos localmente pelo Express; o botão **Try it out** usa o mesmo servidor e porta da documentação, inclusive quando `BACKEND_PORT` é alterado. As chamadas aos endpoints que usam dados exigem PostgreSQL configurado e migrações aplicadas.
+
+### Usar na apresentação
+
+1. Abra **Disponibilidade → GET /health**, clique em **Try it out** e **Execute**: deve retornar `200` com `{"status":"ok"}`.
+2. Em **Autenticação**, use `POST /auth/register` para criar uma conta de demonstração e `POST /auth/login` para obter o JWT. Os campos de exemplo são fictícios e podem ser editados.
+3. Copie o campo `token` da resposta do login. Clique em **Authorize**, cole somente o token (sem `Bearer`) e confirme. O Swagger adiciona o cabeçalho `Authorization: Bearer ...` nas rotas protegidas; a autorização não é persistida após recarregar a página.
+4. Consulte `/api/profissoes` e `/api/parametros?ano=2026`. Crie uma simulação em `POST /api/simulacoes` usando um dos exemplos de previsão mensal, profissão sem Fator R ou histórico real.
+5. Use o `id` retornado para consultar ou excluir a simulação. `DELETE` retorna `204` sem corpo e a consulta posterior retorna `404`.
+
+**Execute envia requisições reais:** cadastro e criação gravam no banco, e a exclusão é permanente. O JWT vale por um dia; se expirar ou a conta for removida, faça login novamente.
+
+As 13 operações atuais estão documentadas com schemas, parâmetros, exemplos, autenticação e status HTTP. As rotas `/calculos` e `/calculos/historico` aparecem no grupo **Legado**, marcadas como obsoletas para novos clientes; o contrato antigo continua disponível. Valores e limites dos exemplos representam o cadastro inicial de 2026 e não substituem o banco. A resposta de exemplo da simulação abrevia os pontos do gráfico.
+
+### Manter e validar o contrato
+
+- `src/docs/openapi.js`: operações, segurança, respostas e exemplos de requisição.
+- `src/docs/schemas.js`: modelos de entrada e saída.
+- `src/docs/examples/`: exemplos fixos de parâmetros e simulação, usados somente na documentação.
+- `src/routes/documentacaoRoutes.js`: publicação do JSON e da interface.
+
+Após instalar as dependências do backend, execute:
+
+```bash
+npm run docs:validate
+```
+
+O comando valida a especificação e suas referências com Swagger Parser e verifica a publicação do JSON, HTML e assets da interface, sem depender do banco. O GitHub Actions executa essa validação além das suítes de testes existentes. Ao alterar o contrato dos endpoints, atualize operações, schemas e exemplos correspondentes.
+
 ## Testes automatizados com Jest e Supertest
 
 A suíte `tests/endpoints.test.js` contém **8 testes HTTP com Jest e Supertest**:

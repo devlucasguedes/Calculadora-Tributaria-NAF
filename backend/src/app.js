@@ -6,11 +6,13 @@ const healthRoutes = require('./routes/healthRoutes');
 const profissaoRoutes = require('./routes/profissaoRoutes');
 const parametroRoutes = require('./routes/parametroRoutes');
 const simulacaoRoutes = require('./routes/simulacaoRoutes');
+const documentacaoRoutes = require('./routes/documentacaoRoutes');
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
+app.use(documentacaoRoutes);
 
 app.use('/health', healthRoutes);
 app.use('/api/profissoes', profissaoRoutes);
