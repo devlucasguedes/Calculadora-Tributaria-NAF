@@ -18,9 +18,12 @@ jobs:
     - name: Install backend dependencies
       working-directory: backend
       run: npm ci
-    - name: Test backend
+    - name: Test backend regressions
       working-directory: backend
-      run: npm test
+      run: npm run test:regression
+    - name: Test API (Jest + Supertest)
+      working-directory: backend
+      run: npm run test:api
 
   build-frontend:
     runs-on: ubuntu-latest
