@@ -25,7 +25,7 @@ function ResultadoCalculo({
   if (!resultado) return null;
 
   return (
-    <div aria-live="polite" className={`bg-naf-subtle border border-naf-gray/20 rounded-xl shadow-inner mt-4 p-5 transition-all duration-700 ease-out delay-200 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0"}`}>
+    <div aria-live="polite" className={`bg-naf-subtle border border-naf-gray/20 rounded-xl shadow-inner mt-4 p-5 entrada-naf delay-200 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0"}`}>
       {typeof resultado === "string" ? (
         <p className="text-naf-accent font-medium">{resultado}</p>
       ) : (
@@ -236,10 +236,10 @@ export default function CalculoPJ() {
 
       <main className="flex-grow flex flex-col items-center justify-center p-4 sm:p-6">
         <div
-          className={`w-full max-w-md bg-naf-card rounded-3xl shadow-xl p-6 sm:p-8 border border-naf-gray/20 transition-all duration-700 ease-out delay-200 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}
+          className={`w-full max-w-md bg-naf-card rounded-3xl shadow-xl p-6 sm:p-8 border border-naf-gray/20 entrada-naf delay-200 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}
         >
           <h2
-            className={`text-2xl font-bold text-center mb-6 text-naf-ink transition-all duration-700 ease-out delay-300 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}
+            className={`text-2xl font-bold text-center mb-6 text-naf-ink entrada-naf delay-300 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}
           >
             Cálculo IR Pessoa Jurídica
           </h2>
@@ -254,7 +254,7 @@ export default function CalculoPJ() {
                 onChange={event => setCustosMensais(event.target.value)} className="w-full border border-naf-field px-4 py-2 rounded-xl" />
             </div>
             <div
-              className={`transition-all duration-700 ease-out delay-500 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
+              className={`entrada-naf delay-500 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
             >
               <label
                 htmlFor="profissao"
@@ -313,7 +313,7 @@ export default function CalculoPJ() {
             )}
 
             <div
-              className={`transition-all duration-700 ease-out delay-500 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
+              className={`entrada-naf delay-500 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
             >
               <div className="relative flex items-center gap-1 mb-1">
                 <label
@@ -415,7 +415,7 @@ export default function CalculoPJ() {
 
             {usaFatorR && modoFatorR === "historico" && (
               <div
-                className={`transition-all duration-700 ease-out delay-700 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}
+                className={`entrada-naf delay-700 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}
               >
                 <h3 className="text-sm font-bold text-naf-ink">
                   Histórico dos {parametros.dados?.pj.mesesHistorico} meses anteriores
@@ -491,7 +491,7 @@ export default function CalculoPJ() {
             )}
 
             <div
-              className={`transition-all duration-700 ease-out delay-1000 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
+              className={`entrada-naf delay-1000 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
             >
               <button
                 type="button"
@@ -523,7 +523,7 @@ export default function CalculoPJ() {
                   id="resultado-fator-r"
                   role="region"
                   aria-labelledby="titulo-resultado-fator-r"
-                  className={`bg-naf-subtle border border-naf-gray/20 rounded-xl shadow-inner mt-4 p-5 transition-all duration-500 ease-out ${isVisible ? "opacity-100" : "opacity-0"}`}
+                  className={`bg-naf-subtle border border-naf-gray/20 rounded-xl shadow-inner mt-4 p-5 transition-opacity duration-500 ease-out ${isVisible ? "opacity-100" : "opacity-0"}`}
                 >
                   <p className="text-sm text-naf-ink">Ano de referência: {resultadoFatorR.ano}</p>
                   <h3 id="titulo-resultado-fator-r" className="font-bold text-naf-ink mb-3">

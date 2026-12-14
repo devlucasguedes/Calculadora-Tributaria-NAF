@@ -68,7 +68,7 @@ export default function Historico() {
 
       <main className="flex-grow flex flex-col items-center py-10 px-4">
         {/* Cabeçalho */}
-        <div className={`text-center mb-8 transition-all duration-700 ease-out delay-200 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}>
+        <div className={`text-center mb-8 entrada-naf delay-200 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}>
           <h1 className="text-3xl font-bold text-naf-ink mb-2">Suas Simulações Salvas</h1>
           <p className="text-naf-muted font-medium max-w-xl mx-auto">
             Confira abaixo o histórico de todos os cálculos e comparativos tributários guardados em sua conta.
@@ -76,7 +76,7 @@ export default function Historico() {
         </div>
 
         {/* Listagem / Tabela */}
-        <div className={`w-full max-w-5xl bg-naf-card rounded-3xl shadow-xl border border-naf-line p-4 sm:p-6 md:p-8 transition-all duration-700 ease-out delay-400 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}>
+        <div className={`w-full max-w-5xl bg-naf-card rounded-3xl shadow-xl border border-naf-line p-4 sm:p-6 md:p-8 entrada-naf delay-400 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}>
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
             <p id="descricao-exportacao" className="text-sm text-naf-copy max-w-xl">
               Baixe as simulações deste histórico em CSV para abrir no Excel ou em outra planilha.

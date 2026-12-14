@@ -72,6 +72,15 @@
   }
 }
 
+/* A animação de entrada não deve atrasar as cores quando o tema muda. */
+@utility entrada-naf {
+  @apply duration-700 ease-out;
+  transition-property: opacity, translate, scale, box-shadow;
+  @media (prefers-reduced-motion: reduce) {
+    transition-property: none;
+  }
+}
+
 @layer components {
   .seletor-tema {
     @apply relative inline-flex h-10 w-18 shrink-0 cursor-pointer items-center justify-between rounded-full border border-slate-500 bg-slate-800 px-2.25 text-slate-300 shadow-sm;

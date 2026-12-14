@@ -49,25 +49,25 @@ export default function RecuperarSenha() {
     <div className="relative flex flex-col items-center justify-center min-h-screen bg-naf-page px-4 py-20">
       <div className="absolute right-4 top-4"><SeletorTema /></div>
       <h1
-        className={`text-3xl font-bold text-center mb-6 text-naf-ink transition-all duration-700 ease-out delay-100
+        className={`text-3xl font-bold text-center mb-6 text-naf-ink entrada-naf delay-100
           ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-10"}`}
       >
         CALCULADORA DE IMPOSTO DE RENDA
       </h1>
 
       <div
-        className={`w-full max-w-sm p-6 sm:p-8 bg-naf-card rounded-2xl shadow-xl border border-naf-gray/30 transition-all duration-700 ease-out
+        className={`w-full max-w-sm p-6 sm:p-8 bg-naf-card rounded-2xl shadow-xl border border-naf-gray/30 entrada-naf
           ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}
       >
         <h2
-          className={`text-2xl font-bold text-center mb-2 text-naf-ink transition-all duration-700 ease-out delay-200
+          className={`text-2xl font-bold text-center mb-2 text-naf-ink entrada-naf delay-200
             ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}
         >
           Recuperar Senha
         </h2>
 
         <p
-          className={`text-center text-sm text-naf-copy mb-6 transition-all duration-700 ease-out delay-300
+          className={`text-center text-sm text-naf-copy mb-6 entrada-naf delay-300
             ${isVisible ? "opacity-100" : "opacity-0"}`}
         >
           Informe seu email e enviaremos as instruções para redefinir sua senha de acesso.
@@ -75,7 +75,7 @@ export default function RecuperarSenha() {
 
         <form onSubmit={handleSubmit} className="space-y-5" noValidate>
           <div
-            className={`transition-all duration-700 ease-out delay-400
+            className={`entrada-naf delay-400
               ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}
           >
             <label htmlFor="email" className="block mb-2 text-sm font-medium text-naf-ink">
@@ -106,7 +106,7 @@ export default function RecuperarSenha() {
           </div>
 
           <div
-            className={`transition-all duration-700 ease-out delay-500
+            className={`entrada-naf delay-500
               ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}
           >
             <button
@@ -119,7 +119,7 @@ export default function RecuperarSenha() {
         </form>
 
         <p
-          className={`text-center text-sm text-naf-copy mt-6 transition-all duration-700 ease-out delay-600
+          className={`text-center text-sm text-naf-copy mt-6 entrada-naf delay-600
             ${isVisible ? "opacity-100" : "opacity-0"}`}
         >
           Lembrou sua senha?{" "}

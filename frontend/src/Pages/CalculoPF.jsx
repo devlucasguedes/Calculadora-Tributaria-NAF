@@ -109,8 +109,8 @@ function CalculoPF() {
     <div className="flex flex-col min-h-screen bg-naf-page">
       <Navbar />
       <main className="flex-grow flex flex-col items-center justify-center p-4 sm:p-6">
-        <div className={`w-full max-w-md bg-naf-card rounded-3xl shadow-xl p-6 sm:p-8 border border-naf-gray/20 transition-all duration-700 ease-out delay-100 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
-          <h2 className={`text-2xl font-bold text-center mb-6 text-naf-ink transition-all duration-700 ease-out delay-300 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}>
+        <div className={`w-full max-w-md bg-naf-card rounded-3xl shadow-xl p-6 sm:p-8 border border-naf-gray/20 entrada-naf delay-100 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
+          <h2 className={`text-2xl font-bold text-center mb-6 text-naf-ink entrada-naf delay-300 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}>
             Cálculo IR Pessoa Física
           </h2>
 
@@ -119,14 +119,14 @@ function CalculoPF() {
             <AnoTributario consulta={parametros} disabled={calculando} />
             <CondicoesSimulacao proLabore={proLabore} setProLabore={setProLabore} cumpreObrigacoes={cumpreObrigacoes} setCumpreObrigacoes={setCumpreObrigacoes} disabled={calculando} />
             <FolhaMensal value={folhaMensal} onChange={setFolhaMensal} obrigatoria={catalogo.profissaoSelecionada?.utilizaFatorR} disabled={calculando} />
-            <div className={`transition-all duration-700 ease-out delay-500 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}>
+            <div className={`entrada-naf delay-500 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}>
               <label htmlFor="profissao" className="block mb-1 text-sm font-medium text-naf-ink">Profissão</label>
               <select disabled={calculando || catalogo.indisponivel || parametros.indisponivel} id="profissao" value={profissao} onChange={(e) => setProfissao(e.target.value)} className="w-full border border-naf-field px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-accent focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out">
                 {profissoes.map(({ codigo, nome }) => <option key={codigo} value={codigo}>{nome}</option>)}
               </select>
             </div>
 
-            <div className={`transition-all duration-700 ease-out delay-700 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}>
+            <div className={`entrada-naf delay-700 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}>
               <div className="relative flex items-center gap-1 mb-1">
                 <label htmlFor="renda" className="text-sm font-medium text-naf-ink">Renda Mensal Bruta (R$)</label>
                 <button 
@@ -155,7 +155,7 @@ function CalculoPF() {
               </div>
             </div>
 
-            <div className={`transition-all duration-700 ease-out delay-700 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}>
+            <div className={`entrada-naf delay-700 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}>
               <div className="relative flex items-center gap-1 mb-1">
                 <label htmlFor="custos" className="text-sm font-medium text-naf-ink">Despesas Dedutíveis (Livro Caixa)</label>
                 <button 
@@ -181,7 +181,7 @@ function CalculoPF() {
               <input disabled={calculando} id="custos" type="number" value={custos} onChange={(e) => setCustos(e.target.value)} placeholder="Ex: 750" className="w-full border border-naf-field px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-accent focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out hover:shadow-sm" />
             </div>
 
-            <div className={`transition-all duration-700 ease-out delay-1000 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}>
+            <div className={`entrada-naf delay-1000 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}>
               <button disabled={calculando || catalogo.indisponivel || parametros.indisponivel} onClick={calcularIRPF} className="w-full bg-naf-action text-white font-bold py-3 rounded-xl hover:bg-naf-action-hover focus:outline-none focus:ring-2 focus:ring-naf-accent focus:ring-offset-2 hover:scale-105 transition-all duration-300 ease-out shadow-md cursor-pointer">
                 Calcular
               </button>
@@ -189,7 +189,7 @@ function CalculoPF() {
 
             <div aria-live="polite">
               {resultado && (
-                <div className={`bg-naf-subtle border border-naf-gray/20 rounded-xl shadow-inner mt-4 p-5 transition-all duration-500 ease-out ${isVisible ? "opacity-100" : "opacity-0"}`}>
+                <div className={`bg-naf-subtle border border-naf-gray/20 rounded-xl shadow-inner mt-4 p-5 transition-opacity duration-500 ease-out ${isVisible ? "opacity-100" : "opacity-0"}`}>
                   {typeof resultado === "string" ? (
                     <p className="text-naf-accent font-medium">{resultado}</p>
                   ) : (

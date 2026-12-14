@@ -66,18 +66,18 @@ export default function Cadastro() {
     <div className="relative flex flex-col items-center justify-center min-h-screen bg-naf-page px-4 py-20">
       <div className="absolute right-4 top-4"><SeletorTema /></div>
       <h1
-        className={`text-3xl font-bold text-center mb-6 text-naf-ink transition-all duration-700 ease-out delay-100
+        className={`text-3xl font-bold text-center mb-6 text-naf-ink entrada-naf delay-100
           ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-10"}`}
       >
         CALCULADORA DE IMPOSTO DE RENDA
       </h1>
 
       <div
-        className={`w-full max-w-sm p-6 sm:p-8 bg-naf-card rounded-2xl shadow-xl border border-naf-gray/30 transition-all duration-700 ease-out
+        className={`w-full max-w-sm p-6 sm:p-8 bg-naf-card rounded-2xl shadow-xl border border-naf-gray/30 entrada-naf
           ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}
       >
         <h2
-          className={`text-2xl font-bold text-center mb-6 text-naf-ink transition-all duration-700 ease-out delay-200 ${
+          className={`text-2xl font-bold text-center mb-6 text-naf-ink entrada-naf delay-200 ${
             isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
           }`}
         >
@@ -86,7 +86,7 @@ export default function Cadastro() {
 
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <div
-            className={`transition-all duration-700 ease-out delay-300 ${
+            className={`entrada-naf delay-300 ${
               isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
             }`}
           >
@@ -107,7 +107,7 @@ export default function Cadastro() {
           </div>
 
           <div
-            className={`transition-all duration-700 ease-out delay-400 ${
+            className={`entrada-naf delay-400 ${
               isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
             }`}
           >
@@ -128,7 +128,7 @@ export default function Cadastro() {
           </div>
 
           <div
-            className={`transition-all duration-700 ease-out delay-500 ${
+            className={`entrada-naf delay-500 ${
               isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
             }`}
           >
@@ -163,7 +163,7 @@ export default function Cadastro() {
           </div>
 
           <div
-            className={`transition-all duration-700 ease-out delay-600 ${
+            className={`entrada-naf delay-600 ${
               isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
             }`}
           >
@@ -206,7 +206,7 @@ export default function Cadastro() {
           </div>
 
           <div
-            className={`pt-2 transition-all duration-700 ease-out delay-700 ${
+            className={`pt-2 entrada-naf delay-700 ${
               isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
             }`}
           >
@@ -220,7 +220,7 @@ export default function Cadastro() {
         </form>
 
         <p
-          className={`text-center text-sm text-naf-copy mt-6 transition-all duration-700 ease-out delay-800 ${
+          className={`text-center text-sm text-naf-copy mt-6 entrada-naf delay-800 ${
             isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
           }`}
         >

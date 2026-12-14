@@ -151,7 +151,7 @@ export default function Comparativo() {
       
       <main className="flex-grow flex flex-col items-center py-10 px-4">
         {/* CABEÇALHO DA PÁGINA */}
-        <div className={`text-center mb-8 transition-all duration-700 ease-out delay-200 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}>
+        <div className={`text-center mb-8 entrada-naf delay-200 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}>
           <h1 className="text-3xl font-bold text-naf-ink mb-2">Descubra onde você paga menos impostos</h1>
           <p className="text-naf-muted font-medium max-w-xl mx-auto">
             Preencha os dados abaixo e o sistema fará um raio-x completo comparando o regime como Autônomo (PF) e como Empresa (PJ).
@@ -160,7 +160,7 @@ export default function Comparativo() {
 
         {/* CONTAINER DOS INPUTS */}
         <div
-          className={`w-full max-w-4xl bg-naf-card rounded-3xl shadow-xl border border-naf-line transition-all duration-700 ease-out delay-400 ${
+          className={`w-full max-w-4xl bg-naf-card rounded-3xl shadow-xl border border-naf-line entrada-naf delay-400 ${
             isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
           }`}
         >

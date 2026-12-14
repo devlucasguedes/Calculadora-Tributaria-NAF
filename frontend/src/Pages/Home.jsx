@@ -76,7 +76,7 @@ return (
         
         {/* SEÇÃO 1: CABEÇALHO E CARDS DE NAVEGAÇÃO */}
         <section className="w-full max-w-6xl mb-16">
-          <div className={`text-center mb-10 transition-all duration-700 ease-out delay-200 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}>
+          <div className={`text-center mb-10 entrada-naf delay-200 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}>
             <h1 className="text-4xl font-bold text-naf-ink mb-3">Painel Tributário</h1>
             <p className="text-naf-copy font-medium text-lg max-w-2xl mx-auto">
               Simule e compare regimes de tributação de forma rápida. Escolha a modalidade abaixo para começar:
@@ -85,7 +85,7 @@ return (
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Card PF */}
-            <div className={`bg-naf-card rounded-2xl p-6 shadow-lg border border-naf-gray/20 flex flex-col justify-between transition-all duration-700 ease-out delay-400 hover:shadow-xl hover:-translate-y-2 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
+            <div className={`bg-naf-card rounded-2xl p-6 shadow-lg border border-naf-gray/20 flex flex-col justify-between entrada-naf delay-400 hover:shadow-xl hover:-translate-y-2 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
               <div>
                 <div className="w-12 h-12 bg-naf-ink/10 rounded-full flex items-center justify-center mb-4" aria-hidden="true">
                   <svg className="w-6 h-6 text-naf-ink" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
@@ -101,7 +101,7 @@ return (
             </div>
 
             {/* Card PJ */}
-            <div className={`bg-naf-card rounded-2xl p-6 shadow-lg border border-naf-gray/20 flex flex-col justify-between transition-all duration-700 ease-out delay-600 hover:shadow-xl hover:-translate-y-2 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
+            <div className={`bg-naf-card rounded-2xl p-6 shadow-lg border border-naf-gray/20 flex flex-col justify-between entrada-naf delay-600 hover:shadow-xl hover:-translate-y-2 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
               <div>
                 <div className="w-12 h-12 bg-naf-ink/10 rounded-full flex items-center justify-center mb-4" aria-hidden="true">
                   <svg className="w-6 h-6 text-naf-ink" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
@@ -117,7 +117,7 @@ return (
             </div>
 
             {/* Card Comparativo */}
-            <div className={`bg-naf-card rounded-2xl p-6 shadow-lg border-2 border-naf-red flex flex-col justify-between transition-all duration-700 ease-out delay-800 hover:shadow-xl hover:-translate-y-2 relative overflow-hidden ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
+            <div className={`bg-naf-card rounded-2xl p-6 shadow-lg border-2 border-naf-red flex flex-col justify-between entrada-naf delay-800 hover:shadow-xl hover:-translate-y-2 relative overflow-hidden ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
               <div className="absolute top-0 right-0 bg-naf-red text-white text-xs font-bold px-3 py-1 rounded-bl-lg">Recomendado</div>
               <div>
                 <div className="w-12 h-12 bg-naf-red/10 rounded-full flex items-center justify-center mb-4" aria-hidden="true">
@@ -136,7 +136,7 @@ return (
         </section>
 
         {/* SEÇÃO 2: COMO FUNCIONA */}
-        <section className={`w-full max-w-6xl bg-naf-card rounded-3xl shadow-md border border-naf-gray/20 p-8 mb-12 transition-all duration-700 ease-out delay-1000 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
+        <section className={`w-full max-w-6xl bg-naf-card rounded-3xl shadow-md border border-naf-gray/20 p-8 mb-12 entrada-naf delay-1000 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
           <h2 className="text-2xl font-bold text-naf-ink mb-6 border-b border-naf-gray/20 pb-4">Entendendo os Cálculos</h2>
           <div className="max-w-xs mb-6"><AnoTributario consulta={parametros} /></div>
           
@@ -209,7 +209,7 @@ return (
         </section>
 
         {/* SEÇÃO 3: CONTATO NAF */}
-        <section className={`w-full max-w-2xl bg-naf-card rounded-3xl shadow-lg border border-naf-gray/20 p-8 mb-4 transition-all duration-700 ease-out delay-1200 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
+        <section className={`w-full max-w-2xl bg-naf-card rounded-3xl shadow-lg border border-naf-gray/20 p-8 mb-4 entrada-naf delay-1200 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
           <div className="text-center mb-6">
             <h2 className="text-2xl font-bold text-naf-ink">Fale com o NAF</h2>
             <p className="text-sm text-naf-copy mt-1">Sua situação é muito complexa? Envie uma mensagem para nossa equipe.</p>
