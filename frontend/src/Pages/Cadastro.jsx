@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import api from "../services/api";
+import SeletorTema from "../components/SeletorTema";
 
 export default function Cadastro() {
   const [name, setName] = useState("");
@@ -62,20 +63,21 @@ export default function Cadastro() {
   }, []);
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-naf-light p-4">
+    <div className="relative flex flex-col items-center justify-center min-h-screen bg-naf-page px-4 py-20">
+      <div className="absolute right-4 top-4"><SeletorTema /></div>
       <h1
-        className={`text-3xl font-bold text-center mb-6 text-naf-blue transition-all duration-700 ease-out delay-100
+        className={`text-3xl font-bold text-center mb-6 text-naf-ink entrada-naf delay-100
           ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-10"}`}
       >
         CALCULADORA DE IMPOSTO DE RENDA
       </h1>
 
       <div
-        className={`w-full max-w-sm p-6 sm:p-8 bg-white rounded-2xl shadow-xl border border-naf-gray/30 transition-all duration-700 ease-out
+        className={`w-full max-w-sm p-6 sm:p-8 bg-naf-card rounded-2xl shadow-xl border border-naf-gray/30 entrada-naf
           ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}
       >
         <h2
-          className={`text-2xl font-bold text-center mb-6 text-naf-blue transition-all duration-700 ease-out delay-200 ${
+          className={`text-2xl font-bold text-center mb-6 text-naf-ink entrada-naf delay-200 ${
             isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
           }`}
         >
@@ -84,11 +86,11 @@ export default function Cadastro() {
 
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           <div
-            className={`transition-all duration-700 ease-out delay-300 ${
+            className={`entrada-naf delay-300 ${
               isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
             }`}
           >
-            <label htmlFor="name" className="block mb-1 text-sm font-medium text-naf-blue">
+            <label htmlFor="name" className="block mb-1 text-sm font-medium text-naf-ink">
               Nome Completo
             </label>
             <input
@@ -97,19 +99,19 @@ export default function Cadastro() {
               placeholder="Digite seu nome"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-4 py-2 border border-naf-gray rounded-xl focus:ring-2 focus:ring-naf-red focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out hover:shadow-sm"
+              className="w-full px-4 py-2 border border-naf-field rounded-xl focus:ring-2 focus:ring-naf-accent focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out hover:shadow-sm"
             />
             <div aria-live="polite" className="h-4">
-              {errors.name && <p className="mt-1 text-xs text-naf-red font-medium">{errors.name}</p>}
+              {errors.name && <p className="mt-1 text-xs text-naf-accent font-medium">{errors.name}</p>}
             </div>
           </div>
 
           <div
-            className={`transition-all duration-700 ease-out delay-400 ${
+            className={`entrada-naf delay-400 ${
               isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
             }`}
           >
-            <label htmlFor="email" className="block mb-1 text-sm font-medium text-naf-blue">
+            <label htmlFor="email" className="block mb-1 text-sm font-medium text-naf-ink">
               Email
             </label>
             <input
@@ -118,19 +120,19 @@ export default function Cadastro() {
               placeholder="Digite seu email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-2 border border-naf-gray rounded-xl focus:ring-2 focus:ring-naf-red focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out hover:shadow-sm"
+              className="w-full px-4 py-2 border border-naf-field rounded-xl focus:ring-2 focus:ring-naf-accent focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out hover:shadow-sm"
             />
             <div aria-live="polite" className="h-4">
-              {errors.email && <p className="mt-1 text-xs text-naf-red font-medium">{errors.email}</p>}
+              {errors.email && <p className="mt-1 text-xs text-naf-accent font-medium">{errors.email}</p>}
             </div>
           </div>
 
           <div
-            className={`transition-all duration-700 ease-out delay-500 ${
+            className={`entrada-naf delay-500 ${
               isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
             }`}
           >
-            <label htmlFor="password" className="block mb-1 text-sm font-medium text-naf-blue">
+            <label htmlFor="password" className="block mb-1 text-sm font-medium text-naf-ink">
               Senha
             </label>
             <div className="relative">
@@ -140,13 +142,13 @@ export default function Cadastro() {
                 placeholder="Crie uma senha segura"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-2 pr-12 border border-naf-gray rounded-xl focus:ring-2 focus:ring-naf-red focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out hover:shadow-sm"
+                className="w-full px-4 py-2 pr-12 border border-naf-field rounded-xl focus:ring-2 focus:ring-naf-accent focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out hover:shadow-sm"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-                className="absolute inset-y-0 right-0 flex items-center px-3 text-gray-500 hover:text-naf-blue focus:outline-none focus:ring-2 focus:ring-naf-red rounded-xl"
+                className="absolute inset-y-0 right-0 flex items-center px-3 text-naf-muted hover:text-naf-ink focus:outline-none focus:ring-2 focus:ring-naf-accent rounded-xl"
               >
                 {showPassword ? (
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M3.98 8.223A10.477 10.477 0 0 0 1.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.451 10.451 0 0 1 12 4.5c4.756 0 8.773 3.162 10.065 7.498a10.522 10.522 0 0 1-4.293 5.774M6.228 6.228 3 3m3.228 3.228 3.65 3.65m7.894 7.894L21 21m-3.228-3.228-3.65-3.65m0 0a3 3 0 1 0-4.243-4.243m4.242 4.242L9.88 9.88" /></svg>
@@ -156,16 +158,16 @@ export default function Cadastro() {
               </button>
             </div>
             <div aria-live="polite" className="h-4">
-              {errors.password && <p className="mt-1 text-xs text-naf-red font-medium">{errors.password}</p>}
+              {errors.password && <p className="mt-1 text-xs text-naf-accent font-medium">{errors.password}</p>}
             </div>
           </div>
 
           <div
-            className={`transition-all duration-700 ease-out delay-600 ${
+            className={`entrada-naf delay-600 ${
               isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
             }`}
           >
-            <label htmlFor="confirmPassword" className="block mb-1 text-sm font-medium text-naf-blue">
+            <label htmlFor="confirmPassword" className="block mb-1 text-sm font-medium text-naf-ink">
               Confirmar Senha
             </label>
             <div className="relative">
@@ -175,13 +177,13 @@ export default function Cadastro() {
                 placeholder="Repita a senha"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full px-4 py-2 pr-12 border border-naf-gray rounded-xl focus:ring-2 focus:ring-naf-red focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out hover:shadow-sm"
+                className="w-full px-4 py-2 pr-12 border border-naf-field rounded-xl focus:ring-2 focus:ring-naf-accent focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out hover:shadow-sm"
               />
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                 aria-label={showConfirmPassword ? "Ocultar confirmação de senha" : "Mostrar confirmação de senha"}
-                className="absolute inset-y-0 right-0 flex items-center px-3 text-gray-500 hover:text-naf-blue focus:outline-none focus:ring-2 focus:ring-naf-red rounded-xl"
+                className="absolute inset-y-0 right-0 flex items-center px-3 text-naf-muted hover:text-naf-ink focus:outline-none focus:ring-2 focus:ring-naf-accent rounded-xl"
               >
                 {showConfirmPassword ? (
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M3.98 8.223A10.477 10.477 0 0 0 1.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.451 10.451 0 0 1 12 4.5c4.756 0 8.773 3.162 10.065 7.498a10.522 10.522 0 0 1-4.293 5.774M6.228 6.228 3 3m3.228 3.228 3.65 3.65m7.894 7.894L21 21m-3.228-3.228-3.65-3.65m0 0a3 3 0 1 0-4.243-4.243m4.242 4.242L9.88 9.88" /></svg>
@@ -191,26 +193,26 @@ export default function Cadastro() {
               </button>
             </div>
             <div aria-live="polite" className="h-4">
-              {errors.confirmPassword && <p className="mt-1 text-xs text-naf-red font-medium">{errors.confirmPassword}</p>}
+              {errors.confirmPassword && <p className="mt-1 text-xs text-naf-accent font-medium">{errors.confirmPassword}</p>}
             </div>
           </div>
 
           <div aria-live="assertive">
             {apiMessage.text && (
-              <p className={`text-sm text-center font-bold mb-2 ${apiMessage.type === 'error' ? 'text-naf-red' : 'text-green-600'}`}>
+              <p className={`text-sm text-center font-bold mb-2 ${apiMessage.type === 'error' ? 'text-naf-accent' : 'text-naf-pj'}`}>
                 {apiMessage.text}
               </p>
             )}
           </div>
 
           <div
-            className={`pt-2 transition-all duration-700 ease-out delay-700 ${
+            className={`pt-2 entrada-naf delay-700 ${
               isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
             }`}
           >
             <button
               type="submit"
-              className="w-full bg-naf-red text-white font-bold py-3 rounded-xl hover:bg-[#a62b18] focus:outline-none focus:ring-2 focus:ring-naf-red focus:ring-offset-2 transition delay-75 duration-300 ease-in-out hover:scale-105 shadow-md cursor-pointer"
+              className="w-full bg-naf-red text-white font-bold py-3 rounded-xl hover:bg-[#a62b18] focus:outline-none focus:ring-2 focus:ring-naf-accent focus:ring-offset-2 transition delay-75 duration-300 ease-in-out hover:scale-105 shadow-md cursor-pointer"
             >
               Cadastrar
             </button>
@@ -218,12 +220,12 @@ export default function Cadastro() {
         </form>
 
         <p
-          className={`text-center text-sm text-gray-700 mt-6 transition-all duration-700 ease-out delay-800 ${
+          className={`text-center text-sm text-naf-copy mt-6 entrada-naf delay-800 ${
             isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
           }`}
         >
           Já tem conta?{" "}
-          <Link to="/login" className="text-naf-red hover:underline font-bold focus:outline-none focus:ring-2 focus:ring-naf-red focus:ring-offset-2 rounded">
+          <Link to="/login" className="text-naf-accent hover:underline font-bold focus:outline-none focus:ring-2 focus:ring-naf-accent focus:ring-offset-2 rounded">
             Faça login
           </Link>
         </p>

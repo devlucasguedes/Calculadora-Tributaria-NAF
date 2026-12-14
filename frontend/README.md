@@ -9,6 +9,12 @@ Esta pasta contém a interface gráfica de usuário (Single Page Application) da
 * **Comunicação:** Axios configurado com *interceptors* para injeção automática do Bearer Token JWT no cabeçalho das requisições.
 * **Exportação:** jsPDF para relatórios de estimativa com texto selecionável e gráficos vetoriais.
 
+## Tema claro e escuro
+
+Use o seletor de sol e lua no menu principal ou no canto superior direito das telas de login, cadastro e recuperação de senha. Com o teclado, use Tab para chegar a **Tema escuro** e pressione Espaço para alternar.
+
+Na primeira visita, a página segue o tema do sistema. Ao escolher um tema, o navegador salva `claro` ou `escuro` na chave `naf-tema` do `localStorage`. A escolha vale para o mesmo endereço e perfil de navegador, inclusive após sair da conta. Para conferir, troque o tema, feche a aba e abra o mesmo endereço novamente.
+
 ## Testes de interface com React Testing Library
 
 A suíte `tests/interface.test.jsx` contém **8 testes** executados com Vitest, React Testing Library, `user-event` e os matchers de `jest-dom`:
@@ -22,7 +28,7 @@ A suíte `tests/interface.test.jsx` contém **8 testes** executados com Vitest, 
 | Falha nos parâmetros | Bloqueia o cálculo, exibe o erro e permite tentar novamente. |
 | Histórico vazio | Desabilita a exportação e oferece acesso ao primeiro cálculo. |
 | Exclusão no histórico | Abre os detalhes, exige confirmação e remove o registro da tela após o sucesso da API. |
-| Saída da conta | Limpa a sessão e navega para a página pública. |
+| Saída da conta | Alterna o tema, limpa a sessão e mantém a preferência salva ao voltar à página pública. |
 
 Na raiz do repositório, com Node.js 26 (a versão usada no CI):
 

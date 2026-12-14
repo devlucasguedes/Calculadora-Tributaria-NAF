@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
+import SeletorTema from "./SeletorTema";
 
 export default function Navbar() {
   const navigate = useNavigate();
@@ -55,15 +56,18 @@ export default function Navbar() {
           <Link to={inicio} onClick={() => setIsOpen(false)} className="rounded text-lg font-bold text-white tracking-wide hover:text-naf-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:text-xl" aria-label="Calculadora Tributária — Página Inicial">
             Calculadora Tributária
           </Link>
+          <div className="ml-auto hidden items-center gap-3 xl:flex">
+            <div className="flex items-center gap-1">{renderLinks()}</div>
+            {renderLogout()}
+          </div>
+          <div className="ml-auto flex shrink-0 items-center xl:ml-2">
+            <SeletorTema />
+          </div>
           <button ref={botaoMenu} type="button" onClick={() => setIsOpen(!isOpen)} aria-expanded={isOpen} aria-controls="menu-mobile" aria-label={isOpen ? "Fechar menu principal" : "Abrir menu principal"} className="shrink-0 rounded p-2 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white xl:hidden">
             <svg className="h-6 w-6" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={isOpen ? "M6 18L18 6M6 6l12 12" : "M4 6h16M4 12h16M4 18h16"} />
             </svg>
           </button>
-          <div className="hidden items-center gap-3 xl:flex">
-            <div className="flex items-center gap-1">{renderLinks()}</div>
-            {renderLogout()}
-          </div>
         </div>
         <div id="menu-mobile" hidden={!isOpen} className="space-y-2 border-t border-naf-gray/20 pt-2 pb-4 xl:hidden">
           {renderLinks()}

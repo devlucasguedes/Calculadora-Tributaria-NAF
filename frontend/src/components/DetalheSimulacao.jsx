@@ -38,9 +38,9 @@ export default function DetalheSimulacao({ id, profissoes, onFechar, onExcluir }
   };
 
   const memoria = registro?.memoria;
-  const botao = 'rounded-lg border px-4 py-2 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-naf-red disabled:opacity-50';
+  const botao = 'rounded-lg border px-4 py-2 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-naf-accent disabled:opacity-50';
   return (
-    <section aria-labelledby="titulo-detalhe" className="mb-6 rounded-2xl border border-gray-300 bg-gray-50 p-5 text-naf-blue">
+    <section aria-labelledby="titulo-detalhe" className="mb-6 rounded-2xl border border-naf-field bg-naf-subtle p-5 text-naf-ink">
       <div className="flex items-center justify-between gap-4 mb-4">
         <h2 id="titulo-detalhe" className="text-xl font-bold">Detalhes da simulação</h2>
         <button type="button" onClick={onFechar} disabled={excluindo} className={botao}>Fechar detalhes</button>
@@ -96,7 +96,7 @@ export default function DetalheSimulacao({ id, profissoes, onFechar, onExcluir }
           <MemoriaCompleta memoria={memoria} />
           <p className="text-xs mt-3">Valores registrados na data da simulação; nenhuma regra atual é reaplicada ao abrir o histórico.</p>
           <div className="border-t mt-5 pt-4">
-            {erroExclusao && <p role="alert" className="text-naf-red mb-2">{erroExclusao}</p>}
+            {erroExclusao && <p role="alert" className="text-naf-accent mb-2">{erroExclusao}</p>}
             {confirmando ? (
               <div>
                 <p className="text-sm mb-3">Excluir esta simulação de {formatarDataHistorico(registro.createdAt)}, com renda de {monetario(registro.faturamento)}? A exclusão é permanente.</p>
@@ -105,7 +105,7 @@ export default function DetalheSimulacao({ id, profissoes, onFechar, onExcluir }
                   <button type="button" className={botao} onClick={() => setConfirmando(false)} disabled={excluindo}>Cancelar</button>
                 </div>
               </div>
-            ) : <button type="button" className={botao + ' text-naf-red'} onClick={() => setConfirmando(true)}>Excluir simulação</button>}
+            ) : <button type="button" className={botao + ' text-naf-accent'} onClick={() => setConfirmando(true)}>Excluir simulação</button>}
           </div>
         </>
       )}

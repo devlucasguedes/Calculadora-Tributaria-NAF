@@ -194,13 +194,18 @@ describe('Interface com React Testing Library', () => {
     expect(screen.getByRole('button', { name: 'Exportar histórico (CSV)' })).toBeDisabled()
   })
 
-  test('sair limpa a sessão e navega para a página pública', async () => {
+  test('sair limpa a sessão, mantém o tema escolhido e navega para a página pública', async () => {
     const usuario = userEvent.setup()
     entrar()
     renderizar(<Navbar />, '/Home')
 
+    const tema = screen.getByRole('switch', { name: 'Tema escuro' })
+    await usuario.click(tema)
+    expect(tema).toBeChecked()
+    expect(document.documentElement).toHaveAttribute('data-tema', 'escuro')
     await usuario.click(screen.getByRole('button', { name: 'Sair' }))
 
+    expect(localStorage.getItem('naf-tema')).toBe('escuro')
     expect(localStorage.getItem('token')).toBeNull()
     expect(localStorage.getItem('user')).toBeNull()
     expect(screen.getByLabelText('Rota atual').textContent).toBe('/')

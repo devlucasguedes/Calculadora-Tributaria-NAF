@@ -3,7 +3,7 @@ import { moeda, percentual } from '../utils/memoriaCalculo';
 export default function MemoriaCompleta({ memoria }) {
   if (memoria?.versao !== 2) return null;
   const { pf, pj } = memoria;
-  return <section className="space-y-4 text-sm text-naf-blue mt-4" aria-label="Memória tributária completa">
+  return <section className="space-y-4 text-sm text-naf-ink mt-4" aria-label="Memória tributária completa">
     <div className="grid sm:grid-cols-2 gap-4">
       <div><h4 className="font-bold">Tributos PF</h4>
         <p>INSS ({percentual(pf.aliquotaInss)}): {moeda(pf.inss)}</p>

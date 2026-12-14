@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import api from "../services/api";
+import SeletorTema from "../components/SeletorTema";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -55,20 +56,21 @@ export default function Login() {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-naf-light p-4">
+    <div className="relative flex flex-col items-center justify-center min-h-screen bg-naf-page px-4 py-20">
+      <div className="absolute right-4 top-4"><SeletorTema /></div>
       <h1
-        className={`text-3xl font-bold text-center mb-6 text-naf-blue transition-all duration-700 ease-out delay-200
+        className={`text-3xl font-bold text-center mb-6 text-naf-ink entrada-naf delay-200
           ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-10"}`}
       >
         CALCULADORA DE IMPOSTO DE RENDA
       </h1>
 
       <div
-        className={`w-full max-w-sm p-6 sm:p-8 bg-white rounded-2xl shadow-xl transition-all duration-700 ease-out delay-300 border border-naf-gray/30
+        className={`w-full max-w-sm p-6 sm:p-8 bg-naf-card rounded-2xl shadow-xl entrada-naf delay-300 border border-naf-gray/30
           ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}
       >
         <h2
-          className={`text-2xl font-bold text-center mb-6 text-naf-blue transition-all duration-700 ease-out delay-500 ${
+          className={`text-2xl font-bold text-center mb-6 text-naf-ink entrada-naf delay-500 ${
             isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
           }`}
         >
@@ -76,18 +78,18 @@ export default function Login() {
         </h2>
 
         {searchParams.get("session") === "expired" && (
-          <p role="status" className="mb-5 rounded-xl border border-naf-blue/20 bg-naf-light p-3 text-sm text-naf-blue">
+          <p role="status" className="mb-5 rounded-xl border border-naf-blue/20 bg-naf-page p-3 text-sm text-naf-ink">
             Sua sessão não é mais válida. Entre novamente para continuar.
           </p>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-5" noValidate>
           <div
-            className={`transition-all duration-700 ease-out delay-700 ${
+            className={`entrada-naf delay-700 ${
               isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
             }`}
           >
-            <label htmlFor="email" className="block mb-2 text-sm font-medium text-naf-blue">
+            <label htmlFor="email" className="block mb-2 text-sm font-medium text-naf-ink">
               Email
             </label>
             <input
@@ -104,21 +106,21 @@ export default function Login() {
                   }
                 }
               }}
-              className="w-full px-4 py-2 border border-naf-gray rounded-xl focus:ring-2 focus:ring-naf-red focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out hover:-translate-y-1 hover:shadow-md"
+              className="w-full px-4 py-2 border border-naf-field rounded-xl focus:ring-2 focus:ring-naf-accent focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out hover:-translate-y-1 hover:shadow-md"
             />
             <div aria-live="polite">
-              <p className="mt-1 text-sm text-naf-red font-medium">
+              <p className="mt-1 text-sm text-naf-accent font-medium">
                 {errors.email || ""}
               </p>
             </div>
           </div>
 
           <div
-            className={`transition-all duration-700 ease-out delay-700 ${
+            className={`entrada-naf delay-700 ${
               isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
             }`}
           >
-            <label htmlFor="password" className="block mb-2 text-sm font-medium text-naf-blue">
+            <label htmlFor="password" className="block mb-2 text-sm font-medium text-naf-ink">
               Senha
             </label>
             <input
@@ -127,10 +129,10 @@ export default function Login() {
               placeholder="Digite sua senha"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-2 border border-naf-gray rounded-xl focus:ring-2 focus:ring-naf-red focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out hover:-translate-y-1 hover:shadow-md"
+              className="w-full px-4 py-2 border border-naf-field rounded-xl focus:ring-2 focus:ring-naf-accent focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out hover:-translate-y-1 hover:shadow-md"
             />
             <div aria-live="polite">
-              <p className="mt-1 text-sm text-naf-red font-medium">
+              <p className="mt-1 text-sm text-naf-accent font-medium">
                 {errors.password || ""}
               </p>
             </div>
@@ -139,20 +141,20 @@ export default function Login() {
           {/* Mensagem de Erro da API anunciada pelo leitor de tela */}
           <div aria-live="assertive">
             {apiError && (
-              <p className="text-sm text-center text-naf-red font-bold mt-2 mb-2">
+              <p className="text-sm text-center text-naf-accent font-bold mt-2 mb-2">
                 {apiError}
               </p>
             )}
           </div>
 
           <div
-            className={`transition-all duration-700 ease-out delay-1000 ${
+            className={`entrada-naf delay-1000 ${
               isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"
             }`}
           >
             <button
               type="submit"
-              className="w-full bg-naf-red text-white font-bold py-3 rounded-xl hover:bg-[#a62b18] focus:outline-none focus:ring-2 focus:ring-naf-red focus:ring-offset-2 transition delay-75 duration-300 ease-in-out hover:scale-105 shadow-md"
+              className="w-full bg-naf-red text-white font-bold py-3 rounded-xl hover:bg-[#a62b18] focus:outline-none focus:ring-2 focus:ring-naf-accent focus:ring-offset-2 transition delay-75 duration-300 ease-in-out hover:scale-105 shadow-md"
             >
               Entrar
             </button>
@@ -160,23 +162,23 @@ export default function Login() {
         </form>
 
         <p
-          className={`text-center text-sm text-gray-700 mt-6 transition-all duration-700 ease-out delay-1000 ${
+          className={`text-center text-sm text-naf-copy mt-6 entrada-naf delay-1000 ${
             isVisible ? "opacity-100" : "opacity-0"
           }`}
         >
           Não tem conta?{" "}
-          <Link to="/Cadastro" className="text-naf-red hover:underline font-bold focus:outline-none focus:ring-2 focus:ring-naf-red focus:ring-offset-2 rounded">
+          <Link to="/Cadastro" className="text-naf-accent hover:underline font-bold focus:outline-none focus:ring-2 focus:ring-naf-accent focus:ring-offset-2 rounded">
             Cadastre-se
           </Link>
         </p>
 
         <p
-          className={`text-center text-sm text-gray-700 mt-2 transition-all duration-700 ease-out delay-1000 ${
+          className={`text-center text-sm text-naf-copy mt-2 entrada-naf delay-1000 ${
             isVisible ? "opacity-100" : "opacity-0"
           }`}
         >
           Esqueceu a senha?{" "}
-          <Link to="/RecuperarSenha" className="text-naf-red hover:underline font-bold focus:outline-none focus:ring-2 focus:ring-naf-red focus:ring-offset-2 rounded">
+          <Link to="/RecuperarSenha" className="text-naf-accent hover:underline font-bold focus:outline-none focus:ring-2 focus:ring-naf-accent focus:ring-offset-2 rounded">
             Recuperar Senha
           </Link>
         </p>

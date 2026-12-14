@@ -146,21 +146,21 @@ export default function Comparativo() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#EFEFEF]">
+    <div className="flex flex-col min-h-screen bg-naf-page">
       <Navbar />
       
       <main className="flex-grow flex flex-col items-center py-10 px-4">
         {/* CABEÇALHO DA PÁGINA */}
-        <div className={`text-center mb-8 transition-all duration-700 ease-out delay-200 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}>
-          <h1 className="text-3xl font-bold text-[#132436] mb-2">Descubra onde você paga menos impostos</h1>
-          <p className="text-gray-600 font-medium max-w-xl mx-auto">
+        <div className={`text-center mb-8 entrada-naf delay-200 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}>
+          <h1 className="text-3xl font-bold text-naf-ink mb-2">Descubra onde você paga menos impostos</h1>
+          <p className="text-naf-muted font-medium max-w-xl mx-auto">
             Preencha os dados abaixo e o sistema fará um raio-x completo comparando o regime como Autônomo (PF) e como Empresa (PJ).
           </p>
         </div>
 
         {/* CONTAINER DOS INPUTS */}
         <div
-          className={`w-full max-w-4xl bg-white rounded-3xl shadow-xl border border-gray-200 transition-all duration-700 ease-out delay-400 ${
+          className={`w-full max-w-4xl bg-naf-card rounded-3xl shadow-xl border border-naf-line entrada-naf delay-400 ${
             isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
           }`}
         >
@@ -172,13 +172,13 @@ export default function Comparativo() {
           </div>
           <div className="p-6 md:p-8 grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
             <div className="w-full">
-              <label htmlFor="profissao" className="block mb-2 text-sm font-medium text-[#132436]">Sua Profissão</label>
+              <label htmlFor="profissao" className="block mb-2 text-sm font-medium text-naf-ink">Sua Profissão</label>
               <select
                 id="profissao"
                 value={profissao}
                 disabled={calculando || (catalogo.indisponivel || parametros.indisponivel)}
                 onChange={(e) => { setProfissao(e.target.value); setResultado(null); }}
-                className="w-full border border-gray-300 px-4 py-3 rounded-xl focus:ring-2 focus:ring-[#CD371F] focus:border-transparent outline-none transition cursor-pointer"
+                className="w-full border border-naf-field px-4 py-3 rounded-xl focus:ring-2 focus:ring-naf-accent focus:border-transparent outline-none transition cursor-pointer"
               >
                 {profissoes.map(({ codigo, nome }) => <option key={codigo} value={codigo}>{nome}</option>)}
               </select>
@@ -186,12 +186,12 @@ export default function Comparativo() {
 
             <div className="w-full">
               <div className="relative flex items-center gap-1 mb-2">
-                <label htmlFor="renda" className="text-sm font-medium text-[#132436]">Renda Mensal (R$)</label>
+                <label htmlFor="renda" className="text-sm font-medium text-naf-ink">Renda Mensal (R$)</label>
                 <button
                   type="button"
                   aria-label="Ajuda sobre Renda Mensal"
                   aria-expanded={showTooltipRenda}
-                  className="text-gray-400 hover:text-[#132436] focus:outline-none focus:ring-2 focus:ring-[#CD371F] rounded-full cursor-help"
+                  className="text-naf-muted hover:text-naf-ink focus:outline-none focus:ring-2 focus:ring-naf-accent rounded-full cursor-help"
                   onMouseEnter={() => setShowTooltipRenda(true)}
                   onMouseLeave={() => setShowTooltipRenda(false)}
                   onFocus={() => setShowTooltipRenda(true)}
@@ -209,21 +209,21 @@ export default function Comparativo() {
                 disabled={calculando || (catalogo.indisponivel || parametros.indisponivel)}
                 max={parametros.dados?.limiteRendaMensal}
                 placeholder="Ex: 5000"
-                className="w-full border border-gray-300 px-4 py-3 rounded-xl focus:ring-2 focus:ring-[#CD371F] focus:border-transparent outline-none transition"
+                className="w-full border border-naf-field px-4 py-3 rounded-xl focus:ring-2 focus:ring-naf-accent focus:border-transparent outline-none transition"
               />
               <div aria-live="polite" className="relative">
-                {erro && <p className="text-[#CD371F] text-xs mt-1 absolute font-medium">{erro}</p>}
+                {erro && <p className="text-naf-accent text-xs mt-1 absolute font-medium">{erro}</p>}
               </div>
             </div>
 
             <div className="w-full">
               <div className="relative flex items-center gap-1 mb-2">
-                <label htmlFor="custos" className="text-sm font-medium text-[#132436]">Custos Dedutíveis (R$)</label>
+                <label htmlFor="custos" className="text-sm font-medium text-naf-ink">Custos Dedutíveis (R$)</label>
                 <button
                   type="button"
                   aria-label="Ajuda sobre Custos Dedutíveis"
                   aria-expanded={showTooltipCustos}
-                  className="text-gray-400 hover:text-[#132436] focus:outline-none focus:ring-2 focus:ring-[#CD371F] rounded-full cursor-help"
+                  className="text-naf-muted hover:text-naf-ink focus:outline-none focus:ring-2 focus:ring-naf-accent rounded-full cursor-help"
                   onMouseEnter={() => setShowTooltipCustos(true)}
                   onMouseLeave={() => setShowTooltipCustos(false)}
                   onFocus={() => setShowTooltipCustos(true)}
@@ -240,13 +240,13 @@ export default function Comparativo() {
                 disabled={calculando || (catalogo.indisponivel || parametros.indisponivel)}
                 onChange={(e) => { setCustos(e.target.value); setResultado(null); }}
                 placeholder="Ex: 800"
-                className="w-full border border-gray-300 px-4 py-3 rounded-xl focus:ring-2 focus:ring-[#CD371F] focus:border-transparent outline-none transition"
+                className="w-full border border-naf-field px-4 py-3 rounded-xl focus:ring-2 focus:ring-naf-accent focus:border-transparent outline-none transition"
               />
             </div>
           </div>
 
           <div className="px-6 md:px-8 pb-8">
-            <button onClick={calcularComparativo} disabled={calculando || (catalogo.indisponivel || parametros.indisponivel)} className="w-full bg-[#CD371F] text-white font-bold py-4 rounded-xl hover:bg-[#a62b18] focus:outline-none focus:ring-2 focus:ring-[#CD371F] focus:ring-offset-2 hover:scale-[1.01] transition-all duration-300 ease-out shadow-md text-lg cursor-pointer">
+            <button onClick={calcularComparativo} disabled={calculando || (catalogo.indisponivel || parametros.indisponivel)} className="w-full bg-naf-red text-white font-bold py-4 rounded-xl hover:bg-[#a62b18] focus:outline-none focus:ring-2 focus:ring-naf-accent focus:ring-offset-2 hover:scale-[1.01] transition-all duration-300 ease-out shadow-md text-lg cursor-pointer">
               {calculando ? "Calculando..." : "Analisar Vantagem Tributária"}
             </button>
           </div>
@@ -254,95 +254,95 @@ export default function Comparativo() {
           {/* ÁREA DE RESULTADOS E PDF */}
           <div aria-live="polite">
             {resultado && typeof resultado === "string" ? (
-              <p className="text-[#CD371F] font-medium text-center pb-8">{resultado}</p>
+              <p className="text-naf-accent font-medium text-center pb-8">{resultado}</p>
             ) : resultado && (
-              <div className="border-t border-gray-200 bg-gray-50 rounded-b-3xl">
-                <div id="resultado-comparativo" className="p-6 md:p-8 bg-[#ffffff]">
-                  <div className="mb-8 p-6 rounded-2xl border-2 text-center shadow-sm" style={{ borderColor: resultado.siglaVencedora === 'PJ' ? '#22c55e' : '#3b82f6', backgroundColor: resultado.siglaVencedora === 'PJ' ? '#f0fdf4' : '#eff6ff' }}>
-                    <h3 className="text-xl font-bold text-[#1f2937] mb-1">{resultado.comparativo.equivalente ? 'Os custos são equivalentes:' : 'A melhor opção para você é:'}</h3>
-                    <p className="text-3xl font-extrabold mb-2" style={{ color: resultado.siglaVencedora === 'PJ' ? '#16a34a' : '#2563eb' }}>{resultado.maisVantajoso}</p>
-                    <p className="text-[#374151] font-medium">{resultado.comparativo.equivalente ? 'Não há diferença mensal em centavos.' : <>Atuando como {resultado.siglaVencedora}, a diferença estimada é <strong>{moeda(resultado.diferenca)}</strong> por mês.</>}</p>
+              <div className="border-t border-naf-line bg-naf-subtle rounded-b-3xl">
+                <div id="resultado-comparativo" className="p-6 md:p-8 bg-naf-card">
+                  <div className={"mb-8 p-6 rounded-2xl border-2 text-center shadow-sm " + (resultado.siglaVencedora === 'PJ' ? 'border-naf-pj bg-naf-pj-bg text-naf-pj' : 'border-naf-pf bg-naf-pf-bg text-naf-pf')}>
+                    <h3 className="text-xl font-bold text-naf-ink mb-1">{resultado.comparativo.equivalente ? 'Os custos são equivalentes:' : 'A melhor opção para você é:'}</h3>
+                    <p className="text-3xl font-extrabold mb-2">{resultado.maisVantajoso}</p>
+                    <p className="text-naf-copy font-medium">{resultado.comparativo.equivalente ? 'Não há diferença mensal em centavos.' : <>Atuando como {resultado.siglaVencedora}, a diferença estimada é <strong>{moeda(resultado.diferenca)}</strong> por mês.</>}</p>
                   </div>
 
                   <p className="text-center text-sm">Ano de referência: {resultado.simulacao.ano}</p>
-                  <h4 className="text-center font-bold text-[#132436] mb-4 uppercase tracking-wider text-sm">Resumo Detalhado dos Cálculos</h4>
+                  <h4 className="text-center font-bold text-naf-ink mb-4 uppercase tracking-wider text-sm">Resumo Detalhado dos Cálculos</h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="p-5 rounded-xl border-2 shadow-md" style={{ borderColor: resultado.siglaVencedora === 'PF' ? '#3b82f6' : '#e5e7eb', backgroundColor: resultado.siglaVencedora === 'PF' ? '#ffffff' : '#f3f4f6', opacity: resultado.siglaVencedora === 'PF' ? 1 : 0.7 }}>
-                      <h3 className="font-bold text-xl text-[#132436] mb-4 border-b border-[#e5e7eb] pb-2 flex items-center justify-between">Pessoa Física (PF) {resultado.siglaVencedora === 'PF' && <span className="text-xs bg-[#eff6ff] text-[#1d4ed8] px-2 py-1 rounded-full uppercase">Recomendado</span>}</h3>
-                      <div className="space-y-3 text-sm text-[#374151]">
+                    <div className={"p-5 rounded-xl border-2 shadow-md " + (resultado.siglaVencedora === 'PF' ? 'border-naf-pf bg-naf-card' : 'border-naf-line bg-naf-tint')}>
+                      <h3 className="font-bold text-xl text-naf-ink mb-4 border-b border-naf-line pb-2 flex items-center justify-between">Pessoa Física (PF) {resultado.siglaVencedora === 'PF' && <span className="text-xs bg-naf-pf-bg text-naf-pf px-2 py-1 rounded-full uppercase">Recomendado</span>}</h3>
+                      <div className="space-y-3 text-sm text-naf-copy">
                         <div className="flex justify-between"><span>Base de Cálculo:</span> <span className="font-semibold">R$ {resultado.pf.base.toFixed(2)}</span></div>
                         <div className="flex justify-between"><span>Dedução aplicada:</span><span>{moeda(resultado.pf.deducaoAplicada)}</span></div>
                         <div className="flex justify-between"><span>Redução mensal:</span><span>{moeda(resultado.pf.reducao)}</span></div>
                         <div className="flex justify-between"><span>Faixa IRPF:</span> <span className="font-semibold">{resultado.pf.faixa}</span></div>
-                        <div className="flex justify-between"><span>Dedução Permitida:</span> <span className="font-semibold text-[#16a34a]">- R$ {resultado.pf.parcelaDedutivel.toFixed(2)}</span></div>
+                        <div className="flex justify-between"><span>Dedução Permitida:</span> <span className="font-semibold text-naf-pj">- R$ {resultado.pf.parcelaDedutivel.toFixed(2)}</span></div>
                       </div>
-                      <div className="mt-5 pt-3 border-t border-[#e5e7eb] flex justify-between items-end"><span className="font-bold text-[#132436]">Custo Mensal:</span><span className="text-2xl font-black text-[#CD371F]">R$ {resultado.pf.total.toFixed(2)}</span></div>
+                      <div className="mt-5 pt-3 border-t border-naf-line flex justify-between items-end"><span className="font-bold text-naf-ink">Custo Mensal:</span><span className="text-2xl font-black text-naf-accent">R$ {resultado.pf.total.toFixed(2)}</span></div>
                     </div>
 
-                    <div className="p-5 rounded-xl border-2 shadow-md" style={{ borderColor: resultado.siglaVencedora === 'PJ' ? '#22c55e' : '#e5e7eb', backgroundColor: resultado.siglaVencedora === 'PJ' ? '#ffffff' : '#f3f4f6', opacity: resultado.siglaVencedora === 'PJ' ? 1 : 0.7 }}>
-                      <h3 className="font-bold text-xl text-[#132436] mb-4 border-b border-[#e5e7eb] pb-2 flex items-center justify-between">Pessoa Jurídica (PJ) {resultado.siglaVencedora === 'PJ' && <span className="text-xs bg-[#f0fdf4] text-[#15803d] px-2 py-1 rounded-full uppercase">Recomendado</span>}</h3>
-                      <div className="space-y-3 text-sm text-[#374151]">
+                    <div className={"p-5 rounded-xl border-2 shadow-md " + (resultado.siglaVencedora === 'PJ' ? 'border-naf-pj bg-naf-card' : 'border-naf-line bg-naf-tint')}>
+                      <h3 className="font-bold text-xl text-naf-ink mb-4 border-b border-naf-line pb-2 flex items-center justify-between">Pessoa Jurídica (PJ) {resultado.siglaVencedora === 'PJ' && <span className="text-xs bg-naf-pj-bg text-naf-pj px-2 py-1 rounded-full uppercase">Recomendado</span>}</h3>
+                      <div className="space-y-3 text-sm text-naf-copy">
                         <div className="flex justify-between"><span>Simples ({resultado.pj.aliquota}):</span> <span className="font-semibold">R$ {resultado.pj.simples.toFixed(2)}</span></div>
                         <div className="flex justify-between"><span>Anexo:</span><span>{resultado.pj.anexo}</span></div>
                         {resultado.fatorR && <div className="flex justify-between"><span>Fator R:</span><span>{percentual(resultado.fatorR.fatorR)}</span></div>}
                         <div className="flex justify-between"><span>Pró-labore base:</span> <span className="font-semibold">R$ {resultado.pj.salarioBase.toFixed(2)}</span></div>
                         <div className="flex justify-between"><span>INSS Mensal ({resultado.pj.aliquotaInss}):</span> <span className="font-semibold">R$ {resultado.pj.inss.toFixed(2)}</span></div>
                       </div>
-                      <div className="mt-5 pt-3 border-t border-[#e5e7eb] flex justify-between items-end"><span className="font-bold text-[#132436]">Custo Mensal:</span><span className="text-2xl font-black text-[#CD371F]">R$ {resultado.pj.total.toFixed(2)}</span></div>
+                      <div className="mt-5 pt-3 border-t border-naf-line flex justify-between items-end"><span className="font-bold text-naf-ink">Custo Mensal:</span><span className="text-2xl font-black text-naf-accent">R$ {resultado.pj.total.toFixed(2)}</span></div>
                     </div>
                   </div>
                 </div>
 
-                <div className="px-4 sm:px-6 md:px-8 py-6 border-t border-gray-200 bg-white">
+                <div className="px-4 sm:px-6 md:px-8 py-6 border-t border-naf-line bg-naf-card">
                   <MemoriaCompleta memoria={resultado.memoriaCompleta} />
                   {resultado.pontoEquilibrio ? (
                     <GraficoPontoEquilibrio nomeProfissao={resultado.simulacao.profissaoNome} dados={resultado.pontoEquilibrio} />
                   ) : (
-                    <p className="text-sm text-gray-700">Não foi possível exibir o gráfico desta simulação.</p>
+                    <p className="text-sm text-naf-copy">Não foi possível exibir o gráfico desta simulação.</p>
                   )}
                 </div>
 
-                <div className="px-6 md:px-8 pb-8 pt-4 flex flex-col gap-4 border-t border-gray-200">
-                  <button onClick={gerarPDF} disabled={gerandoPdf} className={`w-full bg-[#132436] text-white font-bold py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#132436] focus:ring-offset-2 transition-all duration-300 shadow-md flex items-center justify-center gap-2 cursor-pointer ${gerandoPdf ? 'opacity-70 cursor-wait' : 'hover:bg-[#0c1825] hover:-translate-y-1'}`}>
+                <div className="px-6 md:px-8 pb-8 pt-4 flex flex-col gap-4 border-t border-naf-line">
+                  <button onClick={gerarPDF} disabled={gerandoPdf} className={`w-full bg-naf-action text-white font-bold py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-naf-ink focus:ring-offset-2 transition-all duration-300 shadow-md flex items-center justify-center gap-2 cursor-pointer ${gerandoPdf ? 'opacity-70 cursor-wait' : 'hover:bg-naf-action-hover hover:-translate-y-1'}`}>
                     <svg className={`w-5 h-5 ${gerandoPdf ? 'animate-bounce' : ''}`} aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
                     {gerandoPdf ? "Processando e Baixando PDF..." : "Baixar relatório em PDF"}
                   </button>
-                  <p className="text-sm text-gray-700">
+                  <p className="text-sm text-naf-copy">
                     Inclui o gráfico PF × PJ, a memória de cálculo e o ponto de equilíbrio, quando disponível.
                     Os valores são estimativas.
                   </p>
-                  {erroPdf && <p role="alert" className="text-sm font-medium text-[#CD371F]">{erroPdf}</p>}
+                  {erroPdf && <p role="alert" className="text-sm font-medium text-naf-accent">{erroPdf}</p>}
 
                   <div className="text-center mt-2">
-                    <button onClick={() => setMostrarEmail(!mostrarEmail)} aria-expanded={mostrarEmail} aria-controls="sessao-email" className="text-sm font-bold text-gray-500 hover:text-[#132436] focus:outline-none focus:ring-2 focus:ring-[#132436] focus:ring-offset-2 rounded px-2 py-1 transition-colors underline cursor-pointer bg-transparent border-none">
+                    <button onClick={() => setMostrarEmail(!mostrarEmail)} aria-expanded={mostrarEmail} aria-controls="sessao-email" className="text-sm font-bold text-naf-muted hover:text-naf-ink focus:outline-none focus:ring-2 focus:ring-naf-ink focus:ring-offset-2 rounded px-2 py-1 transition-colors underline cursor-pointer bg-transparent border-none">
                       Deseja enviar os resultados para o seu e-mail?
                     </button>
                   </div>
 
                   {mostrarEmail && (
-                    <div id="sessao-email" className="mt-2 space-y-3 p-4 bg-white border border-gray-300 rounded-xl shadow-sm">
-                      <label htmlFor="email" className="block text-sm font-medium text-[#132436]">Qual e-mail deve receber a simulação?</label>
+                    <div id="sessao-email" className="mt-2 space-y-3 p-4 bg-naf-card border border-naf-field rounded-xl shadow-sm">
+                      <label htmlFor="email" className="block text-sm font-medium text-naf-ink">Qual e-mail deve receber a simulação?</label>
                       <div className="flex flex-col sm:flex-row gap-2">
-                        <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="contato@exemplo.com" className="flex-grow border border-gray-300 px-4 py-2 rounded-xl focus:ring-2 focus:ring-[#132436] focus:border-transparent outline-none text-sm" />
-                        <button onClick={enviarEmail} className="bg-[#CD371F] text-white px-6 py-2 rounded-xl hover:bg-[#a62b18] focus:outline-none focus:ring-2 focus:ring-[#CD371F] focus:ring-offset-2 transition text-sm font-bold cursor-pointer shadow-sm">Enviar Agora</button>
+                        <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="contato@exemplo.com" className="flex-grow border border-naf-field px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-ink focus:border-transparent outline-none text-sm" />
+                        <button onClick={enviarEmail} className="bg-naf-red text-white px-6 py-2 rounded-xl hover:bg-[#a62b18] focus:outline-none focus:ring-2 focus:ring-naf-accent focus:ring-offset-2 transition text-sm font-bold cursor-pointer shadow-sm">Enviar Agora</button>
                       </div>
                       <div aria-live="polite">
-                        {mensagemEnvio && <p className="text-sm font-bold text-green-600">{mensagemEnvio}</p>}
+                        {mensagemEnvio && <p className="text-sm font-bold text-naf-pj">{mensagemEnvio}</p>}
                       </div>
                     </div>
                   )}
                 </div>
 
-                <div className="px-6 md:px-8 pb-8 pt-6 border-t border-gray-200 bg-white rounded-b-3xl">
+                <div className="px-6 md:px-8 pb-8 pt-6 border-t border-naf-line bg-naf-card rounded-b-3xl">
                   <div className="text-center mb-4">
-                    <h4 className="font-bold text-[#132436] uppercase tracking-wider text-sm flex items-center justify-center gap-2">
-                      <svg className="w-5 h-5 text-[#CD371F]" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clipRule="evenodd" /></svg>
+                    <h4 className="font-bold text-naf-ink uppercase tracking-wider text-sm flex items-center justify-center gap-2">
+                      <svg className="w-5 h-5 text-naf-accent" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clipRule="evenodd" /></svg>
                       Conteúdo Recomendado Para Você
                     </h4>
-                    <p className="text-sm text-gray-500">Separamos este vídeo do Sebrae para te ajudar a entender melhor o regime {resultado.siglaVencedora}.</p>
+                    <p className="text-sm text-naf-muted">Separamos este vídeo do Sebrae para te ajudar a entender melhor o regime {resultado.siglaVencedora}.</p>
                   </div>
                   
-                  <div className="aspect-video w-full max-w-2xl mx-auto rounded-xl overflow-hidden shadow-lg border border-gray-200">
+                  <div className="aspect-video w-full max-w-2xl mx-auto rounded-xl overflow-hidden shadow-lg border border-naf-line">
                     {resultado.siglaVencedora === 'PJ' ? (
                       <iframe className="w-full h-full" src="https://www.youtube.com/embed/yMlNDLDlk2c" title="Como funciona o Simples Nacional" frameBorder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen></iframe>
                     ) : (

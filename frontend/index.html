@@ -2,6 +2,21 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // Aplica a preferência antes de carregar o React e pintar a primeira tela.
+      (() => {
+        let tema
+        try {
+          tema = localStorage.getItem('naf-tema')
+        } catch {
+          // O navegador pode bloquear o acesso ao armazenamento.
+        }
+        if (tema !== 'claro' && tema !== 'escuro') {
+          tema = window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro'
+        }
+        document.documentElement.dataset.tema = tema
+      })()
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Calculadora Web Comparativa entre Pessoa Física e Pessoa Jurídica (NAF)." />
     
