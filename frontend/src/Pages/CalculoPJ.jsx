@@ -25,39 +25,39 @@ function ResultadoCalculo({
   if (!resultado) return null;
 
   return (
-    <div aria-live="polite" className={`bg-gray-50 border border-naf-gray/20 rounded-xl shadow-inner mt-4 p-5 transition-all duration-700 ease-out delay-200 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0"}`}>
+    <div aria-live="polite" className={`bg-naf-subtle border border-naf-gray/20 rounded-xl shadow-inner mt-4 p-5 transition-all duration-700 ease-out delay-200 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0"}`}>
       {typeof resultado === "string" ? (
-        <p className="text-naf-red font-medium">{resultado}</p>
+        <p className="text-naf-accent font-medium">{resultado}</p>
       ) : (
         <>
-          <div className="space-y-2 text-sm text-naf-blue">
+          <div className="space-y-2 text-sm text-naf-ink">
             <p><strong>Ano de referência:</strong> {resultado.ano}</p>
             <p><strong>Simples Nacional ({resultado.aliquota}):</strong> R$ {resultado.simples.toFixed(2)}</p>
             <p><strong>Pró-labore base:</strong> R$ {resultado.salarioBase.toFixed(2)}</p>
             <p><strong>INSS ({resultado.aliquotaInss}):</strong> R$ {resultado.inss.toFixed(2)}</p>
           </div>
-          <p className="text-lg font-bold text-naf-red mt-3 pt-3 border-t border-naf-gray/30">
+          <p className="text-lg font-bold text-naf-accent mt-3 pt-3 border-t border-naf-gray/30">
             Total a pagar: R$ {resultado.total.toFixed(2)}
           </p>
 
           <MemoriaCompleta memoria={resultado.memoriaCompleta} />
           <div className="mt-5 pt-3 border-t border-naf-gray/30">
-            <p className="text-sm font-medium text-naf-blue mb-3 text-center">Deseja receber os resultados por e-mail?</p>
+            <p className="text-sm font-medium text-naf-ink mb-3 text-center">Deseja receber os resultados por e-mail?</p>
             <div className="flex gap-3 justify-center">
-              <button onClick={() => setMostrarEmail(true)} className="bg-naf-blue text-white px-5 py-2 rounded-xl hover:bg-[#0c1825] focus:outline-none focus:ring-2 focus:ring-naf-red focus:ring-offset-2 transition shadow-sm text-sm font-medium cursor-pointer">Sim</button>
-              <button onClick={() => setMostrarEmail(false)} className="bg-white border border-naf-gray text-naf-blue px-5 py-2 rounded-xl hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-naf-red focus:ring-offset-2 transition shadow-sm text-sm font-medium cursor-pointer">Não</button>
+              <button onClick={() => setMostrarEmail(true)} className="bg-naf-action text-white px-5 py-2 rounded-xl hover:bg-naf-action-hover focus:outline-none focus:ring-2 focus:ring-naf-accent focus:ring-offset-2 transition shadow-sm text-sm font-medium cursor-pointer">Sim</button>
+              <button onClick={() => setMostrarEmail(false)} className="bg-naf-card border border-naf-field text-naf-ink px-5 py-2 rounded-xl hover:bg-naf-tint focus:outline-none focus:ring-2 focus:ring-naf-accent focus:ring-offset-2 transition shadow-sm text-sm font-medium cursor-pointer">Não</button>
             </div>
 
             {mostrarEmail && (
               <div className="mt-4 space-y-3">
                 <label htmlFor="emailResult" className="sr-only">Digite seu e-mail</label>
-                <input disabled={calculando} id="emailResult" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Digite seu e-mail" className="w-full border border-naf-gray px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-red focus:border-transparent outline-none text-sm" />
-                <button onClick={onEnviarEmail} className="w-full bg-naf-red text-white py-2 rounded-xl hover:bg-[#a62b18] focus:outline-none focus:ring-2 focus:ring-naf-red focus:ring-offset-2 transition text-sm font-bold shadow-sm cursor-pointer">Enviar resultados</button>
+                <input disabled={calculando} id="emailResult" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Digite seu e-mail" className="w-full border border-naf-field px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-accent focus:border-transparent outline-none text-sm" />
+                <button onClick={onEnviarEmail} className="w-full bg-naf-red text-white py-2 rounded-xl hover:bg-[#a62b18] focus:outline-none focus:ring-2 focus:ring-naf-accent focus:ring-offset-2 transition text-sm font-bold shadow-sm cursor-pointer">Enviar resultados</button>
               </div>
             )}
 
             <div aria-live="polite">
-              {mensagemEnvio && <p className="text-green-600 mt-3 text-sm font-bold text-center">{mensagemEnvio}</p>}
+              {mensagemEnvio && <p className="text-naf-pj mt-3 text-sm font-bold text-center">{mensagemEnvio}</p>}
             </div>
           </div>
         </>
@@ -231,15 +231,15 @@ export default function CalculoPJ() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-naf-light">
+    <div className="flex flex-col min-h-screen bg-naf-page">
       <Navbar />
 
       <main className="flex-grow flex flex-col items-center justify-center p-4 sm:p-6">
         <div
-          className={`w-full max-w-md bg-white rounded-3xl shadow-xl p-6 sm:p-8 border border-naf-gray/20 transition-all duration-700 ease-out delay-200 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}
+          className={`w-full max-w-md bg-naf-card rounded-3xl shadow-xl p-6 sm:p-8 border border-naf-gray/20 transition-all duration-700 ease-out delay-200 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}
         >
           <h2
-            className={`text-2xl font-bold text-center mb-6 text-naf-blue transition-all duration-700 ease-out delay-300 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}
+            className={`text-2xl font-bold text-center mb-6 text-naf-ink transition-all duration-700 ease-out delay-300 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}
           >
             Cálculo IR Pessoa Jurídica
           </h2>
@@ -251,14 +251,14 @@ export default function CalculoPJ() {
             <div>
               <label htmlFor="custosMensais" className="block text-sm font-medium mb-1">Custos mensais dedutíveis (R$)</label>
               <input id="custosMensais" type="number" min="0" step="0.01" value={custosMensais} disabled={calculando}
-                onChange={event => setCustosMensais(event.target.value)} className="w-full border border-naf-gray px-4 py-2 rounded-xl" />
+                onChange={event => setCustosMensais(event.target.value)} className="w-full border border-naf-field px-4 py-2 rounded-xl" />
             </div>
             <div
               className={`transition-all duration-700 ease-out delay-500 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}
             >
               <label
                 htmlFor="profissao"
-                className="block mb-1 text-sm font-medium text-naf-blue"
+                className="block mb-1 text-sm font-medium text-naf-ink"
               >
                 Profissão
               </label>
@@ -274,7 +274,7 @@ export default function CalculoPJ() {
                   setFolhaMensal("");
                   setErro("");
                 }}
-                className="w-full border border-naf-gray px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-red focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out disabled:opacity-60"
+                className="w-full border border-naf-field px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-accent focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out disabled:opacity-60"
               >
                 {profissoes.map(({ codigo, nome }) => (
                   <option key={codigo} value={codigo}>{nome}</option>
@@ -283,7 +283,7 @@ export default function CalculoPJ() {
             </div>
 
             {usaFatorR && (
-              <fieldset className="rounded-xl border border-naf-gray/30 p-3 space-y-3 text-naf-blue">
+              <fieldset className="rounded-xl border border-naf-gray/30 p-3 space-y-3 text-naf-ink">
                 <legend className="px-1 text-sm font-bold">Como deseja calcular o Fator R?</legend>
                 <label htmlFor="modo-fator-r-previsao" className="flex items-start gap-2 text-sm cursor-pointer">
                   <input disabled={calculando}
@@ -293,7 +293,7 @@ export default function CalculoPJ() {
                     value="previsao"
                     checked={modoFatorR === "previsao"}
                     onChange={() => setModoFatorR("previsao")}
-                    className="mt-1 shrink-0 accent-[#132436] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#CD371F]"
+                    className="mt-1 shrink-0 accent-naf-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-naf-accent"
                   />
                   <span><strong>Previsão mensal</strong><br />Informe o faturamento e a folha de um mês.</span>
                 </label>
@@ -305,7 +305,7 @@ export default function CalculoPJ() {
                     value="historico"
                     checked={modoFatorR === "historico"}
                     onChange={() => setModoFatorR("historico")}
-                    className="mt-1 shrink-0 accent-[#132436] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#CD371F]"
+                    className="mt-1 shrink-0 accent-naf-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-naf-accent"
                   />
                   <span><strong>Histórico real de {parametros.dados?.pj.mesesHistorico} meses</strong><br />Use a receita e a folha de cada mês anterior.</span>
                 </label>
@@ -318,7 +318,7 @@ export default function CalculoPJ() {
               <div className="relative flex items-center gap-1 mb-1">
                 <label
                   htmlFor="renda"
-                  className="text-sm font-medium text-naf-blue"
+                  className="text-sm font-medium text-naf-ink"
                 >
                   {usaFatorR
                     ? modoFatorR === "previsao" ? "Faturamento mensal previsto (R$)" : "Faturamento do mês de apuração (R$)"
@@ -329,7 +329,7 @@ export default function CalculoPJ() {
                   type="button"
                   aria-label="Explicação sobre faturamento mensal"
                   aria-expanded={showTooltipRenda}
-                  className="text-naf-gray hover:text-naf-blue focus:outline-none focus:ring-2 focus:ring-naf-red rounded-full"
+                  className="text-naf-muted hover:text-naf-ink focus:outline-none focus:ring-2 focus:ring-naf-accent rounded-full"
                   onMouseEnter={() => setShowTooltipRenda(true)}
                   onMouseLeave={() => setShowTooltipRenda(false)}
                   onFocus={() => setShowTooltipRenda(true)}
@@ -370,12 +370,12 @@ export default function CalculoPJ() {
                 disabled={calculando || (catalogo.indisponivel || parametros.indisponivel)}
                 onChange={handleRendaChange}
                 placeholder="Ex: 3000"
-                className="w-full border border-naf-gray px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-red focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out hover:shadow-sm disabled:opacity-60"
+                className="w-full border border-naf-field px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-accent focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out hover:shadow-sm disabled:opacity-60"
               />
 
               <div aria-live="polite" className="h-4">
                 {erro && (
-                  <p className="text-naf-red text-xs mt-1 font-medium">
+                  <p className="text-naf-accent text-xs mt-1 font-medium">
                     {erro}
                   </p>
                 )}
@@ -383,8 +383,8 @@ export default function CalculoPJ() {
             </div>
 
             {usaFatorR && (
-              <div className="space-y-3 text-naf-blue">
-                {modoFatorR === 'previsao' && <p id="ajudaPrevisaoFatorR" className="rounded-xl border border-naf-gray/30 bg-gray-50 p-3 text-sm">
+              <div className="space-y-3 text-naf-ink">
+                {modoFatorR === 'previsao' && <p id="ajudaPrevisaoFatorR" className="rounded-xl border border-naf-gray/30 bg-naf-subtle p-3 text-sm">
                   Esta previsão considera o mesmo faturamento e a mesma folha em todos os {parametros.dados?.pj.mesesHistorico} meses.
                   O enquadramento real pode ser diferente se os valores variarem.
                 </p>}
@@ -402,7 +402,7 @@ export default function CalculoPJ() {
                     onChange={event => setFolhaMensal(event.target.value)}
                     placeholder="Ex: 2240"
                     aria-describedby="ajudaFolhaMensal"
-                    className="w-full min-w-0 border border-naf-gray px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-red focus:border-transparent outline-none"
+                    className="w-full min-w-0 border border-naf-field px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-accent focus:border-transparent outline-none"
                   />
                   <p id="ajudaFolhaMensal" className="text-xs mt-2">
                     Informe a folha elegível, incluindo pró-labore e encargos admitidos,
@@ -417,22 +417,22 @@ export default function CalculoPJ() {
               <div
                 className={`transition-all duration-700 ease-out delay-700 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}
               >
-                <h3 className="text-sm font-bold text-naf-blue">
+                <h3 className="text-sm font-bold text-naf-ink">
                   Histórico dos {parametros.dados?.pj.mesesHistorico} meses anteriores
                 </h3>
-                <p id="ajudaHistoricoFatorR" className="text-xs text-naf-blue mt-2">
+                <p id="ajudaHistoricoFatorR" className="text-xs text-naf-ink mt-2">
                   Informe os valores reais de cada mês anterior ao mês de
                   apuração, sem incluir o próprio mês de apuração. O 1º mês
                   anterior é o imediatamente anterior a ele. O Fator R será
                   a soma das folhas dividida pela soma das receitas.
                 </p>
-                <p id="ajudaFolhaPagamento" className="text-xs text-naf-blue mt-2">
+                <p id="ajudaFolhaPagamento" className="text-xs text-naf-ink mt-2">
                   Informe o total elegível da folha, incluindo pró-labore e
                   encargos admitidos, sem distribuição de lucros ou aluguéis.
                   Digite 0 nos meses sem receita ou sem folha. Preencha os
                   {parametros.dados?.pj.mesesHistorico} meses; esta simulação não contempla início de atividade.
                 </p>
-                <p className="text-xs text-naf-blue mt-2 mb-3">
+                <p className="text-xs text-naf-ink mt-2 mb-3">
                   Limite desta simulação: receita acumulada maior que zero e
                   de até {parametros.dados && moeda(parametros.dados.pj.limiteReceita12Meses)} nos {parametros.dados?.pj.mesesHistorico} meses anteriores.
                 </p>
@@ -443,12 +443,12 @@ export default function CalculoPJ() {
                       className="rounded-xl border border-naf-gray/30 p-3"
                       aria-describedby="ajudaHistoricoFatorR ajudaFolhaPagamento"
                     >
-                      <legend className="px-1 text-xs font-semibold text-naf-blue">
+                      <legend className="px-1 text-xs font-semibold text-naf-ink">
                         {indice + 1}º mês anterior
                       </legend>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                          <label htmlFor={`receitaHistorico-${indice}`} className="block text-xs text-naf-blue mb-1">
+                          <label htmlFor={`receitaHistorico-${indice}`} className="block text-xs text-naf-ink mb-1">
                             Receita bruta (R$)
                           </label>
                           <input disabled={calculando}
@@ -459,11 +459,11 @@ export default function CalculoPJ() {
                             inputMode="decimal"
                             value={mes.receita}
                             onChange={(e) => atualizarHistoricoFatorR(indice, "receita", e.target.value)}
-                            className="w-full min-w-0 border border-naf-gray px-3 py-2 rounded-lg focus:ring-2 focus:ring-naf-red focus:border-transparent outline-none"
+                            className="w-full min-w-0 border border-naf-field px-3 py-2 rounded-lg focus:ring-2 focus:ring-naf-accent focus:border-transparent outline-none"
                           />
                         </div>
                         <div>
-                          <label htmlFor={`folhaHistorico-${indice}`} className="block text-xs text-naf-blue mb-1">
+                          <label htmlFor={`folhaHistorico-${indice}`} className="block text-xs text-naf-ink mb-1">
                             Pró-labore / folha (R$)
                           </label>
                           <input disabled={calculando}
@@ -474,7 +474,7 @@ export default function CalculoPJ() {
                             inputMode="decimal"
                             value={mes.folha}
                             onChange={(e) => atualizarHistoricoFatorR(indice, "folha", e.target.value)}
-                            className="w-full min-w-0 border border-naf-gray px-3 py-2 rounded-lg focus:ring-2 focus:ring-naf-red focus:border-transparent outline-none"
+                            className="w-full min-w-0 border border-naf-field px-3 py-2 rounded-lg focus:ring-2 focus:ring-naf-accent focus:border-transparent outline-none"
                           />
                         </div>
                       </div>
@@ -486,7 +486,7 @@ export default function CalculoPJ() {
 
             {usaFatorR && (
               <div aria-live="polite">
-                {erroFatorR && <p role="alert" className="text-naf-red text-sm font-medium">{erroFatorR}</p>}
+                {erroFatorR && <p role="alert" className="text-naf-accent text-sm font-medium">{erroFatorR}</p>}
               </div>
             )}
 
@@ -497,7 +497,7 @@ export default function CalculoPJ() {
                 type="button"
                 onClick={calcularPJ}
                 disabled={calculando || (catalogo.indisponivel || parametros.indisponivel)}
-                className="w-full bg-naf-blue text-white font-bold py-3 rounded-xl hover:bg-[#0c1825] focus:outline-none focus:ring-2 focus:ring-naf-red focus:ring-offset-2 hover:scale-105 transition-all duration-300 ease-out shadow-md disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100 cursor-pointer"
+                className="w-full bg-naf-action text-white font-bold py-3 rounded-xl hover:bg-naf-action-hover focus:outline-none focus:ring-2 focus:ring-naf-accent focus:ring-offset-2 hover:scale-105 transition-all duration-300 ease-out shadow-md disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100 cursor-pointer"
               >
                 {calculando ? "Calculando..." : usaFatorR && modoFatorR === "previsao" ? "Calcular previsão" : "Calcular"}
               </button>
@@ -523,20 +523,20 @@ export default function CalculoPJ() {
                   id="resultado-fator-r"
                   role="region"
                   aria-labelledby="titulo-resultado-fator-r"
-                  className={`bg-gray-50 border border-naf-gray/20 rounded-xl shadow-inner mt-4 p-5 transition-all duration-500 ease-out ${isVisible ? "opacity-100" : "opacity-0"}`}
+                  className={`bg-naf-subtle border border-naf-gray/20 rounded-xl shadow-inner mt-4 p-5 transition-all duration-500 ease-out ${isVisible ? "opacity-100" : "opacity-0"}`}
                 >
-                  <p className="text-sm text-naf-blue">Ano de referência: {resultadoFatorR.ano}</p>
-                  <h3 id="titulo-resultado-fator-r" className="font-bold text-naf-blue mb-3">
+                  <p className="text-sm text-naf-ink">Ano de referência: {resultadoFatorR.ano}</p>
+                  <h3 id="titulo-resultado-fator-r" className="font-bold text-naf-ink mb-3">
                     {resultadoFatorR.modo === "previsao" ? "Previsão com valores mensais constantes" : "Resultado pelo histórico informado"}
                   </h3>
                   {resultadoFatorR.modo === "previsao" && (
-                    <p className="text-sm text-naf-blue mb-3">
+                    <p className="text-sm text-naf-ink mb-3">
                       Cenário hipotético: {formatarMoedaFatorR(resultadoFatorR.faturamentoMensal)} de receita e{" "}
                       {formatarMoedaFatorR(resultadoFatorR.folhaMensal)} de folha por mês, repetidos por {parametros.dados?.pj.mesesHistorico} meses.
                       Esta previsão não substitui o cálculo com o histórico real.
                     </p>
                   )}
-                  <div className="space-y-2 text-sm text-naf-blue">
+                  <div className="space-y-2 text-sm text-naf-ink">
                     <p>
                       <strong>{resultadoFatorR.modo === "previsao" ? `Receita projetada em ${resultadoFatorR.mesesHistorico} meses: ` : `Receita dos ${resultadoFatorR.mesesHistorico} meses anteriores: `}</strong>
                       {formatarMoedaFatorR(resultadoFatorR.receita12Meses)}
@@ -586,25 +586,25 @@ export default function CalculoPJ() {
                   </div>
 
                   {resultadoFatorR.modo === "previsao" && (
-                    <p className="text-sm text-naf-blue mt-3">
+                    <p className="text-sm text-naf-ink mt-3">
                       <strong>Folha mensal para atingir {formatarPercentualFatorR(resultadoFatorR.limiteFatorR)} neste cenário: </strong>
                       {formatarMoedaFatorR(resultadoFatorR.folhaMensalReferencia)}.
                       Essa referência considera valores constantes e não garante o enquadramento de uma empresa com histórico diferente.
                     </p>
                   )}
 
-                  <p className="text-lg font-bold text-naf-red mt-3 pt-3 border-t border-naf-gray/30">
+                  <p className="text-lg font-bold text-naf-accent mt-3 pt-3 border-t border-naf-gray/30">
                     {resultadoFatorR.modo === "previsao" ? "Simples Nacional mensal previsto: " : "Simples Nacional estimado: "}
                     {formatarMoedaFatorR(resultadoFatorR.simples)}
                   </p>
 
-                  <p className="text-xs text-naf-blue mt-3">
+                  <p className="text-xs text-naf-ink mt-3">
                     Este valor não inclui INSS nem eventual IRPF do pró-labore.
                     A simulação não contempla início de atividade, retenções
                     ou receitas segregadas.
                   </p>
 
-                  <p className="text-xs text-naf-blue mt-2">
+                  <p className="text-xs text-naf-ink mt-2">
                     Comparativo calculado no servidor e salvo no seu histórico.
                   </p>
                   <div className="text-sm mt-3 border-t pt-3">

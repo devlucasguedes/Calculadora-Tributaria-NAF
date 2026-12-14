@@ -69,7 +69,7 @@ export default function Home() {
   };
 
 return (
-    <div className="flex flex-col min-h-screen bg-naf-light">
+    <div className="flex flex-col min-h-screen bg-naf-page">
       <Navbar />
 
       <main className="grow flex flex-col items-center py-10 px-4 md:px-6">
@@ -77,58 +77,58 @@ return (
         {/* SEÇÃO 1: CABEÇALHO E CARDS DE NAVEGAÇÃO */}
         <section className="w-full max-w-6xl mb-16">
           <div className={`text-center mb-10 transition-all duration-700 ease-out delay-200 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"}`}>
-            <h1 className="text-4xl font-bold text-naf-blue mb-3">Painel Tributário</h1>
-            <p className="text-gray-700 font-medium text-lg max-w-2xl mx-auto">
+            <h1 className="text-4xl font-bold text-naf-ink mb-3">Painel Tributário</h1>
+            <p className="text-naf-copy font-medium text-lg max-w-2xl mx-auto">
               Simule e compare regimes de tributação de forma rápida. Escolha a modalidade abaixo para começar:
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Card PF */}
-            <div className={`bg-white rounded-2xl p-6 shadow-lg border border-naf-gray/20 flex flex-col justify-between transition-all duration-700 ease-out delay-400 hover:shadow-xl hover:-translate-y-2 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
+            <div className={`bg-naf-card rounded-2xl p-6 shadow-lg border border-naf-gray/20 flex flex-col justify-between transition-all duration-700 ease-out delay-400 hover:shadow-xl hover:-translate-y-2 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
               <div>
-                <div className="w-12 h-12 bg-naf-blue/10 rounded-full flex items-center justify-center mb-4" aria-hidden="true">
-                  <svg className="w-6 h-6 text-naf-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                <div className="w-12 h-12 bg-naf-ink/10 rounded-full flex items-center justify-center mb-4" aria-hidden="true">
+                  <svg className="w-6 h-6 text-naf-ink" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
                 </div>
-                <h3 className="text-xl font-bold text-naf-blue mb-2">Pessoa Física (PF)</h3>
-                <p className="text-sm text-gray-700 mb-6">
+                <h3 className="text-xl font-bold text-naf-ink mb-2">Pessoa Física (PF)</h3>
+                <p className="text-sm text-naf-copy mb-6">
                   Cálculo baseado na tabela do IRPF mensal. Permite abater despesas dedutíveis (Livro Caixa) da sua base de cálculo.
                 </p>
               </div>
-              <button onClick={() => handleNavigate("/calculo-pf")} className="w-full py-3 bg-naf-blue text-white font-medium rounded-xl hover:bg-[#0c1825] focus:outline-none focus:ring-2 focus:ring-naf-red focus:ring-offset-2 transition-colors cursor-pointer">
+              <button onClick={() => handleNavigate("/calculo-pf")} className="w-full py-3 bg-naf-action text-white font-medium rounded-xl hover:bg-naf-action-hover focus:outline-none focus:ring-2 focus:ring-naf-accent focus:ring-offset-2 transition-colors cursor-pointer">
                 Simular PF
               </button>
             </div>
 
             {/* Card PJ */}
-            <div className={`bg-white rounded-2xl p-6 shadow-lg border border-naf-gray/20 flex flex-col justify-between transition-all duration-700 ease-out delay-600 hover:shadow-xl hover:-translate-y-2 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
+            <div className={`bg-naf-card rounded-2xl p-6 shadow-lg border border-naf-gray/20 flex flex-col justify-between transition-all duration-700 ease-out delay-600 hover:shadow-xl hover:-translate-y-2 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
               <div>
-                <div className="w-12 h-12 bg-naf-blue/10 rounded-full flex items-center justify-center mb-4" aria-hidden="true">
-                  <svg className="w-6 h-6 text-naf-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                <div className="w-12 h-12 bg-naf-ink/10 rounded-full flex items-center justify-center mb-4" aria-hidden="true">
+                  <svg className="w-6 h-6 text-naf-ink" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
                 </div>
-                <h3 className="text-xl font-bold text-naf-blue mb-2">Pessoa Jurídica (PJ)</h3>
-                <p className="text-sm text-gray-700 mb-6">
+                <h3 className="text-xl font-bold text-naf-ink mb-2">Pessoa Jurídica (PJ)</h3>
+                <p className="text-sm text-naf-copy mb-6">
                   Cálculo focado no Simples Nacional e Contribuição Previdenciária (INSS) sobre o pró-labore da sua categoria.
                 </p>
               </div>
-              <button onClick={() => handleNavigate("/calculo-pj")} className="w-full py-3 bg-naf-blue text-white font-medium rounded-xl hover:bg-[#0c1825] focus:outline-none focus:ring-2 focus:ring-naf-red focus:ring-offset-2 transition-colors cursor-pointer">
+              <button onClick={() => handleNavigate("/calculo-pj")} className="w-full py-3 bg-naf-action text-white font-medium rounded-xl hover:bg-naf-action-hover focus:outline-none focus:ring-2 focus:ring-naf-accent focus:ring-offset-2 transition-colors cursor-pointer">
                 Simular PJ
               </button>
             </div>
 
             {/* Card Comparativo */}
-            <div className={`bg-white rounded-2xl p-6 shadow-lg border-2 border-naf-red flex flex-col justify-between transition-all duration-700 ease-out delay-800 hover:shadow-xl hover:-translate-y-2 relative overflow-hidden ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
+            <div className={`bg-naf-card rounded-2xl p-6 shadow-lg border-2 border-naf-red flex flex-col justify-between transition-all duration-700 ease-out delay-800 hover:shadow-xl hover:-translate-y-2 relative overflow-hidden ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
               <div className="absolute top-0 right-0 bg-naf-red text-white text-xs font-bold px-3 py-1 rounded-bl-lg">Recomendado</div>
               <div>
                 <div className="w-12 h-12 bg-naf-red/10 rounded-full flex items-center justify-center mb-4" aria-hidden="true">
-                  <svg className="w-6 h-6 text-naf-red" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a２ ２ ０ ０１２ ２v14a２ ２ ０ ０１－２ ２h－２a２ ２ ０ ０１－２ －２z"></path></svg>
+                  <svg className="w-6 h-6 text-naf-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a２ ２ ０ ０１２ ２v14a２ ２ ０ ０１－２ ２h－２a２ ２ ０ ０１－２ －２z"></path></svg>
                 </div>
-                <h3 className="text-xl font-bold text-naf-blue mb-2">Comparativo Completo</h3>
-                <p className="text-sm text-gray-700 mb-6">
+                <h3 className="text-xl font-bold text-naf-ink mb-2">Comparativo Completo</h3>
+                <p className="text-sm text-naf-copy mb-6">
                   Analise PF e PJ lado a lado. Descubra a opção mais vantajosa para sua renda e gere um relatório em PDF.
                 </p>
               </div>
-              <button onClick={() => handleNavigate("/comparativo")} className="w-full py-3 bg-naf-red text-white font-bold rounded-xl hover:bg-[#a62b18] focus:outline-none focus:ring-2 focus:ring-naf-red focus:ring-offset-2 transition-colors cursor-pointer">
+              <button onClick={() => handleNavigate("/comparativo")} className="w-full py-3 bg-naf-red text-white font-bold rounded-xl hover:bg-[#a62b18] focus:outline-none focus:ring-2 focus:ring-naf-accent focus:ring-offset-2 transition-colors cursor-pointer">
                 Gerar Comparativo
               </button>
             </div>
@@ -136,20 +136,20 @@ return (
         </section>
 
         {/* SEÇÃO 2: COMO FUNCIONA */}
-        <section className={`w-full max-w-6xl bg-white rounded-3xl shadow-md border border-naf-gray/20 p-8 mb-12 transition-all duration-700 ease-out delay-1000 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
-          <h2 className="text-2xl font-bold text-naf-blue mb-6 border-b border-naf-gray/20 pb-4">Entendendo os Cálculos</h2>
+        <section className={`w-full max-w-6xl bg-naf-card rounded-3xl shadow-md border border-naf-gray/20 p-8 mb-12 transition-all duration-700 ease-out delay-1000 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
+          <h2 className="text-2xl font-bold text-naf-ink mb-6 border-b border-naf-gray/20 pb-4">Entendendo os Cálculos</h2>
           <div className="max-w-xs mb-6"><AnoTributario consulta={parametros} /></div>
           
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
             <div>
-              <h3 className="text-lg font-bold text-naf-red mb-3">Pessoa Física (PF)</h3>
-              <p className="text-sm text-gray-700 mb-4">
+              <h3 className="text-lg font-bold text-naf-accent mb-3">Pessoa Física (PF)</h3>
+              <p className="text-sm text-naf-copy mb-4">
                 A tributação da PF utiliza a tabela progressiva do ano informado. O sistema aplica a dedução mais favorável entre INSS mais custos dedutíveis e desconto simplificado e considera a redução mensal cadastrada para esse ano.
               </p>
               
               <div className="overflow-x-auto rounded-xl border border-naf-gray/30">
-                <table className="min-w-full text-xs text-gray-700">
-                  <thead className="bg-naf-blue text-white">
+                <table className="min-w-full text-xs text-naf-copy">
+                  <thead className="bg-naf-action text-white">
                     <tr>
                       <th className="py-2 px-3 text-left">Base (R$)</th>
                       <th className="py-2 px-3 text-left">Alíquota</th>
@@ -158,7 +158,7 @@ return (
                   </thead>
                   <tbody>
                     {parametros.dados?.pf.faixas.map((faixa, indice, faixas) => (
-                      <tr key={indice} className="border-b border-naf-gray/20 even:bg-gray-50">
+                      <tr key={indice} className="border-b border-naf-gray/20 even:bg-naf-subtle">
                         <td className="py-2 px-3">{faixa.ate === null ? 'Acima de ' + moeda(faixas[indice - 1].ate) : (indice ? 'Acima de ' + moeda(faixas[indice - 1].ate) + ' até ' : 'Até ') + moeda(faixa.ate)}</td>
                         <td className="py-2 px-3">{percentual(faixa.aliquota)}</td>
                         <td className="py-2 px-3">{moeda(faixa.parcelaDeduzir)}</td>
@@ -170,34 +170,34 @@ return (
             </div>
 
             <div>
-              <h3 className="text-lg font-bold text-naf-red mb-3">Pessoa Jurídica (PJ)</h3>
-              <p className="text-sm text-gray-700 mb-4">
+              <h3 className="text-lg font-bold text-naf-accent mb-3">Pessoa Jurídica (PJ)</h3>
+              <p className="text-sm text-naf-copy mb-4">
                 A tributação PJ é simulada com base no <strong>Simples Nacional</strong>. A alíquota inicial varia conforme a sua categoria profissional, além de englobar a contribuição previdenciária obrigatória (INSS).
               </p>
-              <ul className="space-y-3 text-sm text-gray-700 bg-naf-light/50 p-5 rounded-xl border border-naf-gray/20">
+              <ul className="space-y-3 text-sm text-naf-copy bg-naf-page/50 p-5 rounded-xl border border-naf-gray/20">
                 <li className="flex items-start gap-2">
-                  <svg className="w-5 h-5 text-naf-blue mt-0.5 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                  <svg className="w-5 h-5 text-naf-ink mt-0.5 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                   <span><strong>Anexo III:</strong> {parametros.dados ? `Alíquota inicial de ${percentual(parametros.dados.pj.anexos.III[0].aliquota)}.` : 'Consulte os parâmetros do ano.'}</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <svg className="w-5 h-5 text-naf-blue mt-0.5 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                  <svg className="w-5 h-5 text-naf-ink mt-0.5 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                   <span><strong>Anexo IV:</strong> {parametros.dados ? `Alíquota inicial de ${percentual(parametros.dados.pj.anexos.IV[0].aliquota)}.` : 'Consulte os parâmetros do ano.'}</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <svg className="w-5 h-5 text-naf-blue mt-0.5 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                  <svg className="w-5 h-5 text-naf-ink mt-0.5 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                   <span><strong>Atividades sujeitas ao Fator R:</strong> {parametros.dados && `O sistema soma receita e folha dos ${parametros.dados.pj.mesesHistorico} meses anteriores. O limite para o Anexo III é ${percentual(parametros.dados.pj.fatorR.limite)}; abaixo dele, aplica o Anexo V.`} A receita acumulada determina a faixa e a alíquota efetiva.</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <svg className="w-5 h-5 text-naf-blue mt-0.5 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                  <svg className="w-5 h-5 text-naf-ink mt-0.5 shrink-0" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                   <span><strong>INSS e pró-labore:</strong> O resultado detalha INSS da PF, INSS e IRPF do pró-labore e, no Anexo IV, CPP fora do DAS. A memória informa os limites previdenciários e o tratamento de CBS/IBS do ano.</span>
                 </li>
-                <li className="text-xs text-gray-600 border-t border-naf-gray/20 pt-3">
+                <li className="text-xs text-naf-muted border-t border-naf-gray/20 pt-3">
                   Você pode fazer uma previsão com valores mensais constantes ou informar o histórico real completo, respeitando os limites do ano selecionado. A previsão é hipotética e não determina o enquadramento real. A simulação não contempla início de atividade, retenções ou receitas segregadas.{" "}
                   <a
                     href="https://www.contabilizei.com.br/contabilidade-online/fator-r-simples-nacional/"
                     target="_blank"
                     rel="noreferrer"
-                    className="text-naf-blue underline"
+                    className="text-naf-ink underline"
                   >
                     Saiba mais sobre o Fator R
                   </a>
@@ -209,16 +209,16 @@ return (
         </section>
 
         {/* SEÇÃO 3: CONTATO NAF */}
-        <section className={`w-full max-w-2xl bg-white rounded-3xl shadow-lg border border-naf-gray/20 p-8 mb-4 transition-all duration-700 ease-out delay-1200 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
+        <section className={`w-full max-w-2xl bg-naf-card rounded-3xl shadow-lg border border-naf-gray/20 p-8 mb-4 transition-all duration-700 ease-out delay-1200 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
           <div className="text-center mb-6">
-            <h2 className="text-2xl font-bold text-naf-blue">Fale com o NAF</h2>
-            <p className="text-sm text-gray-700 mt-1">Sua situação é muito complexa? Envie uma mensagem para nossa equipe.</p>
+            <h2 className="text-2xl font-bold text-naf-ink">Fale com o NAF</h2>
+            <p className="text-sm text-naf-copy mt-1">Sua situação é muito complexa? Envie uma mensagem para nossa equipe.</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4 text-left">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="nome" className="block text-sm font-medium text-naf-blue mb-1">Nome Completo</label>
+                <label htmlFor="nome" className="block text-sm font-medium text-naf-ink mb-1">Nome Completo</label>
                 <input
                   id="nome"
                   type="text"
@@ -226,11 +226,11 @@ return (
                   value={formData.nome}
                   onChange={handleChange}
                   required
-                  className="w-full border border-naf-gray px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-red outline-none transition"
+                  className="w-full border border-naf-field px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-accent outline-none transition"
                 />
               </div>
               <div>
-                <label htmlFor="email" className="block text-sm font-medium text-naf-blue mb-1">E-mail</label>
+                <label htmlFor="email" className="block text-sm font-medium text-naf-ink mb-1">E-mail</label>
                 <input
                   id="email"
                   type="email"
@@ -238,12 +238,12 @@ return (
                   value={formData.email}
                   onChange={handleChange}
                   required
-                  className="w-full border border-naf-gray px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-red outline-none transition"
+                  className="w-full border border-naf-field px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-accent outline-none transition"
                 />
               </div>
             </div>
             <div>
-              <label htmlFor="mensagem" className="block text-sm font-medium text-naf-blue mb-1">Sua Mensagem / Dúvida</label>
+              <label htmlFor="mensagem" className="block text-sm font-medium text-naf-ink mb-1">Sua Mensagem / Dúvida</label>
               <textarea
                 id="mensagem"
                 name="mensagem"
@@ -251,20 +251,20 @@ return (
                 onChange={handleChange}
                 required
                 rows="3"
-                className="w-full border border-naf-gray px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-red outline-none transition resize-none"
+                className="w-full border border-naf-field px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-accent outline-none transition resize-none"
               ></textarea>
             </div>
             <button
               type="submit"
               disabled={enviando}
-              className={`cursor-pointer w-full bg-naf-blue text-white py-3 rounded-xl hover:bg-[#0c1825] focus:outline-none focus:ring-2 focus:ring-naf-red focus:ring-offset-2 transition-all duration-400 ease-out text-base font-bold shadow-md ${enviando ? 'opacity-70 cursor-not-allowed' : 'hover:scale-[1.02]'}`}
+              className={`cursor-pointer w-full bg-naf-action text-white py-3 rounded-xl hover:bg-naf-action-hover focus:outline-none focus:ring-2 focus:ring-naf-accent focus:ring-offset-2 transition-all duration-400 ease-out text-base font-bold shadow-md ${enviando ? 'opacity-70 cursor-not-allowed' : 'hover:scale-[1.02]'}`}
             >
               {enviando ? "Enviando para o NAF..." : "Enviar Mensagem"}
             </button>
             
             {/* Região Aria-Live para anunciar sucesso/erro de formulário */}
             {statusMessage.text && (
-              <p aria-live="polite" className={`text-sm mt-3 text-center font-semibold ${statusMessage.type === 'error' ? 'text-red-600' : 'text-green-600'}`}>
+              <p aria-live="polite" className={`text-sm mt-3 text-center font-semibold ${statusMessage.type === 'error' ? 'text-naf-accent' : 'text-naf-pj'}`}>
                 {statusMessage.text}
               </p>
             )}

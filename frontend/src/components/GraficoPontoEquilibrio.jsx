@@ -39,19 +39,19 @@ export default function GraficoPontoEquilibrio({ dados, nomeProfissao }) {
   const marcasX = Array.from({ length: divisoes + 1 }, (_, i) => dados.rendaMaxima * i / divisoes);
 
   return (
-    <section aria-labelledby={`${id}-titulo`} className="min-w-0 text-naf-blue">
+    <section aria-labelledby={`${id}-titulo`} className="min-w-0 text-naf-ink">
       <h2 id={`${id}-titulo`} className="text-xl font-bold mb-2">Ponto de equilíbrio: PF × PJ</h2>
-      <p className="text-sm text-gray-700">
+      <p className="text-sm text-naf-copy">
         {nomeProfissao ?? dados.profissao} · Custos dedutíveis fixos de {moeda(dados.custosFixos)} por mês.
       </p>
-      <p className="mt-4 rounded-xl bg-gray-100 border border-gray-300 p-3 text-sm font-semibold">{resumo}</p>
+      <p className="mt-4 rounded-xl bg-naf-tint border border-naf-field p-3 text-sm font-semibold">{resumo}</p>
       {dados.pontosEquilibrio.length > 0 && (
         <p className="mt-2 text-sm">Equilíbrio estimado: {dados.pontosEquilibrio.map(moeda).join("; ")} de renda mensal. Nesse ponto, os custos se igualam.</p>
       )}
       <div className="flex flex-wrap gap-x-5 gap-y-2 mt-5 mb-2 text-sm" aria-label="Legenda do gráfico">
-        <span className="flex items-center gap-2"><span className="w-6 border-t-[3px] border-[#132436]" aria-hidden="true" />PF: IRPF + INSS + CBS/IBS</span>
-        <span className="flex items-center gap-2"><span className="w-6 border-t-[3px] border-dashed border-[#CD371F]" aria-hidden="true" />PJ: tributos e encargos</span>
-        <span className="flex items-center gap-2"><span className="w-4 h-4 bg-green-100 border border-green-700" aria-hidden="true" />Faixa favorável à PJ</span>
+        <span className="flex items-center gap-2"><span className="w-6 border-t-[3px] border-naf-ink" aria-hidden="true" />PF: IRPF + INSS + CBS/IBS</span>
+        <span className="flex items-center gap-2"><span className="w-6 border-t-[3px] border-dashed border-naf-accent" aria-hidden="true" />PJ: tributos e encargos</span>
+        <span className="flex items-center gap-2"><span className="w-4 h-4 bg-naf-chart-band border border-naf-pj" aria-hidden="true" />Faixa favorável à PJ</span>
       </div>
       <figure ref={container} className="w-full min-w-0">
         <svg role="img" aria-labelledby={`${id}-grafico-titulo ${id}-descricao`}
@@ -60,37 +60,37 @@ export default function GraficoPontoEquilibrio({ dados, nomeProfissao }) {
           <title id={`${id}-grafico-titulo`}>Tributos mensais de PF e PJ em função da renda mensal</title>
           <desc id={`${id}-descricao`}>{resumo} A linha contínua representa PF; a tracejada, PJ. Use o controle abaixo para consultar os valores.</desc>
           <g aria-hidden="true">
-            <text x={esquerda} y="13" fontSize="11" fill="#374151">Tributos mensais (R$)</text>
-            {faixas.map((faixa, i) => <rect key={i} x={x(faixa.de)} y={topo} width={x(faixa.ate) - x(faixa.de)} height={fundo - topo} fill="#dcfce7" />)}
+            <text x={esquerda} y="13" fontSize="11" fill="var(--color-naf-copy)">Tributos mensais (R$)</text>
+            {faixas.map((faixa, i) => <rect key={i} x={x(faixa.de)} y={topo} width={x(faixa.ate) - x(faixa.de)} height={fundo - topo} fill="var(--color-naf-chart-band)" />)}
             {[0, 1, 2, 3, 4].map(i => {
               const valor = teto * i / 4;
               return <g key={i}>
-                <line x1={esquerda} x2={direita} y1={y(valor)} y2={y(valor)} stroke="#d1d5db" />
-                <text x={esquerda - 6} y={y(valor) + 4} fontSize="11" textAnchor="end" fill="#374151">{compacto(valor)}</text>
+                <line x1={esquerda} x2={direita} y1={y(valor)} y2={y(valor)} stroke="var(--color-naf-line)" />
+                <text x={esquerda - 6} y={y(valor) + 4} fontSize="11" textAnchor="end" fill="var(--color-naf-copy)">{compacto(valor)}</text>
               </g>;
             })}
             {marcasX.map((valor, i) => <text key={valor} x={x(valor)} y={fundo + 18} fontSize="11"
-              textAnchor={i === 0 ? "start" : i === marcasX.length - 1 ? "end" : "middle"} fill="#374151">{compacto(valor)}</text>)}
-            <text x={(esquerda + direita) / 2} y={altura - 3} fontSize="11" textAnchor="middle" fill="#374151">Renda mensal (R$)</text>
-            {dados.pontosEquilibrio.map(valor => <line key={valor} x1={x(valor)} x2={x(valor)} y1={topo} y2={fundo} stroke="#92400e" strokeDasharray="3 4" strokeWidth="1.5" />)}
-            <path d={linha("impostoPF")} fill="none" stroke="#132436" strokeWidth="2.5" />
-            <path d={linha("impostoPJ")} fill="none" stroke="#CD371F" strokeWidth="2.5" strokeDasharray="7 4" />
-            <line x1={x(selecionado.renda)} x2={x(selecionado.renda)} y1={topo} y2={fundo} stroke="#64748b" strokeDasharray="2 3" />
-            <circle cx={x(selecionado.renda)} cy={y(selecionado.impostoPF)} r="4" fill="#132436" stroke="white" />
-            <circle cx={x(selecionado.renda)} cy={y(selecionado.impostoPJ)} r="4" fill="#CD371F" stroke="white" />
+              textAnchor={i === 0 ? "start" : i === marcasX.length - 1 ? "end" : "middle"} fill="var(--color-naf-copy)">{compacto(valor)}</text>)}
+            <text x={(esquerda + direita) / 2} y={altura - 3} fontSize="11" textAnchor="middle" fill="var(--color-naf-copy)">Renda mensal (R$)</text>
+            {dados.pontosEquilibrio.map(valor => <line key={valor} x1={x(valor)} x2={x(valor)} y1={topo} y2={fundo} stroke="var(--color-naf-chart-marker)" strokeDasharray="3 4" strokeWidth="1.5" />)}
+            <path d={linha("impostoPF")} fill="none" stroke="var(--color-naf-ink)" strokeWidth="2.5" />
+            <path d={linha("impostoPJ")} fill="none" stroke="var(--color-naf-accent)" strokeWidth="2.5" strokeDasharray="7 4" />
+            <line x1={x(selecionado.renda)} x2={x(selecionado.renda)} y1={topo} y2={fundo} stroke="var(--color-naf-chart-axis)" strokeDasharray="2 3" />
+            <circle cx={x(selecionado.renda)} cy={y(selecionado.impostoPF)} r="4" fill="var(--color-naf-ink)" stroke="var(--color-naf-card)" />
+            <circle cx={x(selecionado.renda)} cy={y(selecionado.impostoPJ)} r="4" fill="var(--color-naf-accent)" stroke="var(--color-naf-card)" />
           </g>
         </svg>
       </figure>
       <label htmlFor={`${id}-renda`} className="block mt-4 text-sm font-semibold">Explore a renda mensal</label>
       <input id={`${id}-renda`} type="range" min="0" max={dados.pontos.length - 1} step="1" value={indice}
         onChange={event => setIndice(Number(event.target.value))} aria-valuetext={moeda(selecionado.renda)}
-        className="w-full my-3 accent-[#132436] rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#CD371F]" />
-      <output htmlFor={`${id}-renda`} aria-live="polite" className="block rounded-xl border border-gray-300 p-3 text-sm leading-relaxed">
+        className="w-full my-3 accent-naf-ink rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-naf-accent" />
+      <output htmlFor={`${id}-renda`} aria-live="polite" className="block rounded-xl border border-naf-field p-3 text-sm leading-relaxed">
         Renda: <strong>{moeda(selecionado.renda)}</strong><br />
         PF: <strong>{moeda(selecionado.impostoPF)}</strong> · PJ: <strong>{moeda(selecionado.impostoPJ)}</strong><br />
         {vencedor}{!selecionado.equivalente && ` — diferença de ${moeda(diferenca)} por mês.`}
       </output>
-      <p className="text-xs text-gray-700 mt-4 leading-relaxed">
+      <p className="text-xs text-naf-copy mt-4 leading-relaxed">
         Projeção das regras usadas neste comparativo, mantendo os custos dedutíveis fixos e variando apenas a renda.
         {dados.folhaFixa != null && ` Folha mensal mantida em ${moeda(dados.folhaFixa)}.`}
         Os totais incluem os tributos e encargos detalhados na memória, usando a folha e o pró-labore do cenário.

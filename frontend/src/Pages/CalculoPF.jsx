@@ -106,11 +106,11 @@ function CalculoPF() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-naf-light">
+    <div className="flex flex-col min-h-screen bg-naf-page">
       <Navbar />
       <main className="flex-grow flex flex-col items-center justify-center p-4 sm:p-6">
-        <div className={`w-full max-w-md bg-white rounded-3xl shadow-xl p-6 sm:p-8 border border-naf-gray/20 transition-all duration-700 ease-out delay-100 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
-          <h2 className={`text-2xl font-bold text-center mb-6 text-naf-blue transition-all duration-700 ease-out delay-300 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}>
+        <div className={`w-full max-w-md bg-naf-card rounded-3xl shadow-xl p-6 sm:p-8 border border-naf-gray/20 transition-all duration-700 ease-out delay-100 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
+          <h2 className={`text-2xl font-bold text-center mb-6 text-naf-ink transition-all duration-700 ease-out delay-300 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}>
             Cálculo IR Pessoa Física
           </h2>
 
@@ -120,20 +120,20 @@ function CalculoPF() {
             <CondicoesSimulacao proLabore={proLabore} setProLabore={setProLabore} cumpreObrigacoes={cumpreObrigacoes} setCumpreObrigacoes={setCumpreObrigacoes} disabled={calculando} />
             <FolhaMensal value={folhaMensal} onChange={setFolhaMensal} obrigatoria={catalogo.profissaoSelecionada?.utilizaFatorR} disabled={calculando} />
             <div className={`transition-all duration-700 ease-out delay-500 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}>
-              <label htmlFor="profissao" className="block mb-1 text-sm font-medium text-naf-blue">Profissão</label>
-              <select disabled={calculando || catalogo.indisponivel || parametros.indisponivel} id="profissao" value={profissao} onChange={(e) => setProfissao(e.target.value)} className="w-full border border-naf-gray px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-red focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out">
+              <label htmlFor="profissao" className="block mb-1 text-sm font-medium text-naf-ink">Profissão</label>
+              <select disabled={calculando || catalogo.indisponivel || parametros.indisponivel} id="profissao" value={profissao} onChange={(e) => setProfissao(e.target.value)} className="w-full border border-naf-field px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-accent focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out">
                 {profissoes.map(({ codigo, nome }) => <option key={codigo} value={codigo}>{nome}</option>)}
               </select>
             </div>
 
             <div className={`transition-all duration-700 ease-out delay-700 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}>
               <div className="relative flex items-center gap-1 mb-1">
-                <label htmlFor="renda" className="text-sm font-medium text-naf-blue">Renda Mensal Bruta (R$)</label>
+                <label htmlFor="renda" className="text-sm font-medium text-naf-ink">Renda Mensal Bruta (R$)</label>
                 <button 
                   type="button" 
                   aria-label="Ajuda sobre Renda Mensal Bruta"
                   aria-expanded={showTooltipRenda}
-                  className="text-naf-gray hover:text-naf-blue focus:outline-none focus:ring-2 focus:ring-naf-red rounded-full" 
+                  className="text-naf-muted hover:text-naf-ink focus:outline-none focus:ring-2 focus:ring-naf-accent rounded-full"
                   onMouseEnter={() => setShowTooltipRenda(true)} 
                   onMouseLeave={() => setShowTooltipRenda(false)}
                   onFocus={() => setShowTooltipRenda(true)}
@@ -149,20 +149,20 @@ function CalculoPF() {
                   </div>
                 )}
               </div>
-              <input disabled={calculando} id="renda" type="number" value={renda} onChange={handleRendaChange} max={parametros.dados?.limiteRendaMensal} placeholder="Ex: 3000" className="w-full border border-naf-gray px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-red focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out hover:shadow-sm" />
+              <input disabled={calculando} id="renda" type="number" value={renda} onChange={handleRendaChange} max={parametros.dados?.limiteRendaMensal} placeholder="Ex: 3000" className="w-full border border-naf-field px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-accent focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out hover:shadow-sm" />
               <div aria-live="polite" className="h-4">
-                {erro && <p className="text-naf-red text-xs mt-1 font-medium">{erro}</p>}
+                {erro && <p className="text-naf-accent text-xs mt-1 font-medium">{erro}</p>}
               </div>
             </div>
 
             <div className={`transition-all duration-700 ease-out delay-700 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}>
               <div className="relative flex items-center gap-1 mb-1">
-                <label htmlFor="custos" className="text-sm font-medium text-naf-blue">Despesas Dedutíveis (Livro Caixa)</label>
+                <label htmlFor="custos" className="text-sm font-medium text-naf-ink">Despesas Dedutíveis (Livro Caixa)</label>
                 <button 
                   type="button" 
                   aria-label="Ajuda sobre Despesas Dedutíveis"
                   aria-expanded={showTooltipCustos}
-                  className="text-naf-gray hover:text-naf-blue focus:outline-none focus:ring-2 focus:ring-naf-red rounded-full" 
+                  className="text-naf-muted hover:text-naf-ink focus:outline-none focus:ring-2 focus:ring-naf-accent rounded-full"
                   onMouseEnter={() => setShowTooltipCustos(true)} 
                   onMouseLeave={() => setShowTooltipCustos(false)}
                   onFocus={() => setShowTooltipCustos(true)}
@@ -178,23 +178,23 @@ function CalculoPF() {
                   </div>
                 )}
               </div>
-              <input disabled={calculando} id="custos" type="number" value={custos} onChange={(e) => setCustos(e.target.value)} placeholder="Ex: 750" className="w-full border border-naf-gray px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-red focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out hover:shadow-sm" />
+              <input disabled={calculando} id="custos" type="number" value={custos} onChange={(e) => setCustos(e.target.value)} placeholder="Ex: 750" className="w-full border border-naf-field px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-accent focus:border-transparent outline-none transition delay-75 duration-300 ease-in-out hover:shadow-sm" />
             </div>
 
             <div className={`transition-all duration-700 ease-out delay-1000 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-5"}`}>
-              <button disabled={calculando || catalogo.indisponivel || parametros.indisponivel} onClick={calcularIRPF} className="w-full bg-naf-blue text-white font-bold py-3 rounded-xl hover:bg-[#0c1825] focus:outline-none focus:ring-2 focus:ring-naf-red focus:ring-offset-2 hover:scale-105 transition-all duration-300 ease-out shadow-md cursor-pointer">
+              <button disabled={calculando || catalogo.indisponivel || parametros.indisponivel} onClick={calcularIRPF} className="w-full bg-naf-action text-white font-bold py-3 rounded-xl hover:bg-naf-action-hover focus:outline-none focus:ring-2 focus:ring-naf-accent focus:ring-offset-2 hover:scale-105 transition-all duration-300 ease-out shadow-md cursor-pointer">
                 Calcular
               </button>
             </div>
 
             <div aria-live="polite">
               {resultado && (
-                <div className={`bg-gray-50 border border-naf-gray/20 rounded-xl shadow-inner mt-4 p-5 transition-all duration-500 ease-out ${isVisible ? "opacity-100" : "opacity-0"}`}>
+                <div className={`bg-naf-subtle border border-naf-gray/20 rounded-xl shadow-inner mt-4 p-5 transition-all duration-500 ease-out ${isVisible ? "opacity-100" : "opacity-0"}`}>
                   {typeof resultado === "string" ? (
-                    <p className="text-naf-red font-medium">{resultado}</p>
+                    <p className="text-naf-accent font-medium">{resultado}</p>
                   ) : (
                     <>
-                      <div className="space-y-2 text-sm text-naf-blue">
+                      <div className="space-y-2 text-sm text-naf-ink">
                         <p><strong>Ano de referência:</strong> {resultado.ano}</p>
                         <p><strong>Dedução aplicada:</strong> {moeda(resultado.deducaoAplicada)}</p>
                         <p><strong>Redução mensal:</strong> {moeda(resultado.reducao)}</p>
@@ -202,28 +202,28 @@ function CalculoPF() {
                         <p><strong>Faixa IRPF:</strong> {resultado.faixa}</p>
                         <p><strong>Parcela a deduzir:</strong> R$ {resultado.parcelaDedutivel.toFixed(2)}</p>
                       </div>
-                      <p className="text-lg font-bold text-naf-red mt-3 pt-3 border-t border-naf-gray/30">
+                      <p className="text-lg font-bold text-naf-accent mt-3 pt-3 border-t border-naf-gray/30">
                         IR a pagar: R$ {resultado.imposto.toFixed(2)}
                       </p>
 
                       <MemoriaCompleta memoria={resultado.memoriaCompleta} />
                       <div className="mt-5 pt-3 border-t border-naf-gray/30">
-                        <p className="text-sm font-medium text-naf-blue mb-3 text-center">Deseja enviar esta simulação por e-mail?</p>
+                        <p className="text-sm font-medium text-naf-ink mb-3 text-center">Deseja enviar esta simulação por e-mail?</p>
                         <div className="flex gap-3 justify-center">
-                          <button onClick={() => setMostrarEmail(true)} className="bg-naf-blue text-white px-5 py-2 rounded-xl hover:bg-[#0c1825] focus:outline-none focus:ring-2 focus:ring-naf-red focus:ring-offset-2 transition shadow-sm text-sm font-medium cursor-pointer">Sim, enviar</button>
-                          <button onClick={() => setMostrarEmail(false)} className="bg-white border border-naf-gray text-naf-blue px-5 py-2 rounded-xl hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-naf-red focus:ring-offset-2 transition shadow-sm text-sm font-medium cursor-pointer">Não, obrigado</button>
+                          <button onClick={() => setMostrarEmail(true)} className="bg-naf-action text-white px-5 py-2 rounded-xl hover:bg-naf-action-hover focus:outline-none focus:ring-2 focus:ring-naf-accent focus:ring-offset-2 transition shadow-sm text-sm font-medium cursor-pointer">Sim, enviar</button>
+                          <button onClick={() => setMostrarEmail(false)} className="bg-naf-card border border-naf-field text-naf-ink px-5 py-2 rounded-xl hover:bg-naf-tint focus:outline-none focus:ring-2 focus:ring-naf-accent focus:ring-offset-2 transition shadow-sm text-sm font-medium cursor-pointer">Não, obrigado</button>
                         </div>
 
                         {mostrarEmail && (
                           <div className="mt-4 space-y-3">
                             <label htmlFor="email" className="sr-only">Digite o seu e-mail</label>
-                            <input disabled={calculando} id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Digite o seu e-mail" className="w-full border border-naf-gray px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-red focus:border-transparent outline-none text-sm" />
-                            <button onClick={enviarEmail} className="w-full bg-naf-red text-white py-2 rounded-xl hover:bg-[#a62b18] focus:outline-none focus:ring-2 focus:ring-naf-red focus:ring-offset-2 transition text-sm font-bold shadow-sm cursor-pointer">Enviar resultados</button>
+                            <input disabled={calculando} id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Digite o seu e-mail" className="w-full border border-naf-field px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-accent focus:border-transparent outline-none text-sm" />
+                            <button onClick={enviarEmail} className="w-full bg-naf-red text-white py-2 rounded-xl hover:bg-[#a62b18] focus:outline-none focus:ring-2 focus:ring-naf-accent focus:ring-offset-2 transition text-sm font-bold shadow-sm cursor-pointer">Enviar resultados</button>
                           </div>
                         )}
 
                         <div aria-live="polite">
-                          {mensagemEnvio && <p className="text-green-600 mt-3 text-sm font-bold text-center">{mensagemEnvio}</p>}
+                          {mensagemEnvio && <p className="text-naf-pj mt-3 text-sm font-bold text-center">{mensagemEnvio}</p>}
                         </div>
                       </div>
                     </>
