@@ -8,7 +8,8 @@
     "test": "npm run test:regression && npm run test:api",
     "test:regression": "node --test src/services/*.test.js src/middlewares/*.test.js src/routes/*.test.js",
     "test:api": "jest --runInBand",
-    "docs:validate": "node scripts/validate-openapi.js"
+    "docs:validate": "node scripts/validate-openapi.js",
+    "start:prod": "node src/server.js"
   },
   "prisma": {
     "seed": "node prisma/seed.js"
@@ -19,6 +20,7 @@
     "cors": "^2.8.5",
     "express": "^4.19.2",
     "jsonwebtoken": "^9.0.2",
+    "nodemailer": "^10.6.7",
     "swagger-ui-express": "^5.0.1"
   },
   "devDependencies": {
