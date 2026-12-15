@@ -14,7 +14,7 @@ require.cache[require.resolve('../config/prisma')] = { exports: {
     medico: { codigo: 'medico', nome: 'Médico(a)', utilizaFatorR: true, anexo: 'III', permiteComparativo: false },
     advogado: { codigo: 'advogado', nome: 'Advogado(a)', utilizaFatorR: false, anexo: 'IV', permiteComparativo: true },
   })[where.codigo] ?? null },
-  calculo: { create: async ({ data }) => {
+  simulacao: { create: async ({ data }) => {
     if (falhar) throw new Error('falha-interna-do-banco');
     const salvo = structuredClone({ id: randomUUID(), createdAt: new Date().toISOString(), ...data });
     registros.push(salvo); return salvo;

@@ -86,7 +86,7 @@ async function criar(userId, entrada) {
     proLabore: proLabore ?? null, cumpreObrigacoesAcessorias, modoFatorR: fatorR ? modoFatorR : null, historico: historico ?? null };
   memoria.parametrosAtualizadosEm = parametros.atualizadoEm instanceof Date ? parametros.atualizadoEm.toISOString() : parametros.atualizadoEm;
   const pontoEquilibrio = gerarGraficoCompleto(renda, custos, profissao, parametros, opcoes);
-  const salvo = await prisma.calculo.create({ data: {
+  const salvo = await prisma.simulacao.create({ data: {
     userId, tipoProfissao: profissao.codigo, faturamento: renda, custos, ano: parametros.ano, memoria, ...tributos,
   } });
   const { userId: _userId, ...simulacao } = salvo;

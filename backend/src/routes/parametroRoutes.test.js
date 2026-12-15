@@ -13,7 +13,7 @@ const prisma = {
   profissao: { findFirst: async ({ where }) => where.codigo === 'psicologo'
     ? { codigo: 'psicologo', anexo: 'III', utilizaFatorR: true, permiteComparativo: true } : null },
   user: { findUnique: async () => ({ id: userId }) },
-  calculo: {
+  simulacao: {
     create: async ({ data }) => { const registro = structuredClone({ id: String(salvos.length + 1), ...data }); salvos.push(registro); return registro; },
     findMany: async () => salvos
   }

@@ -1,3 +1,4 @@
+
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
@@ -19,6 +20,7 @@ model Profissao {
   @@map("profissoes")
 }
 
+
 model ParametrosTributarios {
   ano          Int      @id
   dados        Json
@@ -27,18 +29,20 @@ model ParametrosTributarios {
   @@map("parametros_tributarios")
 }
 
+
 model User {
-  id        String     @id @default(uuid())
+  id        String      @id @default(uuid())
   name      String
-  email     String     @unique
+  email     String      @unique
   password  String
-  createdAt DateTime   @default(now())
-  calculos  Calculo[]
+  createdAt DateTime    @default(now())
+  calculos  Simulacao[] // alterado: antes era Calculo[]
 
   @@map("users")
 }
 
-model Calculo {
+// ===== Simulações feitas pelos usuários =====
+model Simulacao { // alterado: antes era Calculo
   id             String   @id @default(uuid())
   userId         String
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -53,5 +57,5 @@ model Calculo {
   memoria        Json?
   createdAt      DateTime @default(now())
 
-  @@map("calculos")
+  @@map("calculos") // mantém a tabela e os dados atuais
 }

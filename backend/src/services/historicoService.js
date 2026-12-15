@@ -20,7 +20,7 @@ function validarId(id) {
 }
 
 async function listar(userId) {
-  return prisma.calculo.findMany({
+  return prisma.simulacao.findMany({
     where: { userId }, select: camposPublicos,
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
   });
@@ -28,7 +28,7 @@ async function listar(userId) {
 
 async function consultar(userId, id) {
   validarId(id);
-  const registro = await prisma.calculo.findFirst({ where: { id, userId }, select: camposPublicos });
+  const registro = await prisma.simulacao.findFirst({ where: { id, userId }, select: camposPublicos });
   if (!registro) throw new HistoricoError(404, 'Simulação não encontrada.');
   return registro;
 }
@@ -36,7 +36,7 @@ async function consultar(userId, id) {
 async function excluir(userId, id) {
   validarId(id);
   // A propriedade do registro integra o DELETE: não há intervalo entre verificar e excluir.
-  const { count } = await prisma.calculo.deleteMany({ where: { id, userId } });
+  const { count } = await prisma.simulacao.deleteMany({ where: { id, userId } });
   if (!count) throw new HistoricoError(404, 'Simulação não encontrada.');
 }
 
