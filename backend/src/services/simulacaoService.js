@@ -12,8 +12,14 @@ async function simular(entrada = {}) {
   }
   const parametros = await consultar(ano);
   const rendaNum = Number(faturamento), custosNum = Number(custos);
-  if (rendaNum < 0 || rendaNum > parametros.limiteRendaMensal || custosNum < 0) {
-    throw new ConsultaError('ENTRADA_INVALIDA', 'Renda ou custos fora dos limites da simulação para o ano informado.');
+  if (rendaNum <= 0 || rendaNum > parametros.limiteRendaMensal) {
+    throw new ConsultaError(
+      'ENTRADA_INVALIDA',
+      `A renda mensal deve ser maior que zero e de até R$ ${parametros.limiteRendaMensal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}.`
+    );
+  }
+  if (custosNum < 0) {
+    throw new ConsultaError('ENTRADA_INVALIDA', 'Os custos mensais não podem ser negativos.');
   }
   let profissao;
   try {
@@ -46,7 +52,12 @@ async function criar(userId, entrada) {
   catch (error) { throw new ConsultaError('DADOS_INVALIDOS', error.message); }
   const renda = lerDinheiro(entrada.rendaMensal, 'Renda mensal');
   const custos = lerDinheiro(entrada.custosMensais, 'Custos mensais');
-  if (renda > parametros.limiteRendaMensal) throw new ConsultaError('ENTRADA_INVALIDA', 'Renda acima do limite da simulação para o ano informado.');
+  if (renda <= 0 || renda > parametros.limiteRendaMensal) {
+    throw new ConsultaError(
+      'ENTRADA_INVALIDA',
+      `A renda mensal deve ser maior que zero e de até R$ ${parametros.limiteRendaMensal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}.`
+    );
+  }
   const profissao = await prisma.profissao.findFirst({ where: { codigo: entrada.profissao.trim().toLowerCase(), ativo: true } });
   if (!profissao) throw new ConsultaError('ENTRADA_INVALIDA', 'Profissão não disponível no catálogo.');
 
