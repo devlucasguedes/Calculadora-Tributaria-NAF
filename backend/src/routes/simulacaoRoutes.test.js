@@ -8,15 +8,23 @@ const id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const idOutro = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 let registros, falhar, chamadas;
 const selecionar = (item, select) => Object.fromEntries(Object.keys(select).map(campo => [campo, item[campo]]));
-const filtrar = where => registros.filter(item => Object.entries(where).every(([campo, valor]) => item[campo] === valor));
+const filtrar = where => registros.filter(item => Object.entries(where).every(([campo, valor]) => {
+  if (valor && typeof valor === 'object' && !(valor instanceof Date)) {
+    const atual = new Date(item[campo]).getTime();
+    return (valor.gte == null || atual >= valor.gte.getTime()) && (valor.lte == null || atual <= valor.lte.getTime());
+  }
+  return item[campo] === valor;
+}));
 const conferir = () => { chamadas++; if (falhar) throw new Error('postgres://senha-interna'); };
 require.cache[require.resolve('../config/prisma')] = { exports: {
   user: { findUnique: async ({ where }) => [dono, outro].includes(where.id) ? { id: where.id } : null },
   simulacao: {
-    findMany: async ({ where, select, orderBy }) => {
+    count: async ({ where }) => { conferir(); return filtrar(where).length; },
+    findMany: async ({ where, select, orderBy, skip = 0, take }) => {
       conferir();
       assert.deepEqual(orderBy, [{ createdAt: 'desc' }, { id: 'desc' }]);
-      return filtrar(where).map(item => selecionar(item, select));
+      const lista = filtrar(where).map(item => selecionar(item, select));
+      return take == null ? lista.slice(skip) : lista.slice(skip, skip + take);
     },
     findFirst: async ({ where, select }) => { conferir(); const item = filtrar(where)[0]; return item ? selecionar(item, select) : null; },
     deleteMany: async ({ where }) => { conferir(); const ids = filtrar(where).map(item => item.id); registros = registros.filter(item => !ids.includes(item.id)); return { count: ids.length }; },
@@ -98,4 +106,24 @@ test('falha de armazenamento retorna 503 genérico sem vazar detalhes nem apagar
     assert.equal(response.status, 503); assert.doesNotMatch(await response.text(), /postgres|senha-interna/);
   }
   assert.equal(registros.length, 2);
+});
+
+test('histórico aceita filtros de profissão/período e paginação com X-Total-Count', async () => {
+  registros.push({ ...registros[0], id: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', tipoProfissao: 'advogado', createdAt: '2026-11-01T12:00:00Z' });
+  let res = await request('?profissao=advogado');
+  assert.equal(res.status, 200); assert.equal(res.headers.get('x-total-count'), '1');
+  assert.equal((await res.json()).length, 1);
+  res = await request('?de=2026-12-01&ate=2026-12-31');
+  assert.deepEqual((await res.json()).map(i => i.id), [id]);
+  res = await request('?pagina=2&limite=1');
+  assert.equal(res.headers.get('x-total-count'), '2');
+  assert.equal((await res.json()).length, 1);
+});
+
+test('filtros e paginação inválidos retornam 400 padronizado', async () => {
+  for (const q of ['?de=banana', '?de=2026-12-31&ate=2026-01-01', '?pagina=0', '?limite=101', '?profissao=!!']) {
+    const res = await request(q);
+    assert.equal(res.status, 400, q);
+    assert.equal(typeof (await res.json()).error, 'string');
+  }
 });
