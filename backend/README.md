@@ -1,147 +1,457 @@
 # 💻 Calculadora Tributária NAF - Backend API
 
-Esta pasta contém o servidor backend (API REST) da Calculadora Tributária, responsável pelas regras de negócio fiscais, autenticação de usuários e persistência de dados.
+Esta pasta contém o servidor backend (API REST) da Calculadora Tributária NAF, responsável pelas regras de negócio fiscais (PF vs PJ), validação de entradas, autenticação de usuários e persistência de dados.
 
 ## 🛠️ Tecnologias e Dependências
-* **Runtime & Framework:** Node.js com Express.
-* **ORM & Banco de Dados:** Prisma ORM integrado ao PostgreSQL via Docker.
-* **Segurança:** BCrypt (criptografia de senhas) e JSON Web Token (JWT para autenticação de sessões).
-* **Desenvolvimento:** Nodemon com suporte a *Legacy Watch* para sincronização instantânea em containers.
+- **Runtime & Framework:** Node.js com Express.
+- **ORM & Banco de Dados:** Prisma ORM (`@prisma/client` / `prisma`) integrado ao PostgreSQL.
+- **Segurança:** BCrypt (`bcryptjs`) para hash de senhas e JSON Web Token (`jsonwebtoken`) para autenticação.
+- **Documentação:** Swagger UI (`swagger-ui-express`) e especificação OpenAPI 3.0.3.
+- **Testes:** `node:test` (regressão), Jest e Supertest (integração HTTP).
 
-## 🔑 Funcionalidades e Regras de Negócio Implementadas
-* **Autenticação:** Cadastro de usuários com hash seguro e geração de tokens JWT no login.
-* **Motor Fiscal (2026):**
-  * **Pessoa Física:** Cálculo progressivo do IRPF 2026 deduzindo despesas operacionais escrituradas via Livro Caixa.
-  * **Pessoa Jurídica:** Apuração do Simples Nacional considerando Anexo IV (Advocacia) e Anexo III com Fator R ativo (Psicologia/Arquitetura), somado ao recolhimento obrigatório do INSS sobre pró-labore baseado no salário mínimo vigente de 2026 ($R\$\,1.621,00$).
-* **Histórico:** Salvamento automático e consulta de simulações tributárias atreladas de forma relacional ao ID do usuário autenticado.
+---
 
-## Verificação de disponibilidade
+## 🚀 Instalação, Configuração e Execução
 
-`GET /health` é um endpoint público, sem autenticação, que retorna HTTP `200` com o corpo `{"status":"ok"}` quando o servidor Express está disponível. A rota não consulta o banco de dados.
+### Opção 1: Execução Automatizada via Docker (Recomendado)
+1. **Configure o arquivo `.env` na raiz do repositório (`Calculadora-Tributaria-NAF/.env`):**
+   Copie o arquivo de exemplo da raiz e ajuste as portas/credenciais se necessário:
+   ```bash
+   cp .env.example .env
+   ```
+   *(No PowerShell: `Copy-Item .env.example .env`)*
 
-Com o backend em execução, verifique o endpoint durante a apresentação:
+2. **Na raiz do repositório, construa e suba os containers:**
+   ```bash
+   docker compose up --build
+   ```
 
-```bash
-curl -i http://localhost:3000/health
+Ao iniciar o container do backend, o script `start.sh` executa automaticamente:
+1. `npx prisma migrate deploy` (aplicação das migrations);
+2. `npx prisma generate` (geração do client Prisma);
+3. `npx prisma db seed` (carga inicial de profissões e parâmetros fiscais);
+4. `npm start` (inicialização do servidor Express na porta `3000`).
+
+---
+
+### Opção 2: Execução Local (Passo a Passo)
+
+1. **Acesse a pasta do backend e instale as dependências:**
+   ```bash
+   cd backend
+   npm install
+   ```
+
+2. **Configure as variáveis de ambiente (Banco de Dados e JWT):**
+   Crie um arquivo `.env` dentro de `backend/` (você pode copiar de `backend/.env.example`) com a string de conexão do PostgreSQL e a chave secreta do JWT:
+   ```env
+   BACKEND_PORT=3000
+   DATABASE_URL="postgresql://usuario:senha@localhost:5432/calculadora_naf?schema=public"
+   JWT_SECRET="sua_chave_secreta_jwt"
+   ```
+
+3. **Execute as migrations do banco de dados:**
+   ```bash
+   npx prisma migrate deploy
+   npx prisma generate
+   ```
+   *(Em ambiente de desenvolvimento, também é possível usar `npx prisma migrate dev`.)*
+
+4. **Execute a carga inicial (Seed):**
+   Popula o banco de dados com o catálogo de profissões (`psicologo`, `arquiteto`, `advogado`, `medico`, `dentista`) e os parâmetros tributários de 2026:
+   ```bash
+   npx prisma db seed
+   ```
+
+5. **Inicie o servidor Express:**
+   ```bash
+   npm start
+   ```
+   O servidor ficará disponível em `http://localhost:3000`.
+
+---
+
+## ⚠️ Validação e Padrão de Respostas de Erro
+
+Todas as respostas de erro da API seguem **exatamente o mesmo formato JSON**, com mensagem descritiva:
+
+```json
+{
+  "error": "Mensagem descritiva do erro ocorrido."
+}
 ```
 
-Substitua `3000` pela porta configurada no seu ambiente, se necessário.
+### Regras de Validação e Status HTTP
+- **`400 Bad Request`:**
+  - JSON malformado no corpo da requisição;
+  - Campos obrigatórios ausentes ou com formato inválido;
+  - Renda mensal menor ou igual a zero (`<= 0`) ou superior ao limite vigente (`R$ 15.000,00`);
+  - Custos mensais negativos (`< 0`);
+  - Profissão inexistente ou inativa no catálogo;
+  - Ausência de `folhaPagamento` quando a profissão selecionada exigir cálculo de Fator R (ex.: `psicologo`, `arquiteto`).
+- **`401 Unauthorized`:** Token JWT ausente, malformado, expirado, inválido ou credenciais de login incorretas.
+- **`404 Not Found`:** Rota inexistente ou recurso solicitado não encontrado (ex.: ano sem parâmetros cadastrados ou simulação inexistente/pertencente a outro usuário).
+- **`500 Internal Server Error`:** Erros não previstos na aplicação, capturados por um middleware único global (`src/middlewares/errorHandler.js`) sem expor stack traces internos.
+- **`503 Service Unavailable`:** Falha temporária de comunicação com o banco de dados ou parâmetros fiscais incompletos no cadastro.
 
-## Documentação interativa Swagger/OpenAPI
+---
 
-Com o backend atualizado e em execução:
+## 📡 Relação de Endpoints (Exemplos de Requisição e Resposta)
 
-- **Swagger UI:** [http://localhost:3000/docs](http://localhost:3000/docs).
-- **Contrato OpenAPI 3.0.3 em JSON:** [http://localhost:3000/openapi.json](http://localhost:3000/openapi.json), também importável em ferramentas compatíveis com OpenAPI.
+> **Documentação Interativa:** Com o servidor rodando, acesse `http://localhost:3000/docs` (Swagger UI) ou `http://localhost:3000/openapi.json` (contrato OpenAPI 3.0.3).
 
-Substitua `3000` pela porta do backend. A interface e o contrato são públicos e não consultam o banco. Os assets do Swagger são servidos localmente pelo Express; o botão **Try it out** usa o mesmo servidor e porta da documentação, inclusive quando `BACKEND_PORT` é alterado. As chamadas aos endpoints que usam dados exigem PostgreSQL configurado e migrações aplicadas.
+### 1. Disponibilidade (`GET /health`)
+Verifica se o servidor HTTP está online (rota pública).
 
-### Usar na apresentação
+- **Requisição:**
+  ```http
+  GET /health HTTP/1.1
+  Host: localhost:3000
+  ```
+- **Resposta (`200 OK`):**
+  ```json
+  {
+    "status": "ok"
+  }
+  ```
 
-1. Abra **Disponibilidade → GET /health**, clique em **Try it out** e **Execute**: deve retornar `200` com `{"status":"ok"}`.
-2. Em **Autenticação**, use `POST /auth/register` para criar uma conta de demonstração e `POST /auth/login` para obter o JWT. Os campos de exemplo são fictícios e podem ser editados.
-3. Copie o campo `token` da resposta do login. Clique em **Authorize**, cole somente o token (sem `Bearer`) e confirme. O Swagger adiciona o cabeçalho `Authorization: Bearer ...` nas rotas protegidas; a autorização não é persistida após recarregar a página.
-4. Consulte `/api/profissoes` e `/api/parametros?ano=2026`. Crie uma simulação em `POST /api/simulacoes` usando um dos exemplos de previsão mensal, profissão sem Fator R ou histórico real.
-5. Use o `id` retornado para consultar ou excluir a simulação. `DELETE` retorna `204` sem corpo e a consulta posterior retorna `404`.
+---
 
-**Execute envia requisições reais:** cadastro e criação gravam no banco, e a exclusão é permanente. O JWT vale por um dia; se expirar ou a conta for removida, faça login novamente.
+### 2. Cadastro de Usuário (`POST /auth/register`)
+Cria uma nova conta de usuário (rota pública).
 
-As 13 operações atuais estão documentadas com schemas, parâmetros, exemplos, autenticação e status HTTP. As rotas `/calculos` e `/calculos/historico` aparecem no grupo **Legado**, marcadas como obsoletas para novos clientes; o contrato antigo continua disponível. Valores e limites dos exemplos representam o cadastro inicial de 2026 e não substituem o banco. A resposta de exemplo da simulação abrevia os pontos do gráfico.
+- **Requisição:**
+  ```json
+  {
+    "name": "Lucas Guedes",
+    "email": "lucas@exemplo.com",
+    "password": "SenhaForte@2026"
+  }
+  ```
+- **Resposta (`201 Created`):**
+  ```json
+  {
+    "message": "Usuário cadastrado com sucesso!",
+    "user": {
+      "id": "e4c9ec80-9307-43d0-8b2a-55d823117195",
+      "name": "Lucas Guedes",
+      "email": "lucas@exemplo.com",
+      "createdAt": "2026-12-15T02:00:00.000Z"
+    }
+  }
+  ```
+- **Erro de Validação (`400 Bad Request`):**
+  ```json
+  {
+    "error": "Este e-mail já está cadastrado."
+  }
+  ```
 
-### Manter e validar o contrato
+---
 
-- `src/docs/openapi.js`: operações, segurança, respostas e exemplos de requisição.
-- `src/docs/schemas.js`: modelos de entrada e saída.
-- `src/docs/examples/`: exemplos fixos de parâmetros e simulação, usados somente na documentação.
-- `src/routes/documentacaoRoutes.js`: publicação do JSON e da interface.
+### 3. Autenticação / Login (`POST /auth/login`)
+Autentica o usuário e retorna o token JWT válido por 24 horas (rota pública).
 
-Após instalar as dependências do backend, execute:
+- **Requisição:**
+  ```json
+  {
+    "email": "lucas@exemplo.com",
+    "password": "SenhaForte@2026"
+  }
+  ```
+- **Resposta (`200 OK`):**
+  ```json
+  {
+    "message": "Login realizado com sucesso!",
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "user": {
+      "id": "e4c9ec80-9307-43d0-8b2a-55d823117195",
+      "name": "Lucas Guedes",
+      "email": "lucas@exemplo.com"
+    }
+  }
+  ```
+
+---
+
+### 4. Perfil do Usuário Autenticado (`GET /auth/me`)
+Retorna os dados do usuário dono do token JWT enviado no cabeçalho `Authorization: Bearer <token>`.
+
+- **Requisição:**
+  ```http
+  GET /auth/me HTTP/1.1
+  Host: localhost:3000
+  Authorization: Bearer <token>
+  ```
+- **Resposta (`200 OK`):**
+  ```json
+  {
+    "message": "Você está autenticado!",
+    "user": {
+      "id": "e4c9ec80-9307-43d0-8b2a-55d823117195",
+      "name": "Lucas Guedes",
+      "email": "lucas@exemplo.com"
+    }
+  }
+  ```
+
+---
+
+### 5. Catálogo de Profissões (`GET /api/profissoes`)
+Lista as profissões ativas cadastradas no banco e indica se utilizam Fator R (rota pública).
+
+- **Requisição:**
+  ```http
+  GET /api/profissoes HTTP/1.1
+  Host: localhost:3000
+  ```
+- **Resposta (`200 OK`):**
+  ```json
+  [
+    {
+      "codigo": "psicologo",
+      "nome": "Psicólogo(a)",
+      "anexo": "III",
+      "utilizaFatorR": true,
+      "permiteComparativo": true,
+      "ordem": 1
+    },
+    {
+      "codigo": "arquiteto",
+      "nome": "Arquiteto(a)",
+      "anexo": "III",
+      "utilizaFatorR": true,
+      "permiteComparativo": true,
+      "ordem": 2
+    },
+    {
+      "codigo": "advogado",
+      "nome": "Advogado(a)",
+      "anexo": "IV",
+      "utilizaFatorR": false,
+      "permiteComparativo": true,
+      "ordem": 3
+    }
+  ]
+  ```
+
+---
+
+### 6. Parâmetros Tributários por Ano (`GET /api/parametros?ano=2026`)
+Retorna tabelas de IRPF, INSS, Simples Nacional e CBS/IBS vigentes para o ano consultado (rota pública).
+
+- **Requisição:**
+  ```http
+  GET /api/parametros?ano=2026 HTTP/1.1
+  Host: localhost:3000
+  ```
+- **Resposta (`200 OK`):**
+  ```json
+  {
+    "ano": 2026,
+    "limiteRendaMensal": 15000,
+    "previdencia": {
+      "piso": 1621,
+      "teto": 8475.55,
+      "aliquotaAutonomo": 0.2,
+      "aliquotaComplemento": 0.2,
+      "aliquotaPatronalAnexoIV": 0.2
+    },
+    "pf": {
+      "descontoSimplificadoMensal": 607.2,
+      "deducaoDependente": 189.59
+    },
+    "pj": {
+      "salarioMinimo": 1621,
+      "percentualProLabore": 0.28,
+      "aliquotaInss": 0.11
+    }
+  }
+  ```
+- **Erro quando o ano não existe (`404 Not Found`):**
+  ```json
+  {
+    "error": "Parâmetros tributários não encontrados para o ano 2030."
+  }
+  ```
+
+---
+
+### 7. Criar e Salvar Simulação Tributária (`POST /api/simulacoes`)
+Executa o comparativo completo PF vs PJ, gera os pontos do gráfico de ponto de equilíbrio e salva a memória de cálculo na conta autenticada. Requer `Authorization: Bearer <token>`.
+
+- **Requisição (Profissão com Fator R — Ex.: `psicologo`):**
+  ```json
+  {
+    "profissao": "psicologo",
+    "ano": 2026,
+    "rendaMensal": 10000,
+    "custosMensais": 1000,
+    "folhaPagamento": 2800,
+    "modoFatorR": "previsao",
+    "cumpreObrigacoesAcessorias": true
+  }
+  ```
+- **Resposta (`201 Created`):**
+  ```json
+  {
+    "simulacao": {
+      "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "tipoProfissao": "psicologo",
+      "faturamento": 10000,
+      "custos": 1000,
+      "ano": 2026,
+      "impostoPF": 2795.22,
+      "impostoPJ": 908,
+      "melhorOpcao": "Pessoa Jurídica (PJ)",
+      "economiaMensal": 1887.22,
+      "createdAt": "2026-12-07T12:00:00.000Z"
+    },
+    "memoria": {
+      "versao": 2,
+      "ano": 2026,
+      "comparativo": {
+        "equivalente": false,
+        "economiaMensal": 1887.22,
+        "melhorOpcao": "Pessoa Jurídica (PJ)",
+        "rendaLiquidaPF": 6204.78,
+        "rendaLiquidaPJ": 8092,
+        "siglaVencedora": "PJ"
+      },
+      "pf": {
+        "imposto": 1100.11,
+        "inss": 1695.11,
+        "total": 2795.22,
+        "rendaLiquida": 6204.78
+      },
+      "pj": {
+        "simples": 600,
+        "salarioBase": 2800,
+        "inss": 308,
+        "irrfProLabore": 0,
+        "cpp": 0,
+        "total": 908,
+        "rendaLiquida": 8092,
+        "anexo": "III"
+      }
+    },
+    "pontoEquilibrio": {
+      "ano": 2026,
+      "rendaSimulada": 10000,
+      "custosFixos": 1000,
+      "profissao": "psicologo",
+      "rendaMinima": 0,
+      "rendaMaxima": 15000
+    }
+  }
+  ```
+- **Exemplos de Erros de Validação (`400 Bad Request`):**
+  - Renda $\le 0$ ou $> \text{R\$ } 15.000,00$:
+    ```json
+    {
+      "error": "A renda mensal deve ser maior que zero e de até R$ 15.000,00."
+    }
+    ```
+  - Custos negativos:
+    ```json
+    {
+      "error": "Custos mensais: informe um valor não negativo com até duas casas decimais."
+    }
+    ```
+  - Profissão inexistente:
+    ```json
+    {
+      "error": "Profissão não disponível no catálogo."
+    }
+    ```
+  - Ausência de folha de pagamento para profissão que exige Fator R:
+    ```json
+    {
+      "error": "Informe a folha mensal/pró-labore para a profissão selecionada. Use 0 se não houver folha."
+    }
+    ```
+
+---
+
+### 8. Listar Histórico de Simulações (`GET /api/simulacoes`)
+Lista todas as simulações salvas do usuário autenticado. Requer `Authorization: Bearer <token>`.
+
+- **Requisição:**
+  ```http
+  GET /api/simulacoes HTTP/1.1
+  Host: localhost:3000
+  Authorization: Bearer <token>
+  ```
+- **Resposta (`200 OK`):**
+  ```json
+  [
+    {
+      "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "tipoProfissao": "psicologo",
+      "faturamento": 10000,
+      "custos": 1000,
+      "ano": 2026,
+      "impostoPF": 2795.22,
+      "impostoPJ": 908,
+      "melhorOpcao": "Pessoa Jurídica (PJ)",
+      "economiaMensal": 1887.22,
+      "createdAt": "2026-12-07T12:00:00.000Z"
+    }
+  ]
+  ```
+
+---
+
+### 9. Consultar Simulação Específica (`GET /api/simulacoes/:id`)
+Retorna os detalhes e a memória de cálculo original de uma simulação do usuário autenticado. Requer `Authorization: Bearer <token>`.
+
+- **Requisição:**
+  ```http
+  GET /api/simulacoes/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa HTTP/1.1
+  Host: localhost:3000
+  Authorization: Bearer <token>
+  ```
+- **Resposta (`200 OK`):** Retorna o objeto completo da simulação com `memoria` e `entrada`.
+- **Erro quando o ID não existe ou pertence a outra conta (`404 Not Found`):**
+  ```json
+  {
+    "error": "Simulação não encontrada."
+  }
+  ```
+
+---
+
+### 10. Excluir Simulação (`DELETE /api/simulacoes/:id`)
+Remove permanentemente uma simulação pertencente ao usuário autenticado. Requer `Authorization: Bearer <token>`.
+
+- **Requisição:**
+  ```http
+  DELETE /api/simulacoes/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa HTTP/1.1
+  Host: localhost:3000
+  Authorization: Bearer <token>
+  ```
+- **Resposta (`204 No Content`):** Corpo vazio.
+
+---
+
+### 11. Endpoints Legados (`POST /calculos` e `GET /calculos/historico`)
+Mantidos para retrocompatibilidade com versões anteriores do cliente (requerem `Authorization: Bearer <token>`):
+- `POST /calculos`: recebe `{ "tipoProfissao": "advogado", "faturamento": 9000, "custos": 1500, "ano": 2026 }` e retorna `{ "message", "calculo", "memoria", "pontoEquilibrio" }` (`201 Created`).
+- `GET /calculos/historico`: retorna a lista de simulações do usuário autenticado (`200 OK`).
+
+---
+
+## 🧪 Testes Automatizados e Validação do Contrato
+
+Dentro da pasta `backend/`:
 
 ```bash
+# Executa os 87 testes de regressão (node:test) + 8 testes HTTP de integração (Jest/Supertest)
+npm test
+
+# Executa apenas a suíte HTTP (Jest + Supertest)
+npm run test:api
+
+# Valida o contrato OpenAPI 3.0.3 e as rotas do Swagger
 npm run docs:validate
 ```
-
-O comando valida a especificação e suas referências com Swagger Parser e verifica a publicação do JSON, HTML e assets da interface, sem depender do banco. O GitHub Actions executa essa validação além das suítes de testes existentes. Ao alterar o contrato dos endpoints, atualize operações, schemas e exemplos correspondentes.
-
-## Testes automatizados com Jest e Supertest
-
-A suíte `tests/endpoints.test.js` contém **8 testes HTTP com Jest e Supertest**:
-
-| Endpoint | Cenário |
-| --- | --- |
-| `GET /health` | Disponibilidade sem depender do banco ou de autenticação. |
-| `GET /api/profissoes` | Catálogo e indicação de uso do Fator R. |
-| `GET /api/parametros` | Parâmetros do ano consultado. |
-| `POST /api/simulacoes` | Rejeição de requisição sem autenticação. |
-| `POST /api/simulacoes` | Cálculo do comparativo e persistência da memória, ignorando resultados forjados. |
-| `GET /api/simulacoes` | Listagem limitada ao usuário autenticado. |
-| `GET /api/simulacoes/:id` | Consulta da memória original, sem recálculo. |
-| `DELETE /api/simulacoes/:id` | Exclusão da simulação própria com resposta 204. |
-
-Na raiz do repositório:
-
-```bash
-cd backend
-npm ci
-npm run test:api
-```
-
-Não é necessário iniciar o backend, Docker ou PostgreSQL, nem configurar `.env`. O Supertest usa a aplicação Express exportada por `src/app.js` e abre portas temporárias durante os testes. Rotas, controladores, serviços e autenticação JWT são reais; somente o módulo Prisma é substituído por mocks, reiniciados antes de cada teste. Assim, a suíte valida o contrato HTTP e a integração das camadas da aplicação, mas não verifica migrações nem persistência em um PostgreSQL real.
-
-`src/server.js` continua responsável por iniciar o servidor na porta `BACKEND_PORT` (ou `3000`). Os testes importam `src/app.js` sem iniciar esse servidor fixo.
-
-Para executar também os 87 testes de regressão já existentes:
-
-```bash
-npm test
-```
-
-`npm run test:regression` executa apenas a suíte anterior, baseada em `node:test`. O GitHub Actions executa as duas suítes em etapas separadas a cada PR para `main` e nos pushes para `main` e `dev`.
-
-## Projeção do ponto de equilíbrio
-
-`POST /calculos` mantém a resposta `calculo` e acrescenta `pontoEquilibrio`, com amostras das curvas, raízes estimadas, faixas favoráveis à PJ e parâmetros da simulação. Apenas o cálculo solicitado é persistido; as amostras do gráfico não geram registros no banco.
-
-`src/services/tributacao.js` concentra as regras anteriormente implementadas no controller. A projeção varia a renda entre R$ 0 e R$ 15.000 e mantém os custos dedutíveis fixos. Considera as mudanças de faixa do IRPF e o piso do pró-labore ao encontrar os cruzamentos das funções lineares por intervalo. As amostras incluem os limites das faixas, os cruzamentos e a renda informada.
-
-O modelo mantém as alíquotas e hipóteses atuais do projeto, sem representar uma atualização da legislação. Não inclui custos de abertura/manutenção da PJ ou honorários contábeis. Profissões fora do comparativo e parâmetros fora do domínio retornam `pontoEquilibrio: null`.
-
-Execute `npm test` nesta pasta para verificar valores de regressão, cruzamentos antes/depois da mudança do pró-labore, ausência de vantagem para PJ, igualdade no teto e consistência das faixas.
-
-## Organização da autenticação
-
-`src/routes/authRoutes.js` associa os caminhos de cadastro, login e perfil aos controladores. `src/controllers/authController.js` recebe as requisições, chama o serviço e define os status e corpos das respostas HTTP. `src/services/authService.js` concentra as validações de cadastro/login, o hash e a verificação de senhas, a emissão de JWT e as consultas ao banco para esses fluxos. Os erros esperados do serviço são traduzidos em respostas HTTP pelo controlador.
-
-`GET /auth/me` passa pelo middleware de autenticação e chama o controlador para consultar o perfil no serviço. O middleware mantém a validação do token e da existência do usuário da sessão.
-
-`npm test` também executa testes HTTP de cadastro, login e perfil com Express, BCrypt e JWT reais e banco simulado, verificando as respostas, a proteção das rotas e o tratamento de falhas sem gravar dados reais.
-
-## 🚀 Execução Local (Desenvolvimento Isolado)
-
-Se o banco for recriado, o navegador pode manter um token de uma conta que não existe mais. As rotas protegidas verificam a existência do usuário e retornam 401 nesse caso; o frontend limpa a sessão e abre o login com uma mensagem. Cadastre a conta novamente se o banco estiver vazio. Uma falha de conexão com o banco retorna 503 e mantém a sessão para uma nova tentativa.
-
-Os testes de autenticação usam um banco simulado, sem gravar dados reais. Execute `npm ci` e `npm test` para verificar também tokens inválidos, contas inexistentes e indisponibilidade do banco.
-
-Se houver a necessidade de rodar o servidor Express isoladamente fora do Docker local:
-
-### Passo a Passo
-1. Certifique-se de estar na pasta correta:
-```bash
-cd backend
-```
-2. Instale as dependências locais:
-  ```bash
-  npm install
-  ```
-3. Configure a variável de ambiente criando um arquivo .env com a sua string de conexão para um banco PostgreSQL local:
-  ```bash
-  DATABASE_URL="postgresql://usuario:senha@localhost:5432/nome_banco?schema=public"
-  ```
-4. Execute as migrações do banco com o Prisma:
-  ```bash
-  npx prisma migrate dev
-  ```
-5. Inicie o servidor em modo de desenvolvimento:
-  ```bash
-  npm run dev
-  ```
