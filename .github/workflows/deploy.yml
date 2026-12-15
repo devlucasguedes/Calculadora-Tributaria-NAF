@@ -1,0 +1,34 @@
+name: Deploy (nuvem)
+
+# Publicação automática a cada atualização da main (item opcional 2.6).
+# Requer os secrets do repositório (Settings > Secrets and variables > Actions):
+#   RENDER_DEPLOY_HOOK_URL  - Deploy Hook do serviço no Render
+#   VERCEL_DEPLOY_HOOK_URL  - Deploy Hook do projeto na Vercel
+# Sem os secrets, os jobs apenas avisam e são pulados (nada quebra).
+# Alternativa: conectar o repositório direto no Render/Vercel (autoDeploy
+# nativo); nesse caso este workflow é dispensável. Ver docs/deploy.md.
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  deploy-backend:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Disparar deploy do backend (Render)
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "::notice::RENDER_DEPLOY_HOOK_URL não configurado; deploy do backend pulado."; exit 0; fi
+          curl -fsS -X POST "$HOOK"
+  deploy-frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Disparar deploy do frontend (Vercel)
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "::notice::VERCEL_DEPLOY_HOOK_URL não configurado; deploy do frontend pulado."; exit 0; fi
+          curl -fsS -X POST "$HOOK"
