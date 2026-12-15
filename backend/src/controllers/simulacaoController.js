@@ -22,7 +22,11 @@ module.exports = {
     const resultado = await simulacoes.criar(req.userId, req.body);
     return res.status(201).location(`/api/simulacoes/${resultado.simulacao.id}`).json(resultado);
   }),
-  listar: executar(async (req, res) => res.json(await historico.listar(req.userId))),
+  listar: executar(async (req, res) => {
+    const { registros, total } = await historico.listar(req.userId, req.query);
+    res.set('X-Total-Count', String(total));
+    return res.json(registros);
+  }),
   consultar: executar(async (req, res) => res.json(await historico.consultar(req.userId, req.params.id))),
   excluir: executar(async (req, res) => {
     await historico.excluir(req.userId, req.params.id);
