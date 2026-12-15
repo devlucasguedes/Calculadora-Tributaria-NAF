@@ -1,4 +1,4 @@
-
+// ===== Conexão com o banco =====
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
@@ -8,54 +8,59 @@ generator client {
   provider = "prisma-client-js"
 }
 
+// ===== Profissões atendidas pelo simulador =====
 model Profissao {
-  codigo             String  @id
+  codigo             String      @id
   nome               String
   utilizaFatorR      Boolean
-  permiteComparativo Boolean @default(false)
+  permiteComparativo Boolean     @default(false)
   anexo              String
-  ativo              Boolean @default(true)
-  ordem              Int     @default(0)
+  ativo              Boolean     @default(true)
+  ordem              Int         @default(0)
+  simulacoes         Simulacao[]
 
   @@map("profissoes")
 }
 
-
-model ParametrosTributarios {
-  ano          Int      @id
+// ===== Parâmetros tributários por ano =====
+model ParametroTributario {
+  ano          Int         @id
   dados        Json
-  atualizadoEm DateTime @default(now()) @updatedAt
+  atualizadoEm DateTime    @default(now()) @updatedAt
+  simulacoes   Simulacao[]
 
   @@map("parametros_tributarios")
 }
 
-
+// ===== Usuários =====
 model User {
   id        String      @id @default(uuid())
   name      String
   email     String      @unique
   password  String
   createdAt DateTime    @default(now())
-  calculos  Simulacao[] // alterado: antes era Calculo[]
+  calculos  Simulacao[]
 
   @@map("users")
 }
 
 // ===== Simulações feitas pelos usuários =====
-model Simulacao { // alterado: antes era Calculo
+model Simulacao {
   id             String   @id @default(uuid())
   userId         String
   user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   tipoProfissao  String
+  profissao      Profissao @relation(fields: [tipoProfissao], references: [codigo], onDelete: Restrict)
   faturamento    Float
   custos         Float?
   impostoPF      Float
   impostoPJ      Float
   melhorOpcao    String   // "PF" ou "PJ"
   economiaMensal Float
-  ano            Int?
+  ano            Int?     // opcional: simulações antigas não têm ano
+  parametro      ParametroTributario? @relation(fields: [ano], references: [ano], onDelete: Restrict)
   memoria        Json?
   createdAt      DateTime @default(now())
 
-  @@map("calculos") // mantém a tabela e os dados atuais
+  @@map("calculos")
 }

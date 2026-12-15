@@ -7,7 +7,7 @@ const parametrosIniciais = require('../src/test/fixtures/parametros2026.json');
 jest.mock('../src/config/prisma', () => ({
   user: { findUnique: jest.fn() },
   profissao: { findMany: jest.fn(), findFirst: jest.fn() },
-  parametrosTributarios: { findUnique: jest.fn() },
+  parametroTributario: { findUnique: jest.fn() },
   simulacao: { create: jest.fn(), findMany: jest.fn(), findFirst: jest.fn(), deleteMany: jest.fn() },
 }));
 
@@ -39,7 +39,7 @@ beforeEach(() => {
   prisma.user.findUnique.mockImplementation(async ({ where }) => where.id === dono ? { id: dono } : null);
   prisma.profissao.findMany.mockResolvedValue([profissao, advogado]);
   prisma.profissao.findFirst.mockImplementation(async ({ where }) => [profissao, advogado].find(p => p.codigo === where.codigo) ?? null);
-  prisma.parametrosTributarios.findUnique.mockImplementation(async ({ where }) => where.ano === 2026
+  prisma.parametroTributario.findUnique.mockImplementation(async ({ where }) => where.ano === 2026
     ? { ano: 2026, dados: parametros, atualizadoEm: data } : null);
   prisma.simulacao.create.mockImplementation(async ({ data: dados }) => {
     const registro = structuredClone({ id: registros.length ? idOutro : id, createdAt: data, ...dados });
@@ -83,7 +83,7 @@ describe('Endpoints do backend', () => {
   test('GET /api/parametros retorna os parâmetros do ano consultado', async () => {
     const res = await request(app).get('/api/parametros?ano=2026').expect(200).expect('Cache-Control', 'no-store');
     expect(res.body).toEqual({ ...parametros, ano: 2026, atualizadoEm: data.toISOString() });
-    expect(prisma.parametrosTributarios.findUnique).toHaveBeenCalledWith({ where: { ano: 2026 } });
+    expect(prisma.parametroTributario.findUnique).toHaveBeenCalledWith({ where: { ano: 2026 } });
   });
 
   test('POST /api/simulacoes exige autenticação antes de acessar o banco', async () => {
@@ -117,7 +117,7 @@ describe('Endpoints do backend', () => {
     popularHistorico();
     const res = await autenticado('get', `/api/simulacoes/${id}`).expect(200);
     expect(res.body.memoria).toEqual(registros[0].memoria);
-    expect(prisma.parametrosTributarios.findUnique).not.toHaveBeenCalled();
+    expect(prisma.parametroTributario.findUnique).not.toHaveBeenCalled();
     expect(prisma.simulacao.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { id, userId: dono } }));
   });
 

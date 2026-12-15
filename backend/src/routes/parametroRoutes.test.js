@@ -6,7 +6,7 @@ const inicial = require('../test/fixtures/parametros2026.json');
 let dados, salvos, falhar, anoCadastrado;
 const userId = 'conta-de-teste';
 const prisma = {
-  parametrosTributarios: { findUnique: async ({ where }) => {
+  parametroTributario: { findUnique: async ({ where }) => {
     if (falhar) throw new Error('Banco indisponível');
     return where.ano === anoCadastrado ? { ano: anoCadastrado, dados, atualizadoEm: new Date('2026-01-01T00:00:00Z') } : null;
   } },

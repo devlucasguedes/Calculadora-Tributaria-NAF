@@ -8,7 +8,7 @@ const userId = '11111111-1111-4111-8111-111111111111';
 let dados, registros, falhar;
 require.cache[require.resolve('../config/prisma')] = { exports: {
   user: { findUnique: async () => ({ id: userId }) },
-  parametrosTributarios: { findUnique: async ({ where }) => where.ano === 2026 ? { dados, atualizadoEm: new Date('2026-01-01T00:00:00Z') } : null },
+  parametroTributario: { findUnique: async ({ where }) => where.ano === 2026 ? { dados, atualizadoEm: new Date('2026-01-01T00:00:00Z') } : null },
   profissao: { findFirst: async ({ where }) => ({
     psicologo: { codigo: 'psicologo', nome: 'Psicólogo(a)', utilizaFatorR: true, anexo: 'III', permiteComparativo: true },
     medico: { codigo: 'medico', nome: 'Médico(a)', utilizaFatorR: true, anexo: 'III', permiteComparativo: false },
