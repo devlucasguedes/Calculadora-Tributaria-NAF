@@ -37,9 +37,6 @@ const registro = objeto({
 
 module.exports = {
   Erro: objeto({ error: { ...texto, example: 'Token de acesso não fornecido.' } }, ['error']),
-  EnvioEmail: objeto({ email: { type: 'string', format: 'email', example: 'pessoa@example.com' } }, ['email']),
-  ContatoNaf: objeto({ nome: { ...texto, maxLength: 120, example: 'Pessoa Exemplo' }, email: { type: 'string', format: 'email', example: 'pessoa@example.com' }, mensagem: { ...texto, maxLength: 4000, example: 'Gostaria de agendar um atendimento.' } }, ['nome', 'email', 'mensagem']),
-  ResultadoEnvio: objeto({ message: texto, enviado: booleano, modo: { type: 'string', enum: ['smtp', 'simulado'] } }, ['message', 'enviado', 'modo']),
   Usuario: objeto({ id: uuid, name: { ...texto, example: 'Pessoa Exemplo' }, email: { type: 'string', format: 'email', example: 'pessoa@example.com' } }, ['id', 'name', 'email']),
   UsuarioCadastrado: { allOf: [ref('Usuario'), objeto({ createdAt: data }, ['createdAt'])] },
   Cadastro: objeto({ name: { ...texto, minLength: 1 }, email: { type: 'string', format: 'email' }, password: { type: 'string', format: 'password', minLength: 1 } }, ['name', 'email', 'password']),

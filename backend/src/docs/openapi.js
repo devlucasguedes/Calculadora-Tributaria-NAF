@@ -37,7 +37,7 @@ module.exports = {
   security: [{ bearerAuth: [] }],
   tags: [
     { name: 'Disponibilidade' }, { name: 'Autenticação' }, { name: 'Catálogo' },
-    { name: 'Simulações' }, { name: 'E-mail' }, { name: 'Legado', description: 'Compatibilidade com clientes antigos. Para o cálculo completo e novos clientes, use /api/simulacoes.' },
+    { name: 'Simulações' }, { name: 'Legado', description: 'Compatibilidade com clientes antigos. Para o cálculo completo e novos clientes, use /api/simulacoes.' },
   ],
   paths: {
     '/': { get: { ...publico, tags: ['Disponibilidade'], operationId: 'inicio', summary: 'Consultar identificação do backend', responses: { 200: resposta('Servidor disponível.', { type: 'object', properties: { status: { type: 'string' }, message: { type: 'string' } } }, { status: 'Sucesso', message: 'Backend da Calculadora NAF rodando com Express no Docker!' }) } } },
@@ -103,15 +103,8 @@ module.exports = {
       },
       get: {
         tags: ['Simulações'], operationId: 'listarSimulacoes', summary: 'Listar o histórico da conta',
-        description: 'Retorna as simulações do usuário do JWT. Ordem: createdAt e id decrescentes. Não expõe userId. Filtros opcionais: profissao, de e ate (AAAA-MM-DD); paginação opcional com pagina e limite (máx. 100). O total filtrado vai no cabeçalho X-Total-Count. Registros antigos podem ter ano e memória nulos; não são recalculados.',
-        parameters: [
-          { name: 'profissao', in: 'query', schema: { type: 'string' }, example: 'psicologo' },
-          { name: 'de', in: 'query', schema: { type: 'string', format: 'date' }, example: '2026-01-01' },
-          { name: 'ate', in: 'query', schema: { type: 'string', format: 'date' }, example: '2026-12-31' },
-          { name: 'pagina', in: 'query', schema: { type: 'integer', minimum: 1 }, example: 1 },
-          { name: 'limite', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 100 }, example: 20 },
-        ],
-        responses: { ...autenticacao, 400: erro('Filtro ou paginação inválidos.', 'O limite deve ser um número inteiro entre 1 e 100.'), 200: { ...resposta('Array de simulações; [] se vazio.', { type: 'array', items: ref('Simulacao') }), headers: { ...cachePrivado, 'X-Total-Count': { schema: { type: 'integer' }, description: 'Total de registros após os filtros.' } } } },
+        description: 'Retorna todas as simulações do usuário do JWT, sem paginação. Ordem: createdAt e id decrescentes. Não expõe userId. Registros antigos podem ter ano e memória nulos; não são recalculados.',
+        responses: { ...autenticacao, 200: { ...resposta('Array de simulações; [] se vazio.', { type: 'array', items: ref('Simulacao') }), headers: cachePrivado } },
       },
     },
     '/api/simulacoes/{id}': {
@@ -119,26 +112,6 @@ module.exports = {
       get: { tags: ['Simulações'], operationId: 'consultarSimulacao', summary: 'Consultar uma simulação salva', responses: { ...errosHistorico, 200: { ...resposta('Registro com a memória original.', ref('Simulacao')), headers: cachePrivado } } },
       delete: { tags: ['Simulações'], operationId: 'excluirSimulacao', summary: 'Excluir permanentemente uma simulação da conta', description: 'Apenas registros da conta autenticada podem ser removidos. Não existe restauração por esta API.', responses: { ...errosHistorico, 204: { description: 'Simulação excluída; resposta sem corpo.', headers: cachePrivado } } },
     },
-    '/api/simulacoes/{id}/email': { post: {
-      parameters: [id], tags: ['E-mail'], operationId: 'enviarComparativoEmail',
-      summary: 'Enviar o comparativo salvo por e-mail',
-      description: 'Envia PF, PJ, melhor opção e economia da simulação da própria conta para o e-mail informado. Requer SMTP configurado (SMTP_HOST etc.); sem SMTP, responde 202 em modo simulado.',
-      requestBody: corpo(ref('EnvioEmail'), { destino: { value: { email: 'pessoa@example.com' } } }),
-      responses: { ...errosHistorico, ...jsonInvalido,
-        200: resposta('E-mail enviado via SMTP.', ref('ResultadoEnvio'), { message: 'Comparativo enviado para o e-mail informado.', enviado: true, modo: 'smtp' }),
-        202: resposta('SMTP não configurado: envio simulado registrado no log.', ref('ResultadoEnvio'), { message: 'Envio registrado em modo simulado (SMTP não configurado no servidor).', enviado: false, modo: 'simulado' }),
-        503: erro('Falha no SMTP.', 'Não foi possível enviar o e-mail. Tente novamente em instantes.'),
-      },
-    } },
-    '/api/contato': { post: {
-      ...publico, tags: ['E-mail'], operationId: 'contatoNaf', summary: 'Enviar mensagem de contato ao NAF',
-      description: 'Encaminha nome, e-mail e mensagem para NAF_EMAIL, com replyTo do remetente. Sem SMTP, responde 202 em modo simulado.',
-      requestBody: corpo(ref('ContatoNaf'), { contato: { value: { nome: 'Pessoa Exemplo', email: 'pessoa@example.com', mensagem: 'Gostaria de agendar um atendimento.' } } }),
-      responses: { ...jsonInvalido,
-        200: resposta('Mensagem enviada ao NAF.', ref('ResultadoEnvio'), { message: 'Mensagem enviada ao NAF.', enviado: true, modo: 'smtp' }),
-        202: resposta('SMTP não configurado: envio simulado.', ref('ResultadoEnvio'), { message: 'Mensagem registrada em modo simulado (SMTP não configurado no servidor).', enviado: false, modo: 'simulado' }),
-      },
-    } },
     '/calculos': { post: {
       tags: ['Legado'], deprecated: true, operationId: 'criarCalculoLegado', summary: 'Criar cálculo pelo contrato antigo',
       description: 'Modelo anterior; não equivale ao cálculo completo de /api/simulacoes. custos é opcional (0); ano omitido usa o ano UTC atual. A resposta antiga inclui userId. Mantido para compatibilidade.',

@@ -7,7 +7,6 @@ const profissaoRoutes = require('./routes/profissaoRoutes');
 const parametroRoutes = require('./routes/parametroRoutes');
 const simulacaoRoutes = require('./routes/simulacaoRoutes');
 const documentacaoRoutes = require('./routes/documentacaoRoutes');
-const contatoRoutes = require('./routes/contatoRoutes');
 
 const app = express();
 
@@ -19,19 +18,15 @@ app.use('/health', healthRoutes);
 app.use('/api/profissoes', profissaoRoutes);
 app.use('/api/parametros', parametroRoutes);
 app.use('/api/simulacoes', simulacaoRoutes);
-app.use('/api/contato', contatoRoutes);
 app.use('/auth', authRoutes);
 app.use('/calculos', calculoRoutes);
+app.use(require('./middlewares/jsonErrorHandler'));
+
 app.get('/', (req, res) => {
   res.json({
     status: "Sucesso",
     message: "Backend da Calculadora NAF rodando com Express no Docker!"
   });
 });
-
-// 404 padronizado e middleware único de erros (500) — sempre por último.
-const { rotaNaoEncontrada, tratarErros } = require('./middlewares/errorHandler');
-app.use(rotaNaoEncontrada);
-app.use(tratarErros);
 
 module.exports = app;

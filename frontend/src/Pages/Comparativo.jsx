@@ -93,7 +93,7 @@ export default function Comparativo() {
       const { siglaVencedora } = response.data.memoria.comparativo;
 
       setResultado({
-        simulacao: { id: response.data.simulacao.id, ano: memoria.ano, profissao, profissaoNome: response.data.memoria.entrada.profissaoNome, faturamento: rendaNum, custos: custosNum },
+        simulacao: { ano: memoria.ano, profissao, profissaoNome: response.data.memoria.entrada.profissaoNome, faturamento: rendaNum, custos: custosNum },
         pontoEquilibrio: response.data.pontoEquilibrio,
         pf: memoria.pf,
         pj: memoria.pj,
@@ -117,28 +117,13 @@ export default function Comparativo() {
     }
   };
 
-  const [enviandoEmail, setEnviandoEmail] = useState(false);
-  const enviarEmail = async () => {
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) {
+  const enviarEmail = () => {
+    if (!email.includes("@")) {
       setMensagemEnvio("Por favor, insira um e-mail válido.");
       return;
     }
-    if (!resultado?.simulacao?.id) {
-      setMensagemEnvio("Calcule o comparativo antes de enviar por e-mail.");
-      return;
-    }
-    setEnviandoEmail(true);
-    try {
-      const response = await api.post(`/api/simulacoes/${resultado.simulacao.id}/email`, { email: email.trim() });
-      setMensagemEnvio(response.data.enviado
-        ? `Comparativo enviado para ${email.trim()} com sucesso!`
-        : "Envio registrado: o servidor ainda não tem SMTP configurado (modo simulado).");
-      setEmail("");
-    } catch (error) {
-      setMensagemEnvio(error.response?.data?.error || "Não foi possível enviar o e-mail. Tente novamente.");
-    } finally {
-      setEnviandoEmail(false);
-    }
+    setMensagemEnvio(`Resultados simulados e enviados para ${email} com sucesso!`);
+    setEmail("");
   };
 
   const gerarPDF = async () => {
@@ -339,7 +324,7 @@ export default function Comparativo() {
                       <label htmlFor="email" className="block text-sm font-medium text-naf-ink">Qual e-mail deve receber a simulação?</label>
                       <div className="flex flex-col sm:flex-row gap-2">
                         <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="contato@exemplo.com" className="flex-grow border border-naf-field px-4 py-2 rounded-xl focus:ring-2 focus:ring-naf-ink focus:border-transparent outline-none text-sm" />
-                        <button onClick={enviarEmail} disabled={enviandoEmail} className="bg-naf-red disabled:opacity-60 text-white px-6 py-2 rounded-xl hover:bg-[#a62b18] focus:outline-none focus:ring-2 focus:ring-naf-accent focus:ring-offset-2 transition text-sm font-bold cursor-pointer shadow-sm">{enviandoEmail ? "Enviando..." : "Enviar Agora"}</button>
+                        <button onClick={enviarEmail} className="bg-naf-red text-white px-6 py-2 rounded-xl hover:bg-[#a62b18] focus:outline-none focus:ring-2 focus:ring-naf-accent focus:ring-offset-2 transition text-sm font-bold cursor-pointer shadow-sm">Enviar Agora</button>
                       </div>
                       <div aria-live="polite">
                         {mensagemEnvio && <p className="text-sm font-bold text-naf-pj">{mensagemEnvio}</p>}

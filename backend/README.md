@@ -145,17 +145,3 @@ cd backend
   ```bash
   npm run dev
   ```
-
-## Validação, erros padronizados, filtros e e-mail
-
-- **Erros:** toda resposta de erro é `{ "error": "mensagem" }`. Rota inexistente
-  retorna `404` JSON, JSON malformado `400`, corpo grande `413` e erro
-  imprevisto `500` genérico, tudo pelo middleware único
-  `src/middlewares/errorHandler.js` (registrado por último em `src/app.js`).
-- **Histórico:** `GET /api/simulacoes` aceita `?profissao=&de=AAAA-MM-DD&ate=AAAA-MM-DD`
-  e paginação `?pagina=1&limite=20` (máx. 100), com validação `400` e total no
-  cabeçalho `X-Total-Count`. Sem parâmetros, retorna a lista completa.
-- **E-mail:** `POST /api/simulacoes/:id/email` (autenticado) envia o comparativo
-  salvo; `POST /api/contato` (público) encaminha mensagem ao `NAF_EMAIL` com
-  `replyTo` do remetente. Transporte Nodemailer via `SMTP_HOST/PORT/SECURE/USER/PASS`
-  e `MAIL_FROM`; sem SMTP, modo simulado com log e resposta `202`.
