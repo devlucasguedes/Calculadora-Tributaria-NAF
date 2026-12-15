@@ -8,7 +8,7 @@ const calculoController = {
       const userId = req.userId;
       const { dados, pontoEquilibrio } = await simular(req.body);
 
-      const novoCalculo = await prisma.calculo.create({
+      const novoCalculo = await prisma.simulacao.create({
         data: { userId, ...dados }
       });
 
@@ -33,7 +33,7 @@ const calculoController = {
     try {
       const userId = req.userId;
 
-      const historico = await prisma.calculo.findMany({
+      const historico = await prisma.simulacao.findMany({
         where: { userId },
         orderBy: { createdAt: 'desc' }
       });

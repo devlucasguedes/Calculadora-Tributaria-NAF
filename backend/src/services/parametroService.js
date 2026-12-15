@@ -42,7 +42,7 @@ async function consultar(valor) {
   const ano = lerAno(valor);
   let registro;
   try {
-    registro = await prisma.parametrosTributarios.findUnique({ where: { ano } });
+    registro = await prisma.parametroTributario.findUnique({ where: { ano } });
   } catch {
     throw new ConsultaError('INDISPONIVEL', 'Não foi possível consultar os parâmetros tributários. Tente novamente.');
   }

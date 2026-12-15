@@ -7,8 +7,8 @@ const parametrosIniciais = require('../src/test/fixtures/parametros2026.json');
 jest.mock('../src/config/prisma', () => ({
   user: { findUnique: jest.fn() },
   profissao: { findMany: jest.fn(), findFirst: jest.fn() },
-  parametrosTributarios: { findUnique: jest.fn() },
-  calculo: { create: jest.fn(), findMany: jest.fn(), findFirst: jest.fn(), deleteMany: jest.fn() },
+  parametroTributario: { findUnique: jest.fn() },
+  simulacao: { create: jest.fn(), findMany: jest.fn(), findFirst: jest.fn(), deleteMany: jest.fn() },
 }));
 
 const prisma = require('../src/config/prisma');
@@ -39,16 +39,16 @@ beforeEach(() => {
   prisma.user.findUnique.mockImplementation(async ({ where }) => where.id === dono ? { id: dono } : null);
   prisma.profissao.findMany.mockResolvedValue([profissao, advogado]);
   prisma.profissao.findFirst.mockImplementation(async ({ where }) => [profissao, advogado].find(p => p.codigo === where.codigo) ?? null);
-  prisma.parametrosTributarios.findUnique.mockImplementation(async ({ where }) => where.ano === 2026
+  prisma.parametroTributario.findUnique.mockImplementation(async ({ where }) => where.ano === 2026
     ? { ano: 2026, dados: parametros, atualizadoEm: data } : null);
-  prisma.calculo.create.mockImplementation(async ({ data: dados }) => {
+  prisma.simulacao.create.mockImplementation(async ({ data: dados }) => {
     const registro = structuredClone({ id: registros.length ? idOutro : id, createdAt: data, ...dados });
     registros.push(registro); return registro;
   });
-  prisma.calculo.findMany.mockImplementation(async ({ where, select }) => registros.filter(r => corresponde(r, where))
+  prisma.simulacao.findMany.mockImplementation(async ({ where, select }) => registros.filter(r => corresponde(r, where))
     .sort((a, b) => b.createdAt - a.createdAt || b.id.localeCompare(a.id)).map(r => selecionar(r, select)));
-  prisma.calculo.findFirst.mockImplementation(async ({ where, select }) => selecionar(registros.find(r => corresponde(r, where)), select));
-  prisma.calculo.deleteMany.mockImplementation(async ({ where }) => {
+  prisma.simulacao.findFirst.mockImplementation(async ({ where, select }) => selecionar(registros.find(r => corresponde(r, where)), select));
+  prisma.simulacao.deleteMany.mockImplementation(async ({ where }) => {
     const anteriores = registros.length;
     registros = registros.filter(r => !corresponde(r, where));
     return { count: anteriores - registros.length };
@@ -83,13 +83,13 @@ describe('Endpoints do backend', () => {
   test('GET /api/parametros retorna os parâmetros do ano consultado', async () => {
     const res = await request(app).get('/api/parametros?ano=2026').expect(200).expect('Cache-Control', 'no-store');
     expect(res.body).toEqual({ ...parametros, ano: 2026, atualizadoEm: data.toISOString() });
-    expect(prisma.parametrosTributarios.findUnique).toHaveBeenCalledWith({ where: { ano: 2026 } });
+    expect(prisma.parametroTributario.findUnique).toHaveBeenCalledWith({ where: { ano: 2026 } });
   });
 
   test('POST /api/simulacoes exige autenticação antes de acessar o banco', async () => {
     await request(app).post('/api/simulacoes').expect(401);
     expect(prisma.user.findUnique).not.toHaveBeenCalled();
-    expect(prisma.calculo.create).not.toHaveBeenCalled();
+    expect(prisma.simulacao.create).not.toHaveBeenCalled();
   });
 
   test('POST /api/simulacoes calcula valores reais, ignora resultados forjados e persiste a memória', async () => {
@@ -102,7 +102,7 @@ describe('Endpoints do backend', () => {
     expect(res.body.memoria.pf.consumo.cbs).toMatchObject({ valorApurado: 36, valorDispensado: 36, valorDevido: 0 });
     expect(res.body.memoria).toEqual(registros[0].memoria);
     expect(registros[0].userId).toBe(dono);
-    expect(prisma.calculo.create).toHaveBeenCalledTimes(1);
+    expect(prisma.simulacao.create).toHaveBeenCalledTimes(1);
   });
 
   test('GET /api/simulacoes limita a consulta à conta do JWT, mesmo com outro userId na query', async () => {
@@ -110,22 +110,22 @@ describe('Endpoints do backend', () => {
     const res = await autenticado('get', `/api/simulacoes?userId=${outro}`).expect(200).expect('Cache-Control', 'private, no-store');
     expect(res.body.map(r => r.id)).toEqual([id]);
     expect(res.body[0]).not.toHaveProperty('userId');
-    expect(prisma.calculo.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { userId: dono }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }] }));
+    expect(prisma.simulacao.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { userId: dono }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }] }));
   });
 
   test('GET /api/simulacoes/:id retorna a memória salva sem consultar parâmetros atuais', async () => {
     popularHistorico();
     const res = await autenticado('get', `/api/simulacoes/${id}`).expect(200);
     expect(res.body.memoria).toEqual(registros[0].memoria);
-    expect(prisma.parametrosTributarios.findUnique).not.toHaveBeenCalled();
-    expect(prisma.calculo.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { id, userId: dono } }));
+    expect(prisma.parametroTributario.findUnique).not.toHaveBeenCalled();
+    expect(prisma.simulacao.findFirst).toHaveBeenCalledWith(expect.objectContaining({ where: { id, userId: dono } }));
   });
 
   test('DELETE /api/simulacoes/:id remove a simulação própria e consulta posterior retorna 404', async () => {
     popularHistorico();
     const res = await autenticado('delete', `/api/simulacoes/${id}`).expect(204);
     expect(res.text).toBe('');
-    expect(prisma.calculo.deleteMany).toHaveBeenCalledWith({ where: { id, userId: dono } });
+    expect(prisma.simulacao.deleteMany).toHaveBeenCalledWith({ where: { id, userId: dono } });
     expect(registros.map(r => r.id)).toEqual([idOutro]);
     await autenticado('get', `/api/simulacoes/${id}`).expect(404);
   });

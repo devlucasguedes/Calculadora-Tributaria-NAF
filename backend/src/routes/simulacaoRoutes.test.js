@@ -12,7 +12,7 @@ const filtrar = where => registros.filter(item => Object.entries(where).every(([
 const conferir = () => { chamadas++; if (falhar) throw new Error('postgres://senha-interna'); };
 require.cache[require.resolve('../config/prisma')] = { exports: {
   user: { findUnique: async ({ where }) => [dono, outro].includes(where.id) ? { id: where.id } : null },
-  calculo: {
+  simulacao: {
     findMany: async ({ where, select, orderBy }) => {
       conferir();
       assert.deepEqual(orderBy, [{ createdAt: 'desc' }, { id: 'desc' }]);

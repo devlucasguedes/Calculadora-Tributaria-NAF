@@ -10,6 +10,9 @@
     "test:api": "jest --runInBand",
     "docs:validate": "node scripts/validate-openapi.js"
   },
+  "prisma": {
+    "seed": "node prisma/seed.js"
+  },
   "dependencies": {
     "@prisma/client": "^5.11.0",
     "bcryptjs": "^2.4.3",

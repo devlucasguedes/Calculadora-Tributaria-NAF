@@ -6,14 +6,14 @@ const inicial = require('../test/fixtures/parametros2026.json');
 let dados, salvos, falhar, anoCadastrado;
 const userId = 'conta-de-teste';
 const prisma = {
-  parametrosTributarios: { findUnique: async ({ where }) => {
+  parametroTributario: { findUnique: async ({ where }) => {
     if (falhar) throw new Error('Banco indisponível');
     return where.ano === anoCadastrado ? { ano: anoCadastrado, dados, atualizadoEm: new Date('2026-01-01T00:00:00Z') } : null;
   } },
   profissao: { findFirst: async ({ where }) => where.codigo === 'psicologo'
     ? { codigo: 'psicologo', anexo: 'III', utilizaFatorR: true, permiteComparativo: true } : null },
   user: { findUnique: async () => ({ id: userId }) },
-  calculo: {
+  simulacao: {
     create: async ({ data }) => { const registro = structuredClone({ id: String(salvos.length + 1), ...data }); salvos.push(registro); return registro; },
     findMany: async () => salvos
   }
