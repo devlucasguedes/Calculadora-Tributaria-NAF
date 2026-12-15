@@ -8,7 +8,7 @@ jest.mock('../src/config/prisma', () => ({
   user: { findUnique: jest.fn() },
   profissao: { findMany: jest.fn(), findFirst: jest.fn() },
   parametroTributario: { findUnique: jest.fn() },
-  simulacao: { create: jest.fn(), findMany: jest.fn(), findFirst: jest.fn(), deleteMany: jest.fn() },
+  simulacao: { create: jest.fn(), findMany: jest.fn(), findFirst: jest.fn(), deleteMany: jest.fn(), count: jest.fn() },
 }));
 
 const prisma = require('../src/config/prisma');
@@ -45,6 +45,7 @@ beforeEach(() => {
     const registro = structuredClone({ id: registros.length ? idOutro : id, createdAt: data, ...dados });
     registros.push(registro); return registro;
   });
+  prisma.simulacao.count.mockImplementation(async ({ where }) => registros.filter(r => corresponde(r, where)).length);
   prisma.simulacao.findMany.mockImplementation(async ({ where, select }) => registros.filter(r => corresponde(r, where))
     .sort((a, b) => b.createdAt - a.createdAt || b.id.localeCompare(a.id)).map(r => selecionar(r, select)));
   prisma.simulacao.findFirst.mockImplementation(async ({ where, select }) => selecionar(registros.find(r => corresponde(r, where)), select));
