@@ -20,24 +20,41 @@ function validarId(id) {
 }
 
 async function listar(userId) {
-  return prisma.simulacao.findMany({
-    where: { userId }, select: camposPublicos,
-    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-  });
+  try {
+    return await prisma.simulacao.findMany({
+      where: { userId }, select: camposPublicos,
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    });
+  } catch (error) {
+    console.error('Falha ao listar simulações:', error);
+    throw new HistoricoError(503, 'Não foi possível acessar as simulações. Tente novamente.');
+  }
 }
 
 async function consultar(userId, id) {
   validarId(id);
-  const registro = await prisma.simulacao.findFirst({ where: { id, userId }, select: camposPublicos });
+  let registro;
+  try {
+    registro = await prisma.simulacao.findFirst({ where: { id, userId }, select: camposPublicos });
+  } catch (error) {
+    console.error('Falha ao consultar simulação:', error);
+    throw new HistoricoError(503, 'Não foi possível acessar as simulações. Tente novamente.');
+  }
   if (!registro) throw new HistoricoError(404, 'Simulação não encontrada.');
   return registro;
 }
 
 async function excluir(userId, id) {
   validarId(id);
-  // A propriedade do registro integra o DELETE: não há intervalo entre verificar e excluir.
-  const { count } = await prisma.simulacao.deleteMany({ where: { id, userId } });
-  if (!count) throw new HistoricoError(404, 'Simulação não encontrada.');
+  let resultado;
+  try {
+    // A propriedade do registro integra o DELETE: não há intervalo entre verificar e excluir.
+    resultado = await prisma.simulacao.deleteMany({ where: { id, userId } });
+  } catch (error) {
+    console.error('Falha ao excluir simulação:', error);
+    throw new HistoricoError(503, 'Não foi possível acessar as simulações. Tente novamente.');
+  }
+  if (!resultado.count) throw new HistoricoError(404, 'Simulação não encontrada.');
 }
 
 module.exports = { HistoricoError, listar, consultar, excluir };

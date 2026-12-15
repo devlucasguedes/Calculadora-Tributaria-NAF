@@ -14,11 +14,17 @@ Esta pasta contém o servidor backend (API REST) da Calculadora Tributária NAF,
 ## 🚀 Instalação, Configuração e Execução
 
 ### Opção 1: Execução Automatizada via Docker (Recomendado)
-Na raiz do repositório (`Calculadora-Tributaria-NAF`), suba o ecossistema completo (PostgreSQL, Backend e Frontend):
+1. **Configure o arquivo `.env` na raiz do repositório (`Calculadora-Tributaria-NAF/.env`):**
+   Copie o arquivo de exemplo da raiz e ajuste as portas/credenciais se necessário:
+   ```bash
+   cp .env.example .env
+   ```
+   *(No PowerShell: `Copy-Item .env.example .env`)*
 
-```bash
-docker compose up --build
-```
+2. **Na raiz do repositório, construa e suba os containers:**
+   ```bash
+   docker compose up --build
+   ```
 
 Ao iniciar o container do backend, o script `start.sh` executa automaticamente:
 1. `npx prisma migrate deploy` (aplicação das migrations);
@@ -37,7 +43,7 @@ Ao iniciar o container do backend, o script `start.sh` executa automaticamente:
    ```
 
 2. **Configure as variáveis de ambiente (Banco de Dados e JWT):**
-   Crie um arquivo `.env` dentro de `backend/` (você pode copiar de `.env.example`) com a string de conexão do PostgreSQL e a chave secreta do JWT:
+   Crie um arquivo `.env` dentro de `backend/` (você pode copiar de `backend/.env.example`) com a string de conexão do PostgreSQL e a chave secreta do JWT:
    ```env
    BACKEND_PORT=3000
    DATABASE_URL="postgresql://usuario:senha@localhost:5432/calculadora_naf?schema=public"
@@ -52,7 +58,7 @@ Ao iniciar o container do backend, o script `start.sh` executa automaticamente:
    *(Em ambiente de desenvolvimento, também é possível usar `npx prisma migrate dev`.)*
 
 4. **Execute a carga inicial (Seed):**
-   Popula o banco de dados com o catálogo de profissões (Psicologia, Arquitetura, Advocacia) e os parâmetros tributários de 2026:
+   Popula o banco de dados com o catálogo de profissões (`psicologo`, `arquiteto`, `advogado`, `medico`, `dentista`) e os parâmetros tributários de 2026:
    ```bash
    npx prisma db seed
    ```
@@ -82,7 +88,7 @@ Todas as respostas de erro da API seguem **exatamente o mesmo formato JSON**, co
   - Renda mensal menor ou igual a zero (`<= 0`) ou superior ao limite vigente (`R$ 15.000,00`);
   - Custos mensais negativos (`< 0`);
   - Profissão inexistente ou inativa no catálogo;
-  - Ausência de `folhaPagamento` quando a profissão selecionada exigir cálculo de Fator R (ex.: Psicologia, Arquitetura).
+  - Ausência de `folhaPagamento` quando a profissão selecionada exigir cálculo de Fator R (ex.: `psicologo`, `arquiteto`).
 - **`401 Unauthorized`:** Token JWT ausente, malformado, expirado, inválido ou credenciais de login incorretas.
 - **`404 Not Found`:** Rota inexistente ou recurso solicitado não encontrado (ex.: ano sem parâmetros cadastrados ou simulação inexistente/pertencente a outro usuário).
 - **`500 Internal Server Error`:** Erros não previstos na aplicação, capturados por um middleware único global (`src/middlewares/errorHandler.js`) sem expor stack traces internos.
@@ -203,18 +209,28 @@ Lista as profissões ativas cadastradas no banco e indica se utilizam Fator R (r
   ```json
   [
     {
-      "codigo": "psicologia",
-      "nome": "Psicologia",
-      "anexo": "V",
+      "codigo": "psicologo",
+      "nome": "Psicólogo(a)",
+      "anexo": "III",
       "utilizaFatorR": true,
-      "descricao": "Sujeito ao Fator R (Anexo III se folha >= 28% da receita; caso contrário, Anexo V)."
+      "permiteComparativo": true,
+      "ordem": 1
     },
     {
-      "codigo": "advocacia",
-      "nome": "Advocacia",
+      "codigo": "arquiteto",
+      "nome": "Arquiteto(a)",
+      "anexo": "III",
+      "utilizaFatorR": true,
+      "permiteComparativo": true,
+      "ordem": 2
+    },
+    {
+      "codigo": "advogado",
+      "nome": "Advogado(a)",
       "anexo": "IV",
       "utilizaFatorR": false,
-      "descricao": "Tributado pelo Anexo IV do Simples Nacional com CPP patronal."
+      "permiteComparativo": true,
+      "ordem": 3
     }
   ]
   ```
@@ -238,12 +254,15 @@ Retorna tabelas de IRPF, INSS, Simples Nacional e CBS/IBS vigentes para o ano co
       "piso": 1621,
       "teto": 8475.55,
       "aliquotaAutonomo": 0.2,
+      "aliquotaComplemento": 0.2,
       "aliquotaPatronalAnexoIV": 0.2
     },
     "pf": {
-      "descontoSimplificadoMensal": 607.2
+      "descontoSimplificadoMensal": 607.2,
+      "deducaoDependente": 189.59
     },
     "pj": {
+      "salarioMinimo": 1621,
       "percentualProLabore": 0.28,
       "aliquotaInss": 0.11
     }
@@ -261,14 +280,14 @@ Retorna tabelas de IRPF, INSS, Simples Nacional e CBS/IBS vigentes para o ano co
 ### 7. Criar e Salvar Simulação Tributária (`POST /api/simulacoes`)
 Executa o comparativo completo PF vs PJ, gera os pontos do gráfico de ponto de equilíbrio e salva a memória de cálculo na conta autenticada. Requer `Authorization: Bearer <token>`.
 
-- **Requisição (Profissão com Fator R — Ex.: Psicologia):**
+- **Requisição (Profissão com Fator R — Ex.: `psicologo`):**
   ```json
   {
-    "profissao": "psicologia",
+    "profissao": "psicologo",
     "ano": 2026,
-    "rendaMensal": 8000,
-    "custosMensais": 1200,
-    "folhaPagamento": 2240,
+    "rendaMensal": 10000,
+    "custosMensais": 1000,
+    "folhaPagamento": 2800,
     "modoFatorR": "previsao",
     "cumpreObrigacoesAcessorias": true
   }
@@ -277,39 +296,52 @@ Executa o comparativo completo PF vs PJ, gera os pontos do gráfico de ponto de 
   ```json
   {
     "simulacao": {
-      "id": "8f14e45f-ea9b-4d1a-9b2c-112233445566",
-      "tipoProfissao": "psicologia",
-      "faturamento": 8000,
-      "custos": 1200,
+      "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "tipoProfissao": "psicologo",
+      "faturamento": 10000,
+      "custos": 1000,
       "ano": 2026,
-      "impostoPF": 1354.68,
-      "impostoPJ": 726.4,
+      "impostoPF": 2795.22,
+      "impostoPJ": 908,
       "melhorOpcao": "Pessoa Jurídica (PJ)",
-      "economiaMensal": 628.28,
-      "createdAt": "2026-12-15T02:10:00.000Z"
+      "economiaMensal": 1887.22,
+      "createdAt": "2026-12-07T12:00:00.000Z"
     },
     "memoria": {
       "versao": 2,
       "ano": 2026,
       "comparativo": {
         "equivalente": false,
-        "economiaMensal": 628.28,
+        "economiaMensal": 1887.22,
         "melhorOpcao": "Pessoa Jurídica (PJ)",
-        "rendaLiquidaPF": 5445.32,
-        "rendaLiquidaPJ": 6073.6,
+        "rendaLiquidaPF": 6204.78,
+        "rendaLiquidaPJ": 8092,
         "siglaVencedora": "PJ"
+      },
+      "pf": {
+        "imposto": 1100.11,
+        "inss": 1695.11,
+        "total": 2795.22,
+        "rendaLiquida": 6204.78
+      },
+      "pj": {
+        "simples": 600,
+        "salarioBase": 2800,
+        "inss": 308,
+        "irrfProLabore": 0,
+        "cpp": 0,
+        "total": 908,
+        "rendaLiquida": 8092,
+        "anexo": "III"
       }
     },
     "pontoEquilibrio": {
       "ano": 2026,
-      "rendaSimulada": 8000,
-      "custosFixos": 1200,
-      "profissao": "psicologia",
-      "faixasPJ": [
-        { "de": 4812.5, "ate": 15000 }
-      ],
-      "pontosEquilibrio": [4812.5],
-      "pontos": []
+      "rendaSimulada": 10000,
+      "custosFixos": 1000,
+      "profissao": "psicologo",
+      "rendaMinima": 0,
+      "rendaMaxima": 15000
     }
   }
   ```
@@ -354,16 +386,16 @@ Lista todas as simulações salvas do usuário autenticado. Requer `Authorizatio
   ```json
   [
     {
-      "id": "8f14e45f-ea9b-4d1a-9b2c-112233445566",
-      "tipoProfissao": "psicologia",
-      "faturamento": 8000,
-      "custos": 1200,
+      "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      "tipoProfissao": "psicologo",
+      "faturamento": 10000,
+      "custos": 1000,
       "ano": 2026,
-      "impostoPF": 1354.68,
-      "impostoPJ": 726.4,
+      "impostoPF": 2795.22,
+      "impostoPJ": 908,
       "melhorOpcao": "Pessoa Jurídica (PJ)",
-      "economiaMensal": 628.28,
-      "createdAt": "2026-12-15T02:10:00.000Z"
+      "economiaMensal": 1887.22,
+      "createdAt": "2026-12-07T12:00:00.000Z"
     }
   ]
   ```
@@ -375,7 +407,7 @@ Retorna os detalhes e a memória de cálculo original de uma simulação do usu�
 
 - **Requisição:**
   ```http
-  GET /api/simulacoes/8f14e45f-ea9b-4d1a-9b2c-112233445566 HTTP/1.1
+  GET /api/simulacoes/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa HTTP/1.1
   Host: localhost:3000
   Authorization: Bearer <token>
   ```
@@ -394,7 +426,7 @@ Remove permanentemente uma simulação pertencente ao usuário autenticado. Requ
 
 - **Requisição:**
   ```http
-  DELETE /api/simulacoes/8f14e45f-ea9b-4d1a-9b2c-112233445566 HTTP/1.1
+  DELETE /api/simulacoes/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa HTTP/1.1
   Host: localhost:3000
   Authorization: Bearer <token>
   ```
@@ -404,7 +436,7 @@ Remove permanentemente uma simulação pertencente ao usuário autenticado. Requ
 
 ### 11. Endpoints Legados (`POST /calculos` e `GET /calculos/historico`)
 Mantidos para retrocompatibilidade com versões anteriores do cliente (requerem `Authorization: Bearer <token>`):
-- `POST /calculos`: recebe `{ "tipoProfissao": "advocacia", "faturamento": 9000, "custos": 1500, "ano": 2026 }` e retorna `{ "message", "calculo", "memoria", "pontoEquilibrio" }` (`201 Created`).
+- `POST /calculos`: recebe `{ "tipoProfissao": "advogado", "faturamento": 9000, "custos": 1500, "ano": 2026 }` e retorna `{ "message", "calculo", "memoria", "pontoEquilibrio" }` (`201 Created`).
 - `GET /calculos/historico`: retorna a lista de simulações do usuário autenticado (`200 OK`).
 
 ---

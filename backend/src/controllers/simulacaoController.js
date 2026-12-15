@@ -21,10 +21,6 @@ const executar = operacao => async (req, res, next) => {
     if (error instanceof historico.HistoricoError && error.status) {
       return res.status(error.status).json({ error: error.message });
     }
-    if (error?.name?.startsWith('Prisma') || /banco|postgres|persist/i.test(error?.message || '')) {
-      console.error('Falha de armazenamento nas simulações:', error);
-      return res.status(503).json({ error: 'Não foi possível acessar as simulações. Tente novamente.' });
-    }
     return next(error);
   }
 };

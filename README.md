@@ -15,11 +15,17 @@ A forma recomendada e homologada de rodar o projeto completo (Frontend, Backend 
 - Docker Desktop instalado e ativo.
 
 ### 🔌 Passo a Passo
-1. Na raiz do projeto, construa as imagens e inicie os serviços orquestrados:
+1. Na raiz do projeto, crie o arquivo `.env` a partir do `.env.example` para configurar as portas e variáveis dos containers:
+   ```bash
+   cp .env.example .env
+   ```
+   *(No PowerShell: `Copy-Item .env.example .env`)*
+
+2. Construa as imagens e inicie os serviços orquestrados:
    ```bash
    docker compose up --build
    ```
-2. O Docker executa automaticamente as migrations, o seed inicial e sobe os serviços:
+3. O Docker executa automaticamente as migrations, o seed inicial e sobe os serviços:
    - **Frontend:** http://localhost:5173
    - **Backend (API):** http://localhost:3000
    - **Swagger UI (Documentação interativa):** http://localhost:3000/docs
@@ -75,7 +81,7 @@ Todas as respostas de erro seguem o formato único `{ "error": "Mensagem descrit
 | `POST` | `/auth/register` | Pública | Cadastra um novo usuário (`201` / `400`). |
 | `POST` | `/auth/login` | Pública | Autentica o usuário e retorna o token JWT (`200` / `401`). |
 | `GET` | `/auth/me` | Bearer JWT | Retorna o perfil do usuário autenticado (`200` / `401`). |
-| `GET` | `/api/profissoes` | Pública | Lista o catálogo de profissões e indicação de Fator R (`200`). |
+| `GET` | `/api/profissoes` | Pública | Lista o catálogo de profissões (`psicologo`, `arquiteto`, `advogado`, etc.) (`200`). |
 | `GET` | `/api/parametros?ano=2026` | Pública | Retorna os parâmetros tributários do ano consultado (`200` / `400` / `404`). |
 | `POST` | `/api/simulacoes` | Bearer JWT | Calcula comparativo PF vs PJ, ponto de equilíbrio e salva no histórico (`201` / `400`). |
 | `GET` | `/api/simulacoes` | Bearer JWT | Lista as simulações salvas do usuário autenticado (`200`). |

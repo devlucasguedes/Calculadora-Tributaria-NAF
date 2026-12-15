@@ -58,7 +58,12 @@ async function criar(userId, entrada) {
       `A renda mensal deve ser maior que zero e de até R$ ${parametros.limiteRendaMensal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}.`
     );
   }
-  const profissao = await prisma.profissao.findFirst({ where: { codigo: entrada.profissao.trim().toLowerCase(), ativo: true } });
+  let profissao;
+  try {
+    profissao = await prisma.profissao.findFirst({ where: { codigo: entrada.profissao.trim().toLowerCase(), ativo: true } });
+  } catch {
+    throw new ConsultaError('INDISPONIVEL', 'Não foi possível consultar a profissão. Tente novamente.');
+  }
   if (!profissao) throw new ConsultaError('ENTRADA_INVALIDA', 'Profissão não disponível no catálogo.');
 
   const folhaPagamento = entrada.folhaPagamento == null ? undefined : lerDinheiro(entrada.folhaPagamento, 'Folha mensal');
@@ -97,9 +102,15 @@ async function criar(userId, entrada) {
     proLabore: proLabore ?? null, cumpreObrigacoesAcessorias, modoFatorR: fatorR ? modoFatorR : null, historico: historico ?? null };
   memoria.parametrosAtualizadosEm = parametros.atualizadoEm instanceof Date ? parametros.atualizadoEm.toISOString() : parametros.atualizadoEm;
   const pontoEquilibrio = gerarGraficoCompleto(renda, custos, profissao, parametros, opcoes);
-  const salvo = await prisma.simulacao.create({ data: {
-    userId, tipoProfissao: profissao.codigo, faturamento: renda, custos, ano: parametros.ano, memoria, ...tributos,
-  } });
+  let salvo;
+  try {
+    salvo = await prisma.simulacao.create({ data: {
+      userId, tipoProfissao: profissao.codigo, faturamento: renda, custos, ano: parametros.ano, memoria, ...tributos,
+    } });
+  } catch (error) {
+    console.error('Falha ao salvar simulação:', error);
+    throw new ConsultaError('INDISPONIVEL', 'Não foi possível salvar a simulação. Tente novamente.');
+  }
   const { userId: _userId, ...simulacao } = salvo;
   return { simulacao, memoria: salvo.memoria, pontoEquilibrio };
 }
